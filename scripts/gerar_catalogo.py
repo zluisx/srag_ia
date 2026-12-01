@@ -48,6 +48,18 @@ CAMPOS = {
     "TP_IDADE": ("Unidade da idade", "Categoria codificada", "1 dias (0 a 30), 2 meses (0 a 11), 3 anos (0 a 150)", VIGILANCIA,
                  "Pessoal", "Restrito", "Só tem sentido junto de NU_IDADE_N"),
 }
+# Item da ficha de SRAG hospitalizado no dicionário oficial do SIVEP-Gripe (25/05/2023).
+ORIGEM = {
+    "NU_NOTIFIC": "Nº do registro (campo interno)", "DT_NOTIFIC": "Item 1, data de preenchimento da ficha",
+    "DT_SIN_PRI": "Item 2, data de 1ºs sintomas", "SG_UF_NOT": "Item 3, UF de notificação",
+    "NU_IDADE_N": "Item 13, idade", "TP_IDADE": "Item 13, tipo da idade", "HOSPITAL": "Item 48, houve internação",
+    "DT_INTERNA": "Item 49, data da internação", "UTI": "Item 53, internado em UTI", "DT_ENTUTI": "Item 54, data da entrada na UTI",
+}
+for _campo in SINAIS:
+    ORIGEM[_campo] = "Item 34, sinais e sintomas"
+for _campo in COMORBIDADES:
+    ORIGEM[_campo] = "Item 35, fatores de risco"
+
 DESCRICAO_SINAL = {"DISPNEIA": "Dispneia", "DESC_RESP": "Desconforto respiratório", "SATURACAO": "Saturação de O2 abaixo de 95%",
                    "FEBRE": "Febre", "TOSSE": "Tosse", "FADIGA": "Fadiga"}
 for campo in SINAIS:
@@ -96,12 +108,12 @@ def dicionario(meta, q):
         f"- **Percentuais.** Vêm exclusivamente de [qualidade.json](qualidade.json). \"Antes\" é o percentual em branco nas {milhar(n_antes)} notificações do Nordeste. \"Depois\" é o percentual em branco nas {milhar(n_depois)} fichas que sobram após todas as regras.",
         "- **Leitura.** O pipeline lê tudo como texto (`dtype=str`). Vazio nos sinais vira 9 (ignorado); nas doenças prévias, 9 e vazio contam como ausência.", "",
         "## Campos usados no pipeline", "",
-        "| Campo | Descrição | Tipo | Valores válidos | Responsável (proposta) | % em branco antes | % em branco depois |",
-        "|---|---|---|---|---|---:|---:|",
+        "| Campo | Descrição | Tipo | Origem (ficha SIVEP-Gripe) | Valores válidos | Responsável (proposta) | % em branco antes | % em branco depois |",
+        "|---|---|---|---|---|---|---:|---:|",
     ]
     for c in campos:
         d, t, v, r, *_ = CAMPOS[c]
-        linhas.append(f"| {c} | {d} | {t} | {v} | {r} | {pct(antes[c])} | {pct(depois[c])} |")
+        linhas.append(f"| {c} | {d} | {t} | {ORIGEM[c]} | {v} | {r} | {pct(antes[c])} | {pct(depois[c])} |")
     linhas += [
         "", "Observações sobre os percentuais:", "",
         "- HOSPITAL, UTI, DT_INTERNA e as regras de coorte ficam com 0% em branco depois porque a regra exige o valor. É efeito do filtro, não melhora da fonte.",

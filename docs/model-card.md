@@ -4,6 +4,14 @@
 
 **Versão avaliada** `uti-dcbf6670de2e`. Regressão logística treinada em 27/11/2026 com o extrato oficial de 2026 (SHA-256 nos metadados). Usuário previsto para a demonstração: profissional da central de regulação. A pergunta é se um paciente internado por SRAG precisará de UTI em algum momento da internação (`UTI = 1`).
 
+## Problema, usuário e erro mais custoso
+
+- **Alvo.** O paciente internado por SRAG precisou de UTI em algum momento da internação (`UTI = 1`, inclusive no dia da admissão). A unidade de análise é a notificação.
+- **Usuário.** A central de regulação de leitos e a gestão hospitalar, que em períodos de alta demanda precisam antecipar quem tende a precisar de leito de UTI.
+- **Erro mais custoso: o falso negativo.** Um paciente que vai precisar de UTI e não recebe alerta é um leito que a central não antecipou, com risco de atraso no cuidado. O falso positivo custa um alerta a mais e uma revisão, um custo menor, mas não nulo: quando quase todos são alertados, a priorização deixa de ajudar.
+- **Métrica principal.** A sensibilidade é uma **restrição**: o limiar de alerta é o maior que mantém sensibilidade de pelo menos 90% nas probabilidades fora da dobra (limiar 15,73%). Para comparar modelos e escolher hiperparâmetros usa-se a **precisão média (AP)**, porque ela olha só a classe de interesse e não se deixa enganar pela classe majoritária. AUROC e Brier são complementares. O custo desse limiar aparece no teste: 90,5% de sensibilidade com 32,8% de precisão.
+- **Desbalanceamento.** A prevalência de UTI é de 27,7%, moderada. Foram comparados o modelo com e sem pesos balanceados nas classes: a AP na validação cruzada é a mesma (0,448 sem pesos e 0,448 com pesos). Por isso o modelo final não usa pesos e o desbalanceamento é tratado pela divisão estratificada, pela AP e pelo limiar escolhido por sensibilidade. As três faixas de risco (baixo, médio e alto) vêm de dois cortes: o de alerta e o ponto em que a precisão fora da dobra chega a 50%.
+
 ## População e atributos
 
 Das 42.453 notificações do Nordeste, 14.035 atenderam aos critérios (contagem por etapa em [qualidade.json](qualidade.json)). O treino contém 11.228 notificações, 3.109 com UTI. O teste contém 2.807, 777 com UTI (prevalência 27,7%). Critérios: identificador único, hospitalização confirmada, alvo conhecido (1 ou 2), admissão em 2026, sintomas ≤ notificação ≤ admissão, cronologia de UTI coerente, idade válida, sinais válidos com ao menos um conhecido e códigos de doenças prévias válidos.
