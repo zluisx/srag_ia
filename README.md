@@ -31,7 +31,7 @@ No Linux ou macOS, configure `SRAG_OPERADOR_SENHA` e `SRAG_GESTOR_SENHA` no ambi
 
 A interface HTML, CSS e JavaScript é servida pelo Spring Boot. Os controllers HTTP recebem o JWT e encaminham a requisição ao serviço de análises. O repositório JDBC persiste usuários, casos e predições em H2. Cada predição grava um retrato da ficha, versão, resultado, principais fatores, autor e instante. Uma transação impede que a edição concorrente de um caso altere a entrada usada na execução.
 
-O scikit-learn faz o treino offline. O script salva o Pipeline completo e exporta para Java o resultado exato das 5.103 combinações possíveis de faixas e sinais. A aplicação lê esse artefato ao iniciar. Assim, a demonstração roda em um único processo Java e também funciona sem o CSV. A explicação local compara a saída com a obtida ao substituir um atributo de cada vez por sua referência no treino.
+O scikit-learn faz o treino offline. O script salva o Pipeline completo e exporta para Java o intercepto e os pesos da regressão logística (`coeficientes.json`). A aplicação lê esse artefato ao iniciar e calcula a probabilidade localmente. Assim, a demonstração roda em um único processo Java e também funciona sem o CSV. A explicação local compara a saída com a obtida ao substituir um atributo de cada vez por sua referência no treino.
 
 | Configuração | Comportamento |
 |---|---|
@@ -49,7 +49,7 @@ O operador consulta suas próprias análises. O gestor consulta também o histó
 
 A edição oficial de 2026 contém **252.989 notificações e 194 colunas**. Usamos a UF de notificação apenas para recortar o Nordeste, onde havia 42.453 notificações e 39.837 hospitalizações confirmadas. Após as regras de seleção, 14.035 notificações compõem a coorte. A UF não é atributo do modelo, porque funcionaria como proxy do serviço de saúde. O dicionário usado foi `dicionario-de-dados-2019-a-2025.pdf`. [Extrato oficial de 23/11/2026](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026/resource/20c49de3-ddc3-4b76-a942-1518eaae9c91)
 
-**Fontes da base.** SIVEP-Gripe (SRAG 2019 a 2026), Ministério da Saúde, portal de dados abertos: [conjunto de dados](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026), extrato de 23/11/2026 (arquivo `INFLUD25-23-11-2026.csv`), com o dicionário `dicionario-de-dados-2019-a-2025.pdf`. Quanto à licença, consultar os termos de uso na página do conjunto de dados. As bibliotecas e frameworks estão listados em Verificação.
+**Fontes da base.** SIVEP-Gripe (SRAG 2019 a 2026), Ministério da Saúde, portal de dados abertos: [conjunto de dados](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026), extrato de 23/11/2026 (arquivo `INFLUD26-23-11-2026.csv`), com o dicionário `dicionario-de-dados-2019-a-2025.pdf`. Quanto à licença, consultar os termos de uso na página do conjunto de dados. As bibliotecas e frameworks estão listados em Verificação.
 
 Para reproduzir com Python 3.12 a partir da raiz do projeto:
 
@@ -61,7 +61,7 @@ $csv = Join-Path $env:USERPROFILE 'Downloads/INFLUD26-23-11-2026.csv'
 .\.venv\Scripts\python.exe -m scripts.treinar $csv
 ```
 
-Se precisar do arquivo original, use `python scripts/baixar_base.py data` e passe ao treino o CSV dessa pasta. O download verifica o SHA-256 da edição. O script de treino lê o CSV em blocos, gera os relatórios e atualiza os artefatos. O artefato canônico do modelo é o Pipeline do scikit-learn salvo em `modelo/pipeline.joblib`. O Java não carrega o joblib: ele lê a tabela derivada `backend/src/main/resources/modelo/escores.json`, com a probabilidade exata do Pipeline para cada uma das 5.103 combinações de faixa etária e sinais (o próprio treino confere que a tabela reproduz o Pipeline no conjunto de teste). Reinicie o Spring depois de retreinar. Carregue o joblib somente de uma origem confiável e execute o Python a partir da raiz para resolver o módulo de transformação.
+Se precisar do arquivo original, use `python scripts/baixar_base.py data` e passe ao treino o CSV dessa pasta. O download verifica o SHA-256 da edição. O script de treino lê o CSV em blocos, gera os relatórios e atualiza os artefatos. O artefato canônico do modelo é o Pipeline do scikit-learn salvo em `modelo/pipeline.joblib`. O Java não carrega o joblib: ele lê `backend/src/main/resources/modelo/coeficientes.json` (intercepto e pesos da regressão logística) e calcula a probabilidade localmente. O teste `EquivalenciaPythonTest` confere o Java contra o Pipeline em 549 fichas (diferença máxima da ordem de 1e-16); depois de retreinar, regere a referência com `python -m scripts.gerar_equivalencia`. Reinicie o Spring depois de retreinar. Carregue o joblib somente de uma origem confiável e execute o Python a partir da raiz para resolver o módulo de transformação.
 
 ## Conformidade com a LGPD
 

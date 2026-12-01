@@ -72,7 +72,7 @@ Os filtros de data usam `AAAA-MM-DD` e incluem os dias indicados no fuso de São
 
 ### Exemplo reproduzível
 
-Envie a ficha abaixo em `POST /api/casos`. A faixa 6 corresponde a 80 anos ou mais. Nos sinais, o código `"1"` significa sim, `"2"` significa não e `"9"` significa ignorado.
+Envie a ficha abaixo em `POST /api/casos`. A faixa 6 corresponde a 80 anos ou mais. Nos sinais e nas doenças prévias, o código `"1"` significa sim, `"2"` significa não e `"9"` significa ignorado (nas doenças prévias, só o `"1"` conta como presença).
 
 ```json
 {
@@ -84,11 +84,25 @@ Envie a ficha abaixo em `POST /api/casos`. A faixa 6 corresponde a 80 anos ou ma
     "FEBRE": "2",
     "TOSSE": "1",
     "FADIGA": "1"
+  },
+  "comorbidades": {
+    "PUERPERA": "2",
+    "CARDIOPATI": "1",
+    "HEMATOLOGI": "2",
+    "SIND_DOWN": "2",
+    "HEPATICA": "2",
+    "ASMA": "2",
+    "DIABETES": "1",
+    "NEUROLOGIC": "2",
+    "PNEUMOPATI": "2",
+    "IMUNODEPRE": "2",
+    "RENAL": "2",
+    "OBESIDADE": "9"
   }
 }
 ```
 
-Use o `id` devolvido em `POST /api/casos/{id}/predicoes`, com corpo vazio. Para essa ficha, a versão `uti-36737af7c12c` devolve probabilidade de aproximadamente **0,056786**, alerta ativo e faixa **Médio**. A interface apresenta o valor como **5,7%**. Os fatores locais mostram quanto a probabilidade varia, em pontos percentuais, ao trocar uma resposta pela categoria de referência do treino. Para solicitar revisão, use agora o **id da predição** em `PUT /api/predicoes/{id}/revisao`. [Metadados usados no exemplo](../backend/src/main/resources/modelo/metadados.json)
+Use o `id` devolvido em `POST /api/casos/{id}/predicoes`, com corpo vazio. Para essa ficha, a versão `uti-dcbf6670de2e` devolve probabilidade de aproximadamente **0,370043**, alerta ativo e faixa **Médio**. A interface apresenta o valor como **37,0%**. Os fatores locais mostram quanto a probabilidade varia, em pontos percentuais, ao trocar uma resposta pela categoria de referência do treino. Para solicitar revisão, use agora o **id da predição** em `PUT /api/predicoes/{id}/revisao`. [Metadados usados no exemplo](../backend/src/main/resources/modelo/metadados.json)
 
 ## Diagnóstico de problemas
 
