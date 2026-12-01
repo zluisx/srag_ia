@@ -1,76 +1,143 @@
 {
-  "versao": "uti-c06e8898b6b9",
-  "gerado_em": "2026-11-27",
+  "versao": "uti-dcbf6670de2e",
+  "gerado_em": "2026-12-01",
   "coorte": {
-    "Notificações no Nordeste": 52932,
-    "Identificador único e presente": 52932,
-    "Hospitalização confirmada": 48894,
-    "Alvo conhecido": 42984,
-    "Admissão em 2025": 41408,
-    "Sintomas e notificação até a admissão": 17961,
-    "Sem UTI ou com entrada na UTI a partir do dia da admissão": 17847,
-    "Idade válida e unidade conhecida": 17846,
-    "Sinais válidos e ao menos um conhecido": 17786
+    "Notificações no Nordeste": 42453,
+    "Identificador único e presente": 42453,
+    "Hospitalização confirmada": 39837,
+    "Alvo conhecido": 35406,
+    "Admissão em 2026": 34643,
+    "Sintomas e notificação até a admissão": 14086,
+    "Cronologia da UTI coerente": 14086,
+    "Idade válida e unidade conhecida": 14086,
+    "Sinais válidos e ao menos um conhecido": 14035,
+    "Comorbidades com código válido": 14035
   },
   "coluna_municipio": "CO_MUN_NOT",
   "medidas": [
     {
-      "quase_identificador": "A. faixa etária x seis sinais (entradas do modelo)",
-      "registros": 17786,
-      "classes": 900,
+      "quase_identificador": "A. faixa etária x seis sinais x doze doenças prévias (entradas do modelo)",
+      "registros": 14035,
+      "classes": 2513,
       "k_minimo": 1,
-      "k_mediana_por_classe": 3.0,
-      "k_mediana_por_registro": 122.0,
+      "k_mediana_por_classe": 1.0,
+      "k_mediana_por_registro": 51.0,
       "classes_abaixo": {
-        "k<2": 306,
-        "k<5": 517,
-        "k<10": 645,
-        "k<30": 788
+        "k<2": 1573,
+        "k<5": 2167,
+        "k<10": 2320,
+        "k<30": 2438
       },
       "registros_abaixo": {
-        "k<2": 306,
-        "k<5": 864,
-        "k<10": 1735,
-        "k<30": 4125
+        "k<2": 1573,
+        "k<5": 3130,
+        "k<10": 4106,
+        "k<30": 5976
       },
-      "pct_registros_k_menor_5": 4.858,
-      "pct_registros_k_menor_10": 9.755,
+      "pct_registros_k_menor_5": 22.301,
+      "pct_registros_k_menor_10": 29.255,
       "distribuicao": [
         {
           "faixa_k": "1",
-          "classes": 306,
-          "registros": 306,
-          "pct_registros": 1.72
+          "classes": 1573,
+          "registros": 1573,
+          "pct_registros": 11.208
         },
         {
           "faixa_k": "2 a 4",
-          "classes": 211,
-          "registros": 558,
-          "pct_registros": 3.137
+          "classes": 594,
+          "registros": 1557,
+          "pct_registros": 11.094
         },
         {
           "faixa_k": "5 a 9",
-          "classes": 128,
-          "registros": 871,
-          "pct_registros": 4.897
+          "classes": 153,
+          "registros": 976,
+          "pct_registros": 6.954
         },
         {
           "faixa_k": "10 a 29",
-          "classes": 143,
-          "registros": 2390,
-          "pct_registros": 13.438
+          "classes": 118,
+          "registros": 1870,
+          "pct_registros": 13.324
         },
         {
           "faixa_k": "30 a 99",
-          "classes": 76,
-          "registros": 3868,
-          "pct_registros": 21.747
+          "classes": 53,
+          "registros": 2814,
+          "pct_registros": 20.05
         },
         {
           "faixa_k": "100 a 999",
-          "classes": 36,
-          "registros": 9793,
-          "pct_registros": 55.06
+          "classes": 22,
+          "registros": 5245,
+          "pct_registros": 37.371
+        },
+        {
+          "faixa_k": "1000 ou mais",
+          "classes": 0,
+          "registros": 0,
+          "pct_registros": 0.0
+        }
+      ]
+    },
+    {
+      "quase_identificador": "A2. faixa etária x seis sinais",
+      "registros": 14035,
+      "classes": 875,
+      "k_minimo": 1,
+      "k_mediana_por_classe": 3.0,
+      "k_mediana_por_registro": 96.0,
+      "classes_abaixo": {
+        "k<2": 298,
+        "k<5": 529,
+        "k<10": 659,
+        "k<30": 786
+      },
+      "registros_abaixo": {
+        "k<2": 298,
+        "k<5": 922,
+        "k<10": 1780,
+        "k<30": 3943
+      },
+      "pct_registros_k_menor_5": 6.569,
+      "pct_registros_k_menor_10": 12.683,
+      "distribuicao": [
+        {
+          "faixa_k": "1",
+          "classes": 298,
+          "registros": 298,
+          "pct_registros": 2.123
+        },
+        {
+          "faixa_k": "2 a 4",
+          "classes": 231,
+          "registros": 624,
+          "pct_registros": 4.446
+        },
+        {
+          "faixa_k": "5 a 9",
+          "classes": 130,
+          "registros": 858,
+          "pct_registros": 6.113
+        },
+        {
+          "faixa_k": "10 a 29",
+          "classes": 127,
+          "registros": 2163,
+          "pct_registros": 15.411
+        },
+        {
+          "faixa_k": "30 a 99",
+          "classes": 59,
+          "registros": 3106,
+          "pct_registros": 22.13
+        },
+        {
+          "faixa_k": "100 a 999",
+          "classes": 30,
+          "registros": 6986,
+          "pct_registros": 49.776
         },
         {
           "faixa_k": "1000 ou mais",
@@ -82,11 +149,11 @@
     },
     {
       "quase_identificador": "B. faixa etária sozinha",
-      "registros": 17786,
+      "registros": 14035,
       "classes": 7,
-      "k_minimo": 569,
-      "k_mediana_por_classe": 1373.0,
-      "k_mediana_por_registro": 4735.0,
+      "k_minimo": 437,
+      "k_mediana_por_classe": 1045.0,
+      "k_mediana_por_registro": 3810.0,
       "classes_abaixo": {
         "k<2": 0,
         "k<5": 0,
@@ -134,36 +201,36 @@
         },
         {
           "faixa_k": "100 a 999",
-          "classes": 2,
-          "registros": 1299,
-          "pct_registros": 7.303
+          "classes": 3,
+          "registros": 1786,
+          "pct_registros": 12.725
         },
         {
           "faixa_k": "1000 ou mais",
-          "classes": 5,
-          "registros": 16487,
-          "pct_registros": 92.697
+          "classes": 4,
+          "registros": 12249,
+          "pct_registros": 87.275
         }
       ]
     },
     {
       "quase_identificador": "C. faixa etária x UF de notificação",
-      "registros": 17786,
+      "registros": 14035,
       "classes": 63,
-      "k_minimo": 14,
-      "k_mediana_por_classe": 128.0,
-      "k_mediana_por_registro": 540.0,
+      "k_minimo": 12,
+      "k_mediana_por_classe": 90.0,
+      "k_mediana_por_registro": 690.0,
       "classes_abaixo": {
         "k<2": 0,
         "k<5": 0,
         "k<10": 0,
-        "k<30": 4
+        "k<30": 10
       },
       "registros_abaixo": {
         "k<2": 0,
         "k<5": 0,
         "k<10": 0,
-        "k<30": 79
+        "k<30": 178
       },
       "pct_registros_k_menor_5": 0.0,
       "pct_registros_k_menor_10": 0.0,
@@ -188,87 +255,87 @@
         },
         {
           "faixa_k": "10 a 29",
-          "classes": 4,
-          "registros": 79,
-          "pct_registros": 0.444
+          "classes": 10,
+          "registros": 178,
+          "pct_registros": 1.268
         },
         {
           "faixa_k": "30 a 99",
-          "classes": 20,
-          "registros": 1264,
-          "pct_registros": 7.107
+          "classes": 24,
+          "registros": 1546,
+          "pct_registros": 11.015
         },
         {
           "faixa_k": "100 a 999",
-          "classes": 35,
-          "registros": 10826,
-          "pct_registros": 60.868
+          "classes": 26,
+          "registros": 8427,
+          "pct_registros": 60.043
         },
         {
           "faixa_k": "1000 ou mais",
-          "classes": 4,
-          "registros": 5617,
-          "pct_registros": 31.581
+          "classes": 3,
+          "registros": 3884,
+          "pct_registros": 27.674
         }
       ]
     },
     {
       "quase_identificador": "D. faixa etária x município (CO_MUN_NOT)",
-      "registros": 17786,
-      "classes": 894,
+      "registros": 14035,
+      "classes": 713,
       "k_minimo": 1,
-      "k_mediana_por_classe": 2.0,
-      "k_mediana_por_registro": 182.0,
+      "k_mediana_por_classe": 3.0,
+      "k_mediana_por_registro": 118.0,
       "classes_abaixo": {
-        "k<2": 322,
-        "k<5": 585,
-        "k<10": 684,
-        "k<30": 784
+        "k<2": 215,
+        "k<5": 417,
+        "k<10": 518,
+        "k<30": 616
       },
       "registros_abaixo": {
-        "k<2": 322,
-        "k<5": 1026,
-        "k<10": 1692,
-        "k<30": 3377
+        "k<2": 215,
+        "k<5": 756,
+        "k<10": 1422,
+        "k<30": 3046
       },
-      "pct_registros_k_menor_5": 5.769,
-      "pct_registros_k_menor_10": 9.513,
+      "pct_registros_k_menor_5": 5.387,
+      "pct_registros_k_menor_10": 10.132,
       "distribuicao": [
         {
           "faixa_k": "1",
-          "classes": 322,
-          "registros": 322,
-          "pct_registros": 1.81
+          "classes": 215,
+          "registros": 215,
+          "pct_registros": 1.532
         },
         {
           "faixa_k": "2 a 4",
-          "classes": 263,
-          "registros": 704,
-          "pct_registros": 3.958
+          "classes": 202,
+          "registros": 541,
+          "pct_registros": 3.855
         },
         {
           "faixa_k": "5 a 9",
-          "classes": 99,
+          "classes": 101,
           "registros": 666,
-          "pct_registros": 3.745
+          "pct_registros": 4.745
         },
         {
           "faixa_k": "10 a 29",
-          "classes": 100,
-          "registros": 1685,
-          "pct_registros": 9.474
+          "classes": 98,
+          "registros": 1624,
+          "pct_registros": 11.571
         },
         {
           "faixa_k": "30 a 99",
-          "classes": 72,
-          "registros": 3790,
-          "pct_registros": 21.309
+          "classes": 68,
+          "registros": 3547,
+          "pct_registros": 25.273
         },
         {
           "faixa_k": "100 a 999",
-          "classes": 38,
-          "registros": 10619,
-          "pct_registros": 59.704
+          "classes": 29,
+          "registros": 7442,
+          "pct_registros": 53.025
         },
         {
           "faixa_k": "1000 ou mais",
@@ -279,62 +346,62 @@
       ]
     },
     {
-      "quase_identificador": "E. faixa etária x UF x seis sinais (pior caso)",
-      "registros": 17786,
-      "classes": 2942,
+      "quase_identificador": "E. faixa etária x UF x todas as entradas (pior caso)",
+      "registros": 14035,
+      "classes": 4387,
       "k_minimo": 1,
-      "k_mediana_por_classe": 2.0,
-      "k_mediana_por_registro": 23.0,
+      "k_mediana_por_classe": 1.0,
+      "k_mediana_por_registro": 10.0,
       "classes_abaixo": {
-        "k<2": 1370,
-        "k<5": 2241,
-        "k<10": 2590,
-        "k<30": 2830
+        "k<2": 2955,
+        "k<5": 3895,
+        "k<10": 4147,
+        "k<30": 4316
       },
       "registros_abaixo": {
-        "k<2": 1370,
-        "k<5": 3655,
-        "k<10": 5956,
-        "k<30": 9839
+        "k<2": 2955,
+        "k<5": 5351,
+        "k<10": 6987,
+        "k<30": 9622
       },
-      "pct_registros_k_menor_5": 20.55,
-      "pct_registros_k_menor_10": 33.487,
+      "pct_registros_k_menor_5": 38.126,
+      "pct_registros_k_menor_10": 49.783,
       "distribuicao": [
         {
           "faixa_k": "1",
-          "classes": 1370,
-          "registros": 1370,
-          "pct_registros": 7.703
+          "classes": 2955,
+          "registros": 2955,
+          "pct_registros": 21.055
         },
         {
           "faixa_k": "2 a 4",
-          "classes": 871,
-          "registros": 2285,
-          "pct_registros": 12.847
+          "classes": 940,
+          "registros": 2396,
+          "pct_registros": 17.072
         },
         {
           "faixa_k": "5 a 9",
-          "classes": 349,
-          "registros": 2301,
-          "pct_registros": 12.937
+          "classes": 252,
+          "registros": 1636,
+          "pct_registros": 11.657
         },
         {
           "faixa_k": "10 a 29",
-          "classes": 240,
-          "registros": 3883,
-          "pct_registros": 21.832
+          "classes": 169,
+          "registros": 2635,
+          "pct_registros": 18.774
         },
         {
           "faixa_k": "30 a 99",
-          "classes": 92,
-          "registros": 4851,
-          "pct_registros": 27.274
+          "classes": 62,
+          "registros": 3271,
+          "pct_registros": 23.306
         },
         {
           "faixa_k": "100 a 999",
-          "classes": 20,
-          "registros": 3096,
-          "pct_registros": 17.407
+          "classes": 9,
+          "registros": 1142,
+          "pct_registros": 8.137
         },
         {
           "faixa_k": "1000 ou mais",

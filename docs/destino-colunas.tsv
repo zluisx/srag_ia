@@ -38,7 +38,7 @@ DIARREIA	Sinal ou sintoma observável na admissão, mas fora do escopo mínimo d
 VOMITO	Sinal ou sintoma observável na admissão, mas fora do escopo mínimo de seis sinais. Candidato a versão futura, após avaliar disponibilidade à beira do leito.
 OUTRO_SIN	Sinal ou sintoma observável na admissão, mas fora do escopo mínimo de seis sinais. Candidato a versão futura, após avaliar disponibilidade à beira do leito.
 OUTRO_DES	Sinal ou sintoma observável na admissão, mas fora do escopo mínimo de seis sinais. Candidato a versão futura, após avaliar disponibilidade à beira do leito.
-FATOR_RISC	Comorbidade ou fator de risco da história do paciente, em princípio disponível na admissão, mas fora do escopo mínimo. Candidata a versão futura; o preenchimento pode ser retrospectivo.
+FATOR_RISC	Comorbidade ou fator de risco fora das doze doenças prévias do modelo (resumo, texto livre, IMC, tabagismo ou 'outros'). Disponível na admissão, mas fora do escopo mínimo; o preenchimento pode ser retrospectivo.
 PUERPERA	Entrada do pipeline.
 CARDIOPATI	Entrada do pipeline.
 HEMATOLOGI	Entrada do pipeline.
@@ -51,10 +51,10 @@ PNEUMOPATI	Entrada do pipeline.
 IMUNODEPRE	Entrada do pipeline.
 RENAL	Entrada do pipeline.
 OBESIDADE	Entrada do pipeline.
-OBES_IMC	Comorbidade ou fator de risco da história do paciente, em princípio disponível na admissão, mas fora do escopo mínimo. Candidata a versão futura; o preenchimento pode ser retrospectivo.
-OUT_MORBI	Comorbidade ou fator de risco da história do paciente, em princípio disponível na admissão, mas fora do escopo mínimo. Candidata a versão futura; o preenchimento pode ser retrospectivo.
-MORB_DESC	Comorbidade ou fator de risco da história do paciente, em princípio disponível na admissão, mas fora do escopo mínimo. Candidata a versão futura; o preenchimento pode ser retrospectivo.
-TABAG	Comorbidade ou fator de risco da história do paciente, em princípio disponível na admissão, mas fora do escopo mínimo. Candidata a versão futura; o preenchimento pode ser retrospectivo.
+OBES_IMC	Comorbidade ou fator de risco fora das doze doenças prévias do modelo (resumo, texto livre, IMC, tabagismo ou 'outros'). Disponível na admissão, mas fora do escopo mínimo; o preenchimento pode ser retrospectivo.
+OUT_MORBI	Comorbidade ou fator de risco fora das doze doenças prévias do modelo (resumo, texto livre, IMC, tabagismo ou 'outros'). Disponível na admissão, mas fora do escopo mínimo; o preenchimento pode ser retrospectivo.
+MORB_DESC	Comorbidade ou fator de risco fora das doze doenças prévias do modelo (resumo, texto livre, IMC, tabagismo ou 'outros'). Disponível na admissão, mas fora do escopo mínimo; o preenchimento pode ser retrospectivo.
+TABAG	Comorbidade ou fator de risco fora das doze doenças prévias do modelo (resumo, texto livre, IMC, tabagismo ou 'outros'). Disponível na admissão, mas fora do escopo mínimo; o preenchimento pode ser retrospectivo.
 VACINA	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
 DT_UT_DOSE	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
 MAE_VAC	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.

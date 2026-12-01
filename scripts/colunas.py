@@ -55,8 +55,8 @@ GRUPOS = [
      {"GARGANTA", "DIARREIA", "VOMITO", "OUTRO_SIN", "OUTRO_DES", "DOR_ABD", "PERD_OLFT",
       "PERD_PALA"}),
     ("comorbidade",
-     "Comorbidade ou fator de risco da história do paciente, em princípio disponível na admissão, "
-     "mas fora do escopo mínimo. Candidata a versão futura; o preenchimento pode ser retrospectivo.",
+     "Comorbidade ou fator de risco fora das doze doenças prévias do modelo (resumo, texto livre, IMC, "
+     "tabagismo ou 'outros'). Disponível na admissão, mas fora do escopo mínimo; o preenchimento pode ser retrospectivo.",
      {"FATOR_RISC", "PUERPERA", "CARDIOPATI", "HEMATOLOGI", "SIND_DOWN", "HEPATICA", "ASMA",
       "DIABETES", "NEUROLOGIC", "PNEUMOPATI", "IMUNODEPRE", "RENAL", "OBESIDADE", "OBES_IMC",
       "OUT_MORBI", "MORB_DESC", "TABAG"}),

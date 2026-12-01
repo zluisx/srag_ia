@@ -1,0 +1,83 @@
+{
+  "ano_admissao": 2026,
+  "registros_antes_do_filtro": 34643,
+  "mantidos": {
+    "n": 14086,
+    "taxa_uti": 0.2772,
+    "faixas": {
+      "1 a 4 anos": 0.2711,
+      "18 a 39 anos": 0.0311,
+      "40 a 59 anos": 0.0398,
+      "5 a 17 anos": 0.1623,
+      "60 a 79 anos": 0.0744,
+      "80 anos ou mais": 0.0567,
+      "Menos de 1 ano": 0.3647
+    }
+  },
+  "excluidos": {
+    "n": 20557,
+    "taxa_uti": 0.3712,
+    "faixas": {
+      "1 a 4 anos": 0.2536,
+      "18 a 39 anos": 0.0466,
+      "40 a 59 anos": 0.0536,
+      "5 a 17 anos": 0.1344,
+      "60 a 79 anos": 0.093,
+      "80 anos ou mais": 0.0616,
+      "Menos de 1 ano": 0.3572
+    }
+  },
+  "excluidos_por_notificacao_depois_da_internacao": 20557,
+  "excluidos_por_sintomas_depois_da_notificacao": 0,
+  "excluidos_por_data_ausente": 0,
+  "por_mes_na_coorte": {
+    "1": {
+      "n": 542,
+      "taxa_uti": 0.3081
+    },
+    "2": {
+      "n": 940,
+      "taxa_uti": 0.284
+    },
+    "3": {
+      "n": 1901,
+      "taxa_uti": 0.2388
+    },
+    "4": {
+      "n": 2073,
+      "taxa_uti": 0.2663
+    },
+    "5": {
+      "n": 2278,
+      "taxa_uti": 0.2735
+    },
+    "6": {
+      "n": 1877,
+      "taxa_uti": 0.2477
+    },
+    "7": {
+      "n": 1237,
+      "taxa_uti": 0.3153
+    },
+    "8": {
+      "n": 1051,
+      "taxa_uti": 0.3035
+    },
+    "9": {
+      "n": 908,
+      "taxa_uti": 0.3271
+    },
+    "10": {
+      "n": 829,
+      "taxa_uti": 0.2835
+    },
+    "11": {
+      "n": 397,
+      "taxa_uti": 0.2947
+    },
+    "12": {
+      "n": 2,
+      "taxa_uti": 0.0
+    }
+  }
+}

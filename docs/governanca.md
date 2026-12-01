@@ -36,26 +36,31 @@ O perfil de aplicativo "operador" identifica quem cadastra casos. Esse nome de p
 
 ## Catálogo e classificação dos campos
 
-O [dicionário de dados](dicionario-de-dados.md) traz, para cada um dos 16 campos, descrição, tipo, origem, valores válidos, responsável e percentual em branco antes e depois das regras (lidos de [qualidade.json](qualidade.json)). A tabela abaixo classifica cada campo em duas dimensões independentes.
+O [dicionário de dados](dicionario-de-dados.md) traz, para cada um dos 28 campos, descrição, tipo, origem, valores válidos, responsável e percentual em branco antes e depois das regras (lidos de [qualidade.json](qualidade.json)). A tabela abaixo classifica cada campo em duas dimensões independentes.
 
 - **LGPD:** pessoal, pessoal sensível ou não pessoal. Dado de saúde é dado pessoal sensível (art. 5, II, da Lei 13.709/2018).
 - **Confidencialidade:** público, interno, confidencial ou restrito.
 
+<!-- catalogo:inicio -->
 | Campo | LGPD | Confidencialidade | Justificativa quando não é óbvio |
 |---|---|---|---|
 | NU_NOTIFIC | Pessoal | Restrito | Liga a ficha a uma notificação e, por ela, a uma pessoa. Só é usado para checar unicidade |
-| SG_UF_NOT | Não pessoal (isolada) | Público | Informação territorial ampla. Em combinação com outros campos entra na análise da seção 4 |
+| SG_UF_NOT | Não pessoal (isolada) | Público | Informação territorial ampla. Em combinação com outros campos entra na análise de quase-identificadores |
 | HOSPITAL | Pessoal sensível | Restrito | Dado de saúde associado à ficha |
 | UTI | Pessoal sensível | Restrito | Dado de saúde e alvo do modelo |
 | DT_INTERNA | Pessoal sensível | Restrito | Data de evento de saúde. Datas completas aumentam muito a chance de reidentificação |
-| DT_ENTUTI | Pessoal sensível | Restrito | Data de evento de saúde ligada ao desfecho |
-| DT_NOTIFIC | Pessoal | Confidencial | Data administrativa da notificação. Vira informação de saúde quando está junto da ficha |
+| DT_ENTUTI | Pessoal sensível | Restrito | Data de evento de saúde ligada ao desfecho. Usada só para checar a cronologia |
+| DT_NOTIFIC | Pessoal | Confidencial | Data administrativa. Vira informação de saúde quando está junto da ficha |
 | DT_SIN_PRI | Pessoal sensível | Restrito | Data de início de sintomas, dado de saúde |
-| NU_IDADE_N | Pessoal | Restrito | Idade exata ou em dias e meses, identificador indireto |
+| NU_IDADE_N | Pessoal | Restrito | Idade exata é identificador indireto; entra no modelo só como faixa |
 | TP_IDADE | Pessoal | Restrito | Só tem sentido junto de NU_IDADE_N |
-| DISPNEIA, DESC_RESP, SATURACAO, FEBRE, TOSSE, FADIGA | Pessoal sensível | Restrito | Sinais clínicos de cada pessoa |
+| DISPNEIA, DESC_RESP, SATURACAO, FEBRE, TOSSE, FADIGA | Pessoal sensível | Restrito | Sinal clínico de cada pessoa. Entrada do modelo |
+| CARDIOPATI, HEMATOLOGI, HEPATICA, ASMA, DIABETES, NEUROLOGIC, PNEUMOPATI, IMUNODEPRE, RENAL, OBESIDADE | Pessoal sensível | Restrito | Dado de saúde (história clínica). Entrada do modelo; a ausência de registro não é negação da doença |
+| PUERPERA | Pessoal sensível | Restrito | Condição restrita a um grupo pequeno; combinada com a faixa etária pode apontar uma pessoa |
+| SIND_DOWN | Pessoal sensível | Restrito | Condição rara; combinada com a faixa etária pode apontar uma pessoa |
 | idade (faixa, atributo derivado enviado à API) | Pessoal | Confidencial | A generalização em 7 faixas reduz o poder de identificação, mas a faixa ainda descreve uma pessoa |
-| Tabela de probabilidades (`escores.json`) e metadados | Não pessoal | Interno | Agregado do modelo, sem registro individual. Não contém linha da base |
+| Coeficientes da regressão (`coeficientes.json`) e metadados | Não pessoal | Interno | Agregado do modelo, sem registro individual. Não contém linha da base |
+<!-- catalogo:fim -->
 
 A coluna de confidencialidade é uma proposta de classificação, a ser aprovada pelo Data Owner.
 
@@ -73,10 +78,15 @@ A coluna de confidencialidade é uma proposta de classificação, a ser aprovada
 | DT_INTERNA, DT_ENTUTI, DT_NOTIFIC, DT_SIN_PRI | Datas completas combinadas com UF apontam um evento | Usadas só para montar a coorte e checar cronologia. Fora do modelo e da API (implementado) | Necessárias para evitar vazamento de informação futura no treino |
 | SG_UF_NOT | Unidades pequenas têm poucos casos | Usada só no recorte do Nordeste. Fora do modelo e da API (implementado) | Define a população do estudo |
 | Seis sinais | Combinações raras de sinais descrevem um quadro clínico específico | Domínio restrito a 1, 2 ou 9. Sem texto livre. Exigido ao menos um sinal conhecido (implementado) | São as entradas do modelo e a finalidade do trabalho |
-| Faixa etária com os seis sinais | A combinação de faixa e sinais pode ser rara. Há 5.103 combinações possíveis (7 faixas e 3 códigos para cada um dos 6 sinais) | A API aceita só a faixa e os sinais e rejeita campo extra. O repositório publica somente a tabela de probabilidades, sem linhas da base (implementado) | É a menor entrada que o modelo precisa |
+| Doze doenças prévias | Condições raras (por exemplo, síndrome de Down e puérpera) combinadas com a faixa etária apontam um grupo pequeno | Domínio 1, 2 ou 9 sem texto livre; só o código 1 conta como presença. Sem localização na entrada (implementado) | Dado de saúde sensível. Ver "Necessidade das doenças prévias" abaixo: o ganho medido é pequeno |
+| Faixa etária, seis sinais e doze doenças prévias | A combinação pode ser rara. Há 20.901.888 combinações efetivas (7 faixas, 3 códigos para cada um dos 6 sinais e 2 estados para cada uma das 12 doenças) | A API aceita só a faixa, os sinais e as doenças prévias e rejeita campo extra. O repositório publica somente os coeficientes do modelo, sem linhas da base (implementado) | É a menor entrada que o modelo oficial usa |
 | Faixa, sinais, UF e datas, se alguém cruzar com fonte externa | Reidentificação por cruzamento | O CSV bruto não é versionado (`.gitignore`). O acesso aos arquivos de desenvolvimento é controlado pelo custodiante (proposta) | A base é pública, e o cuidado vale para o que a equipe gera a partir dela |
 
-**K-anonimato na coorte.** As 17.786 fichas formam 900 combinações observadas de faixa etária e seis sinais. Há 306 combinações com uma única ficha (k mínimo 1) e 864 fichas em grupos com menos de cinco (4,86%). O resultado mede raridade dentro do extrato. O relatório contém apenas contagens agregadas. [Distribuições de k](k-anonimato.json) · [Script de reprodução](../scripts/calcular_k.py)
+**Pseudonimização.** Não se aplica: o sistema não guarda identificador de paciente. `NU_NOTIFIC` é lido só para deduplicar e descartado antes do modelo; a API não recebe nem grava nome, documento ou data de nascimento. Como não há identificador mantido para pseudonimizar, a proteção vem de remoção, generalização (faixas etárias) e agrupamento.
+
+**K-anonimato na coorte.** As 14.035 fichas formam 2.513 combinações observadas de faixa etária, seis sinais e doze doenças prévias (as entradas do modelo). **1.573 fichas (11,2%) são únicas (k = 1)** e 3.130 (22,301%) estão em grupos com menos de cinco. Sem as doenças prévias (faixa e seis sinais), esse valor é 6,569%: as doenças prévias são o que mais aumenta a raridade. O resultado mede raridade dentro do extrato público, que já é anônimo e não é republicado: o repositório não contém linhas da base, só agregados e coeficientes, e a demonstração usa fichas fictícias. Isso não elimina o risco de cruzamento com fonte externa, e por isso a medida fica registrada como limitação. O relatório contém apenas contagens agregadas. [Distribuições de k](k-anonimato.json) · [Script de reprodução](../scripts/calcular_k.py)
+
+**Necessidade das doenças prévias (LGPD, art. 6º, III).** O script `scripts/ganho_comorbidades.py` treina a regressão logística com e sem as doze doenças prévias, na mesma coorte e na mesma divisão ([ganho-comorbidades.json](ganho-comorbidades.json)). Na validação cruzada, a AUROC passa de 0,6952 para 0,7020 (+0,0068) e a AP de 0,4413 para 0,4479 (+0,0066). No teste, a AUROC vai de 0,6935 para 0,6989 (+0,0054) e a AP praticamente não muda (0,4337 para 0,4343). O ganho é **pequeno**. A equipe manteve as doenças prévias por relevância clínica (são fatores de risco conhecidos para gravidade e aparecem como explicação local compreensível, como cardiopatia ou diabetes), mas reconhece que o princípio da necessidade fica sob tensão: um modelo só com idade e sinais é quase equivalente e coleta menos dado sensível. A retirada das doenças prévias é a alternativa de minimização e deve ser uma decisão do Data Owner.
 
 ## Qualidade
 
@@ -87,9 +97,9 @@ As regras abaixo estão no código. O relatório antes e depois está em [qualid
 | NU_NOTIFIC presente e sem repetição | Consistência | Script de treino (`treinar.py`) |
 | Hospitalização igual a 1 | Completude | Script de treino |
 | UTI igual a 1 ou 2 (alvo conhecido) | Completude | Script de treino |
-| Admissão em 2025 | Tempestividade | Script de treino |
+| Admissão no ano do estudo (2026) | Tempestividade | Script de treino |
 | Sintomas até a notificação e notificação até a admissão | Consistência e tempestividade | Script de treino |
-| UTI 2 sem data de entrada, ou UTI 1 com data igual ou posterior à admissão e até 23/11/2026 | Consistência e tempestividade | Script de treino |
+| UTI 2 sem data de entrada; UTI 1 com data de entrada, quando informada, não anterior à admissão | Consistência | Script de treino |
 | Idade inteira dentro do limite da unidade (30 dias, 11 meses, 150 anos) | Acurácia | Script de treino (`atributos.categorizar` também lança erro) |
 | Sinais com código 1, 2 ou 9 e ao menos um conhecido | Acurácia e completude | Script de treino e API (`Modelo.validar`) |
 | Faixa de idade entre 0 e 6 | Acurácia | API |
@@ -103,7 +113,7 @@ Não há teste automático das regras do script Python. Os testes de Java cobrem
 
 ## Linhagem
 
-O [diagrama de linhagem](linhagem.md) mostra as cinco etapas, do CSV bruto até a predição gravada, com o identificador de cada uma: SHA-256 da base, contagens por regra em `qualidade.json`, versão `uti-36737af7c12c` do modelo e a coluna `versao` da tabela `predicoes`. O arquivo tratado não é gravado nem tem hash próprio, e o commit do script não entra na versão. Esses dois pontos estão marcados como propostos no documento.
+O [diagrama de linhagem](linhagem.md) mostra as cinco etapas, do CSV bruto até a predição gravada, com o identificador de cada uma: SHA-256 da base, contagens por regra em `qualidade.json`, versão `uti-dcbf6670de2e` do modelo e a coluna `versao` da tabela `predicoes`. O arquivo tratado não é gravado nem tem hash próprio, e o commit do script não entra na versão. Esses dois pontos estão marcados como propostos no documento.
 
 ## Acesso, controles de segurança e retenção
 
