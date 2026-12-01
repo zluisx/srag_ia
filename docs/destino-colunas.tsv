@@ -1,195 +1,195 @@
 campo	uso_ou_motivo
 NU_NOTIFIC	Identificador usado apenas para deduplicação.
 DT_NOTIFIC	Seleção da coorte ou verificação de cronologia.
-SEM_NOT	Fora do conjunto mínimo de idade e sinais na admissão.
+SEM_NOT	Administrativa ou de notificação. Semana epidemiológica derivada de datas já usadas na cronologia, ou data de digitação posterior à admissão; sem valor clínico para o alerta.
 DT_SIN_PRI	Seleção da coorte ou verificação de cronologia.
-SEM_PRI	Fora do conjunto mínimo de idade e sinais na admissão.
+SEM_PRI	Administrativa ou de notificação. Semana epidemiológica derivada de datas já usadas na cronologia, ou data de digitação posterior à admissão; sem valor clínico para o alerta.
 SG_UF_NOT	Seleção da coorte ou verificação de cronologia.
-ID_REGIONA	Fora do conjunto mínimo de idade e sinais na admissão.
-CO_REGIONA	Fora do conjunto mínimo de idade e sinais na admissão.
-ID_MUNICIP	Fora do conjunto mínimo de idade e sinais na admissão.
-CO_MUN_NOT	Fora do conjunto mínimo de idade e sinais na admissão.
-CS_SEXO	Fora do conjunto mínimo de idade e sinais na admissão.
+ID_REGIONA	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+CO_REGIONA	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+ID_MUNICIP	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+CO_MUN_NOT	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+CS_SEXO	Característica sociodemográfica conhecida na admissão, mas fora do escopo mínimo. Atributo sensível ou socioeconômico, sem justificativa clínica já validada para o alerta; evita proxy de discriminação.
 DT_NASC	Identificador indireto; idade agrupada basta.
 NU_IDADE_N	Entrada do pipeline.
 TP_IDADE	Entrada do pipeline.
-COD_IDADE	Fora do conjunto mínimo de idade e sinais na admissão.
-CS_GESTANT	Fora do conjunto mínimo de idade e sinais na admissão.
-CS_RACA	Fora do conjunto mínimo de idade e sinais na admissão.
-CS_ETINIA	Fora do conjunto mínimo de idade e sinais na admissão.
-CS_ESCOL_N	Fora do conjunto mínimo de idade e sinais na admissão.
-ID_PAIS	Fora do conjunto mínimo de idade e sinais na admissão.
-CO_PAIS	Fora do conjunto mínimo de idade e sinais na admissão.
-SG_UF	Fora do conjunto mínimo de idade e sinais na admissão.
-ID_RG_RESI	Fora do conjunto mínimo de idade e sinais na admissão.
-CO_RG_RESI	Fora do conjunto mínimo de idade e sinais na admissão.
-ID_MN_RESI	Fora do conjunto mínimo de idade e sinais na admissão.
-CO_MUN_RES	Fora do conjunto mínimo de idade e sinais na admissão.
-CS_ZONA	Fora do conjunto mínimo de idade e sinais na admissão.
-NOSOCOMIAL	Fora do conjunto mínimo de idade e sinais na admissão.
-AVE_SUINO	Fora do conjunto mínimo de idade e sinais na admissão.
+COD_IDADE	Característica sociodemográfica conhecida na admissão, mas fora do escopo mínimo. Atributo sensível ou socioeconômico, sem justificativa clínica já validada para o alerta; evita proxy de discriminação.
+CS_GESTANT	Característica sociodemográfica conhecida na admissão, mas fora do escopo mínimo. Atributo sensível ou socioeconômico, sem justificativa clínica já validada para o alerta; evita proxy de discriminação.
+CS_RACA	Característica sociodemográfica conhecida na admissão, mas fora do escopo mínimo. Atributo sensível ou socioeconômico, sem justificativa clínica já validada para o alerta; evita proxy de discriminação.
+CS_ETINIA	Característica sociodemográfica conhecida na admissão, mas fora do escopo mínimo. Atributo sensível ou socioeconômico, sem justificativa clínica já validada para o alerta; evita proxy de discriminação.
+CS_ESCOL_N	Característica sociodemográfica conhecida na admissão, mas fora do escopo mínimo. Atributo sensível ou socioeconômico, sem justificativa clínica já validada para o alerta; evita proxy de discriminação.
+ID_PAIS	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+CO_PAIS	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+SG_UF	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+ID_RG_RESI	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+CO_RG_RESI	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+ID_MN_RESI	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+CO_MUN_RES	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+CS_ZONA	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+NOSOCOMIAL	Contexto epidemiológico ou de exposição informado na notificação. Possível na admissão, mas fora do escopo mínimo e de preenchimento sujeito a revisão posterior.
+AVE_SUINO	Contexto epidemiológico ou de exposição informado na notificação. Possível na admissão, mas fora do escopo mínimo e de preenchimento sujeito a revisão posterior.
 FEBRE	Entrada do pipeline.
 TOSSE	Entrada do pipeline.
-GARGANTA	Fora do conjunto mínimo de idade e sinais na admissão.
+GARGANTA	Sinal ou sintoma observável na admissão, mas fora do escopo mínimo de seis sinais. Candidato a versão futura, após avaliar disponibilidade à beira do leito.
 DISPNEIA	Entrada do pipeline.
 DESC_RESP	Entrada do pipeline.
 SATURACAO	Entrada do pipeline.
-DIARREIA	Fora do conjunto mínimo de idade e sinais na admissão.
-VOMITO	Fora do conjunto mínimo de idade e sinais na admissão.
-OUTRO_SIN	Fora do conjunto mínimo de idade e sinais na admissão.
-OUTRO_DES	Fora do conjunto mínimo de idade e sinais na admissão.
-FATOR_RISC	Fora do conjunto mínimo de idade e sinais na admissão.
-PUERPERA	Fora do conjunto mínimo de idade e sinais na admissão.
-CARDIOPATI	Fora do conjunto mínimo de idade e sinais na admissão.
-HEMATOLOGI	Fora do conjunto mínimo de idade e sinais na admissão.
-SIND_DOWN	Fora do conjunto mínimo de idade e sinais na admissão.
-HEPATICA	Fora do conjunto mínimo de idade e sinais na admissão.
-ASMA	Fora do conjunto mínimo de idade e sinais na admissão.
-DIABETES	Fora do conjunto mínimo de idade e sinais na admissão.
-NEUROLOGIC	Fora do conjunto mínimo de idade e sinais na admissão.
-PNEUMOPATI	Fora do conjunto mínimo de idade e sinais na admissão.
-IMUNODEPRE	Fora do conjunto mínimo de idade e sinais na admissão.
-RENAL	Fora do conjunto mínimo de idade e sinais na admissão.
-OBESIDADE	Fora do conjunto mínimo de idade e sinais na admissão.
-OBES_IMC	Fora do conjunto mínimo de idade e sinais na admissão.
-OUT_MORBI	Fora do conjunto mínimo de idade e sinais na admissão.
-MORB_DESC	Fora do conjunto mínimo de idade e sinais na admissão.
-TABAG	Fora do conjunto mínimo de idade e sinais na admissão.
-VACINA	Fora do conjunto mínimo de idade e sinais na admissão.
-DT_UT_DOSE	Fora do conjunto mínimo de idade e sinais na admissão.
-MAE_VAC	Fora do conjunto mínimo de idade e sinais na admissão.
-DT_VAC_MAE	Fora do conjunto mínimo de idade e sinais na admissão.
-M_AMAMENTA	Fora do conjunto mínimo de idade e sinais na admissão.
-DT_DOSEUNI	Fora do conjunto mínimo de idade e sinais na admissão.
-DT_1_DOSE	Fora do conjunto mínimo de idade e sinais na admissão.
-DT_2_DOSE	Fora do conjunto mínimo de idade e sinais na admissão.
-ANTIVIRAL	Fora do conjunto mínimo de idade e sinais na admissão.
-TP_ANTIVIR	Fora do conjunto mínimo de idade e sinais na admissão.
-OUT_ANTIV	Fora do conjunto mínimo de idade e sinais na admissão.
-DT_ANTIVIR	Fora do conjunto mínimo de idade e sinais na admissão.
+DIARREIA	Sinal ou sintoma observável na admissão, mas fora do escopo mínimo de seis sinais. Candidato a versão futura, após avaliar disponibilidade à beira do leito.
+VOMITO	Sinal ou sintoma observável na admissão, mas fora do escopo mínimo de seis sinais. Candidato a versão futura, após avaliar disponibilidade à beira do leito.
+OUTRO_SIN	Sinal ou sintoma observável na admissão, mas fora do escopo mínimo de seis sinais. Candidato a versão futura, após avaliar disponibilidade à beira do leito.
+OUTRO_DES	Sinal ou sintoma observável na admissão, mas fora do escopo mínimo de seis sinais. Candidato a versão futura, após avaliar disponibilidade à beira do leito.
+FATOR_RISC	Comorbidade ou fator de risco fora das doze doenças prévias do modelo (resumo, texto livre, IMC, tabagismo ou 'outros'). Disponível na admissão, mas fora do escopo mínimo; o preenchimento pode ser retrospectivo.
+PUERPERA	Entrada do pipeline.
+CARDIOPATI	Entrada do pipeline.
+HEMATOLOGI	Entrada do pipeline.
+SIND_DOWN	Entrada do pipeline.
+HEPATICA	Entrada do pipeline.
+ASMA	Entrada do pipeline.
+DIABETES	Entrada do pipeline.
+NEUROLOGIC	Entrada do pipeline.
+PNEUMOPATI	Entrada do pipeline.
+IMUNODEPRE	Entrada do pipeline.
+RENAL	Entrada do pipeline.
+OBESIDADE	Entrada do pipeline.
+OBES_IMC	Comorbidade ou fator de risco fora das doze doenças prévias do modelo (resumo, texto livre, IMC, tabagismo ou 'outros'). Disponível na admissão, mas fora do escopo mínimo; o preenchimento pode ser retrospectivo.
+OUT_MORBI	Comorbidade ou fator de risco fora das doze doenças prévias do modelo (resumo, texto livre, IMC, tabagismo ou 'outros'). Disponível na admissão, mas fora do escopo mínimo; o preenchimento pode ser retrospectivo.
+MORB_DESC	Comorbidade ou fator de risco fora das doze doenças prévias do modelo (resumo, texto livre, IMC, tabagismo ou 'outros'). Disponível na admissão, mas fora do escopo mínimo; o preenchimento pode ser retrospectivo.
+TABAG	Comorbidade ou fator de risco fora das doze doenças prévias do modelo (resumo, texto livre, IMC, tabagismo ou 'outros'). Disponível na admissão, mas fora do escopo mínimo; o preenchimento pode ser retrospectivo.
+VACINA	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+DT_UT_DOSE	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+MAE_VAC	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+DT_VAC_MAE	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+M_AMAMENTA	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+DT_DOSEUNI	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+DT_1_DOSE	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+DT_2_DOSE	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+ANTIVIRAL	Tratamento ou conduta. Posterior ou concomitante à admissão, portanto indisponível no momento da decisão.
+TP_ANTIVIR	Tratamento ou conduta. Posterior ou concomitante à admissão, portanto indisponível no momento da decisão.
+OUT_ANTIV	Tratamento ou conduta. Posterior ou concomitante à admissão, portanto indisponível no momento da decisão.
+DT_ANTIVIR	Tratamento ou conduta. Posterior ou concomitante à admissão, portanto indisponível no momento da decisão.
 HOSPITAL	Seleção da coorte ou verificação de cronologia.
 DT_INTERNA	Seleção da coorte ou verificação de cronologia.
-SG_UF_INTE	Fora do conjunto mínimo de idade e sinais na admissão.
-ID_RG_INTE	Fora do conjunto mínimo de idade e sinais na admissão.
-CO_RG_INTE	Fora do conjunto mínimo de idade e sinais na admissão.
-ID_MN_INTE	Fora do conjunto mínimo de idade e sinais na admissão.
-CO_MU_INTE	Fora do conjunto mínimo de idade e sinais na admissão.
-NM_UN_INTE	Fora do conjunto mínimo de idade e sinais na admissão.
+SG_UF_INTE	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+ID_RG_INTE	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+CO_RG_INTE	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+ID_MN_INTE	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+CO_MU_INTE	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+NM_UN_INTE	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
 UTI	Rótulo da resposta.
 DT_ENTUTI	Data do próprio desfecho, usada apenas na definição da coorte.
 DT_SAIDUTI	Só existe após o desfecho.
 SUPORT_VEN	Suporte pode iniciar após a admissão.
-RAIOX_RES	Fora do conjunto mínimo de idade e sinais na admissão.
-RAIOX_OUT	Fora do conjunto mínimo de idade e sinais na admissão.
-DT_RAIOX	Fora do conjunto mínimo de idade e sinais na admissão.
-AMOSTRA	Fora do conjunto mínimo de idade e sinais na admissão.
-DT_COLETA	Fora do conjunto mínimo de idade e sinais na admissão.
-TP_AMOSTRA	Fora do conjunto mínimo de idade e sinais na admissão.
-OUT_AMOST	Fora do conjunto mínimo de idade e sinais na admissão.
-PCR_RESUL	Fora do conjunto mínimo de idade e sinais na admissão.
-DT_PCR	Fora do conjunto mínimo de idade e sinais na admissão.
-POS_PCRFLU	Fora do conjunto mínimo de idade e sinais na admissão.
-TP_FLU_PCR	Fora do conjunto mínimo de idade e sinais na admissão.
-PCR_FLUASU	Fora do conjunto mínimo de idade e sinais na admissão.
-FLUASU_OUT	Fora do conjunto mínimo de idade e sinais na admissão.
-PCR_FLUBLI	Fora do conjunto mínimo de idade e sinais na admissão.
-FLUBLI_OUT	Fora do conjunto mínimo de idade e sinais na admissão.
-POS_PCROUT	Fora do conjunto mínimo de idade e sinais na admissão.
-PCR_VSR	Fora do conjunto mínimo de idade e sinais na admissão.
-PCR_PARA1	Fora do conjunto mínimo de idade e sinais na admissão.
-PCR_PARA2	Fora do conjunto mínimo de idade e sinais na admissão.
-PCR_PARA3	Fora do conjunto mínimo de idade e sinais na admissão.
-PCR_PARA4	Fora do conjunto mínimo de idade e sinais na admissão.
-PCR_ADENO	Fora do conjunto mínimo de idade e sinais na admissão.
-PCR_METAP	Fora do conjunto mínimo de idade e sinais na admissão.
-PCR_BOCA	Fora do conjunto mínimo de idade e sinais na admissão.
-PCR_RINO	Fora do conjunto mínimo de idade e sinais na admissão.
-PCR_OUTRO	Fora do conjunto mínimo de idade e sinais na admissão.
-DS_PCR_OUT	Fora do conjunto mínimo de idade e sinais na admissão.
+RAIOX_RES	Resultado de exame de imagem pedido após a avaliação clínica. Posterior à admissão e proxy da gravidade e da conduta, o que pode revelar o desfecho.
+RAIOX_OUT	Resultado de exame de imagem pedido após a avaliação clínica. Posterior à admissão e proxy da gravidade e da conduta, o que pode revelar o desfecho.
+DT_RAIOX	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+AMOSTRA	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+DT_COLETA	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+TP_AMOSTRA	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+OUT_AMOST	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+PCR_RESUL	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+DT_PCR	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+POS_PCRFLU	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+TP_FLU_PCR	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+PCR_FLUASU	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+FLUASU_OUT	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+PCR_FLUBLI	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+FLUBLI_OUT	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+POS_PCROUT	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+PCR_VSR	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+PCR_PARA1	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+PCR_PARA2	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+PCR_PARA3	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+PCR_PARA4	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+PCR_ADENO	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+PCR_METAP	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+PCR_BOCA	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+PCR_RINO	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+PCR_OUTRO	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+DS_PCR_OUT	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
 CLASSI_FIN	Classificação final retrospectiva.
-CLASSI_OUT	Fora do conjunto mínimo de idade e sinais na admissão.
+CLASSI_OUT	Classificação, investigação ou vigilância genômica. Posterior à admissão e retrospectiva, preenchida na investigação do caso.
 CRITERIO	Critério de confirmação retrospectiva.
 EVOLUCAO	Resultado da internação.
 DT_EVOLUCA	Data do desfecho clínico.
 DT_ENCERRA	Encerramento da investigação.
-DT_DIGITA	Fora do conjunto mínimo de idade e sinais na admissão.
-HISTO_VGM	Fora do conjunto mínimo de idade e sinais na admissão.
-PAIS_VGM	Fora do conjunto mínimo de idade e sinais na admissão.
-CO_PS_VGM	Fora do conjunto mínimo de idade e sinais na admissão.
-LO_PS_VGM	Fora do conjunto mínimo de idade e sinais na admissão.
-DT_VGM	Fora do conjunto mínimo de idade e sinais na admissão.
-DT_RT_VGM	Fora do conjunto mínimo de idade e sinais na admissão.
-PCR_SARS2	Fora do conjunto mínimo de idade e sinais na admissão.
-PAC_COCBO	Fora do conjunto mínimo de idade e sinais na admissão.
-PAC_DSCBO	Fora do conjunto mínimo de idade e sinais na admissão.
-OUT_ANIM	Fora do conjunto mínimo de idade e sinais na admissão.
-DOR_ABD	Fora do conjunto mínimo de idade e sinais na admissão.
+DT_DIGITA	Administrativa ou de notificação. Semana epidemiológica derivada de datas já usadas na cronologia, ou data de digitação posterior à admissão; sem valor clínico para o alerta.
+HISTO_VGM	Classificação, investigação ou vigilância genômica. Posterior à admissão e retrospectiva, preenchida na investigação do caso.
+PAIS_VGM	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+CO_PS_VGM	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+LO_PS_VGM	Geográfica ou de unidade de saúde. Conhecida na admissão, mas fora do escopo mínimo: o protótipo não usa localização, para limitar reidentificação e viés regional.
+DT_VGM	Classificação, investigação ou vigilância genômica. Posterior à admissão e retrospectiva, preenchida na investigação do caso.
+DT_RT_VGM	Classificação, investigação ou vigilância genômica. Posterior à admissão e retrospectiva, preenchida na investigação do caso.
+PCR_SARS2	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+PAC_COCBO	Característica sociodemográfica conhecida na admissão, mas fora do escopo mínimo. Atributo sensível ou socioeconômico, sem justificativa clínica já validada para o alerta; evita proxy de discriminação.
+PAC_DSCBO	Característica sociodemográfica conhecida na admissão, mas fora do escopo mínimo. Atributo sensível ou socioeconômico, sem justificativa clínica já validada para o alerta; evita proxy de discriminação.
+OUT_ANIM	Contexto epidemiológico ou de exposição informado na notificação. Possível na admissão, mas fora do escopo mínimo e de preenchimento sujeito a revisão posterior.
+DOR_ABD	Sinal ou sintoma observável na admissão, mas fora do escopo mínimo de seis sinais. Candidato a versão futura, após avaliar disponibilidade à beira do leito.
 FADIGA	Entrada do pipeline.
-PERD_OLFT	Fora do conjunto mínimo de idade e sinais na admissão.
-PERD_PALA	Fora do conjunto mínimo de idade e sinais na admissão.
-TOMO_RES	Fora do conjunto mínimo de idade e sinais na admissão.
-TOMO_OUT	Fora do conjunto mínimo de idade e sinais na admissão.
-DT_TOMO	Fora do conjunto mínimo de idade e sinais na admissão.
-TP_TES_AN	Fora do conjunto mínimo de idade e sinais na admissão.
-DT_RES_AN	Fora do conjunto mínimo de idade e sinais na admissão.
-RES_AN	Fora do conjunto mínimo de idade e sinais na admissão.
-POS_AN_FLU	Fora do conjunto mínimo de idade e sinais na admissão.
-TP_FLU_AN	Fora do conjunto mínimo de idade e sinais na admissão.
-POS_AN_OUT	Fora do conjunto mínimo de idade e sinais na admissão.
-AN_SARS2	Fora do conjunto mínimo de idade e sinais na admissão.
-AN_VSR	Fora do conjunto mínimo de idade e sinais na admissão.
-AN_PARA1	Fora do conjunto mínimo de idade e sinais na admissão.
-AN_PARA2	Fora do conjunto mínimo de idade e sinais na admissão.
-AN_PARA3	Fora do conjunto mínimo de idade e sinais na admissão.
-AN_ADENO	Fora do conjunto mínimo de idade e sinais na admissão.
-AN_OUTRO	Fora do conjunto mínimo de idade e sinais na admissão.
-DS_AN_OUT	Fora do conjunto mínimo de idade e sinais na admissão.
-TP_AM_SOR	Fora do conjunto mínimo de idade e sinais na admissão.
-SOR_OUT	Fora do conjunto mínimo de idade e sinais na admissão.
-DT_CO_SOR	Fora do conjunto mínimo de idade e sinais na admissão.
-TP_SOR	Fora do conjunto mínimo de idade e sinais na admissão.
-OUT_SOR	Fora do conjunto mínimo de idade e sinais na admissão.
-DT_RES	Fora do conjunto mínimo de idade e sinais na admissão.
-RES_IGG	Fora do conjunto mínimo de idade e sinais na admissão.
-RES_IGM	Fora do conjunto mínimo de idade e sinais na admissão.
-RES_IGA	Fora do conjunto mínimo de idade e sinais na admissão.
-POV_CT	Fora do conjunto mínimo de idade e sinais na admissão.
-TP_POV_CT	Fora do conjunto mínimo de idade e sinais na admissão.
-TEM_CPF	Fora do conjunto mínimo de idade e sinais na admissão.
-ESTRANG	Fora do conjunto mínimo de idade e sinais na admissão.
-VACINA_COV	Fora do conjunto mínimo de idade e sinais na admissão.
-DOSE_1_COV	Fora do conjunto mínimo de idade e sinais na admissão.
-DOSE_2_COV	Fora do conjunto mínimo de idade e sinais na admissão.
-DOSE_REF	Fora do conjunto mínimo de idade e sinais na admissão.
-DOSE_2REF	Fora do conjunto mínimo de idade e sinais na admissão.
-DOSE_ADIC	Fora do conjunto mínimo de idade e sinais na admissão.
-DOS_RE_BI	Fora do conjunto mínimo de idade e sinais na admissão.
-FAB_COV_1	Fora do conjunto mínimo de idade e sinais na admissão.
-FAB_COV_2	Fora do conjunto mínimo de idade e sinais na admissão.
-FAB_COVRF	Fora do conjunto mínimo de idade e sinais na admissão.
-FAB_COVRF2	Fora do conjunto mínimo de idade e sinais na admissão.
-FAB_ADIC	Fora do conjunto mínimo de idade e sinais na admissão.
-FAB_RE_BI	Fora do conjunto mínimo de idade e sinais na admissão.
-LOTE_1_COV	Fora do conjunto mínimo de idade e sinais na admissão.
-LOTE_2_COV	Fora do conjunto mínimo de idade e sinais na admissão.
-LOTE_REF	Fora do conjunto mínimo de idade e sinais na admissão.
-LOTE_REF2	Fora do conjunto mínimo de idade e sinais na admissão.
-LOTE_ADIC	Fora do conjunto mínimo de idade e sinais na admissão.
-LOT_RE_BI	Fora do conjunto mínimo de idade e sinais na admissão.
-FNT_IN_COV	Fora do conjunto mínimo de idade e sinais na admissão.
-TRAT_COV	Fora do conjunto mínimo de idade e sinais na admissão.
-TIPO_TRAT	Fora do conjunto mínimo de idade e sinais na admissão.
-DT_TRT_COV	Fora do conjunto mínimo de idade e sinais na admissão.
-OUT_TRAT	Fora do conjunto mínimo de idade e sinais na admissão.
-SURTO_SG	Fora do conjunto mínimo de idade e sinais na admissão.
-CO_DETEC	Fora do conjunto mínimo de idade e sinais na admissão.
-VG_OMS	Fora do conjunto mínimo de idade e sinais na admissão.
-VG_OMSOUT	Fora do conjunto mínimo de idade e sinais na admissão.
-VG_LIN	Fora do conjunto mínimo de idade e sinais na admissão.
-VG_MET	Fora do conjunto mínimo de idade e sinais na admissão.
-VG_METOUT	Fora do conjunto mínimo de idade e sinais na admissão.
-VG_DTRES	Fora do conjunto mínimo de idade e sinais na admissão.
-VG_ENC	Fora do conjunto mínimo de idade e sinais na admissão.
-VG_REINF	Fora do conjunto mínimo de idade e sinais na admissão.
-VG_CODEST	Fora do conjunto mínimo de idade e sinais na admissão.
-REINF	Fora do conjunto mínimo de idade e sinais na admissão.
+PERD_OLFT	Sinal ou sintoma observável na admissão, mas fora do escopo mínimo de seis sinais. Candidato a versão futura, após avaliar disponibilidade à beira do leito.
+PERD_PALA	Sinal ou sintoma observável na admissão, mas fora do escopo mínimo de seis sinais. Candidato a versão futura, após avaliar disponibilidade à beira do leito.
+TOMO_RES	Resultado de exame de imagem pedido após a avaliação clínica. Posterior à admissão e proxy da gravidade e da conduta, o que pode revelar o desfecho.
+TOMO_OUT	Resultado de exame de imagem pedido após a avaliação clínica. Posterior à admissão e proxy da gravidade e da conduta, o que pode revelar o desfecho.
+DT_TOMO	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+TP_TES_AN	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+DT_RES_AN	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+RES_AN	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+POS_AN_FLU	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+TP_FLU_AN	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+POS_AN_OUT	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+AN_SARS2	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+AN_VSR	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+AN_PARA1	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+AN_PARA2	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+AN_PARA3	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+AN_ADENO	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+AN_OUTRO	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+DS_AN_OUT	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+TP_AM_SOR	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+SOR_OUT	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+DT_CO_SOR	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+TP_SOR	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+OUT_SOR	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+DT_RES	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+RES_IGG	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+RES_IGM	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+RES_IGA	Coleta, exame ou resultado laboratorial e de imagem. Posterior à admissão: o resultado não existe no momento da decisão.
+POV_CT	Característica sociodemográfica conhecida na admissão, mas fora do escopo mínimo. Atributo sensível ou socioeconômico, sem justificativa clínica já validada para o alerta; evita proxy de discriminação.
+TP_POV_CT	Característica sociodemográfica conhecida na admissão, mas fora do escopo mínimo. Atributo sensível ou socioeconômico, sem justificativa clínica já validada para o alerta; evita proxy de discriminação.
+TEM_CPF	Característica sociodemográfica conhecida na admissão, mas fora do escopo mínimo. Atributo sensível ou socioeconômico, sem justificativa clínica já validada para o alerta; evita proxy de discriminação.
+ESTRANG	Característica sociodemográfica conhecida na admissão, mas fora do escopo mínimo. Atributo sensível ou socioeconômico, sem justificativa clínica já validada para o alerta; evita proxy de discriminação.
+VACINA_COV	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+DOSE_1_COV	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+DOSE_2_COV	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+DOSE_REF	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+DOSE_2REF	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+DOSE_ADIC	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+DOS_RE_BI	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+FAB_COV_1	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+FAB_COV_2	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+FAB_COVRF	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+FAB_COVRF2	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+FAB_ADIC	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+FAB_RE_BI	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+LOTE_1_COV	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+LOTE_2_COV	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+LOTE_REF	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+LOTE_REF2	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+LOTE_ADIC	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+LOT_RE_BI	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+FNT_IN_COV	Histórico de vacinação. Fora do escopo mínimo: depende de conferência de cartão ou registro, costuma ser incompleto ou preenchido depois da admissão, e inclui datas, fabricantes e lotes sem valor preditivo claro.
+TRAT_COV	Tratamento ou conduta. Posterior ou concomitante à admissão, portanto indisponível no momento da decisão.
+TIPO_TRAT	Tratamento ou conduta. Posterior ou concomitante à admissão, portanto indisponível no momento da decisão.
+DT_TRT_COV	Tratamento ou conduta. Posterior ou concomitante à admissão, portanto indisponível no momento da decisão.
+OUT_TRAT	Tratamento ou conduta. Posterior ou concomitante à admissão, portanto indisponível no momento da decisão.
+SURTO_SG	Contexto epidemiológico ou de exposição informado na notificação. Possível na admissão, mas fora do escopo mínimo e de preenchimento sujeito a revisão posterior.
+CO_DETEC	Campo administrativo ou de vigilância, fora do escopo mínimo de idade e sinais na admissão.
+VG_OMS	Classificação, investigação ou vigilância genômica. Posterior à admissão e retrospectiva, preenchida na investigação do caso.
+VG_OMSOUT	Classificação, investigação ou vigilância genômica. Posterior à admissão e retrospectiva, preenchida na investigação do caso.
+VG_LIN	Classificação, investigação ou vigilância genômica. Posterior à admissão e retrospectiva, preenchida na investigação do caso.
+VG_MET	Classificação, investigação ou vigilância genômica. Posterior à admissão e retrospectiva, preenchida na investigação do caso.
+VG_METOUT	Classificação, investigação ou vigilância genômica. Posterior à admissão e retrospectiva, preenchida na investigação do caso.
+VG_DTRES	Classificação, investigação ou vigilância genômica. Posterior à admissão e retrospectiva, preenchida na investigação do caso.
+VG_ENC	Classificação, investigação ou vigilância genômica. Posterior à admissão e retrospectiva, preenchida na investigação do caso.
+VG_REINF	Classificação, investigação ou vigilância genômica. Posterior à admissão e retrospectiva, preenchida na investigação do caso.
+VG_CODEST	Classificação, investigação ou vigilância genômica. Posterior à admissão e retrospectiva, preenchida na investigação do caso.
+REINF	Classificação, investigação ou vigilância genômica. Posterior à admissão e retrospectiva, preenchida na investigação do caso.

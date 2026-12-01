@@ -3,34 +3,46 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#0b2230" />
+    <link rel="preload" href="/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>Regulação SRAG</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e7490'/%3E%3Cpath d='M16 8v16M8 16h16' stroke='white' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="/style.css" />
+    <script src="/gestao.js" defer></script>
     <script src="/app.js" defer></script>
   </head>
   <body>
-    <header>
-      <div class="marca">
-        <span class="cruz" aria-hidden="true">+</span> Regulação <b>SRAG</b>
-      </div>
-      <div id="identidade"></div>
-    </header>
-    <div class="layout">
-      <nav id="menu" aria-label="Navegação" hidden></nav>
-      <main id="conteudo"></main>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <noscript><p class="painel">Este sistema precisa de JavaScript habilitado.</p></noscript>
+    <div class="app">
+      <header class="lateral" id="lateral" hidden>
+        <div class="marca">
+          <span class="cruz" aria-hidden="true">+</span>
+          <span>Regulação <b>SRAG</b></span>
+        </div>
+        <nav id="menu" aria-label="Navegação" hidden></nav>
+        <div id="identidade"></div>
+      </header>
+      <main id="conteudo" tabindex="-1"></main>
     </div>
-    <div role="status" id="aviso" aria-live="polite"></div>
+    <div role="alert" id="aviso" aria-live="assertive" data-tipo="erro"></div>
     <template id="login"
       ><section class="acesso">
-        <aside>
+        <div class="apresentacao">
+          <div class="marca">
+            <span class="cruz" aria-hidden="true">+</span>
+            <span>Regulação <b>SRAG</b></span>
+          </div>
           <small>SIVEP-Gripe · Nordeste</small>
           <h1>Regulação de leitos de UTI</h1>
           <p>
-            Consulte a estimativa de internação posterior em UTI a partir dos
-            sinais registrados na admissão por SRAG.
+            Consulte a estimativa de necessidade de UTI a partir da idade, dos sinais e das
+            doenças prévias registrados na internação por SRAG.
           </p>
           <div class="linha"></div>
-          <p class="legenda">Projeto acadêmico · Dados de 2025</p>
-        </aside>
+          <p class="legenda">Projeto acadêmico · Dados de 2026</p>
+        </div>
         <form id="entrar" class="painel">
           <h2>Acessar o sistema</h2>
           <label
@@ -38,20 +50,22 @@
               type="email"
               name="email"
               required
-              autocomplete="username" /></label
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false" /></label
           ><label
             >Senha<input
               type="password"
               name="senha"
               required
               autocomplete="current-password" /></label
+          ><p id="erroEntrar" class="erro" role="alert" hidden></p
           ><button>Entrar</button>
         </form>
       </section></template
     >
     <template id="ficha"
-      ><small>Admissão hospitalar</small>
-      <h1 id="tituloFicha">Nova análise</h1>
+      ><h1 id="tituloFicha">Nova análise</h1>
       <p>
         Use um caso fictício para a demonstração. Considere os sinais
         disponíveis no dia da admissão.
@@ -60,15 +74,21 @@
         <section class="painel">
           <h2>Faixa etária</h2>
           <label
-            >Idade no início dos sintomas<select id="idade" required>
+            >Idade no início dos sintomas (obrigatório)<select id="idade" required>
               <option value="">Selecionar faixa</option>
             </select></label
           >
         </section>
         <section class="painel">
           <h2>Sinais e sintomas</h2>
+          <p id="contador" class="legenda contador" aria-live="polite"></p>
           <div id="sinais"></div>
         </section>
+        <section class="painel">
+          <h2>Doenças prévias (marque as que existem)</h2>
+          <div id="comorbidades"></div>
+        </section>
+        <p id="erroForm" class="erro" role="alert" hidden></p>
         <div class="acoes">
           <button id="analisar">Salvar e analisar</button
           ><button class="sec" type="button" id="salvar">
@@ -77,39 +97,12 @@
         </div>
       </form></template
     >
-    <template id="usuarios"
-      ><small>Gestão</small>
-      <h1>Usuários</h1>
-      <p>
-        Crie contas, altere o perfil e ative ou desative o acesso. A
-        desativação e a troca de perfil valem imediatamente.
-      </p>
-      <form id="formUsuario" class="painel filtros">
-        <label>E-mail<input type="email" name="email" required /></label
-        ><label
-          >Senha inicial (mín. 12 caracteres)<input
-            type="password"
-            name="senha"
-            minlength="12"
-            maxlength="72"
-            required
-            autocomplete="new-password" /></label
-        ><label
-          >Perfil<select name="perfil">
-            <option value="OPERADOR">Operador</option>
-            <option value="GESTOR">Gestor/auditor</option>
-          </select></label
-        ><button>Criar usuário</button>
-      </form>
-      <div id="listaUsuarios"></div
-    ></template>
     <template id="auditoria"
-      ><small>Gestão</small>
-      <h1>Auditoria</h1>
+      ><h1>Auditoria</h1>
       <form class="painel filtros">
         <label>De<input type="date" name="inicio" /></label
         ><label>Até<input type="date" name="fim" /></label
-        ><label>E-mail do usuário<input type="email" name="email" /></label
+        ><label>E-mail do usuário<input type="email" name="email" autocomplete="off" spellcheck="false" /></label
         ><label
           >Faixa<select name="faixa">
             <option value="">Todas</option>
@@ -119,7 +112,7 @@
           </select></label
         ><button>Filtrar</button>
       </form>
-      <div id="lista"></div
+      <div id="lista" class="painel"></div
     ></template>
   </body>
 </html>

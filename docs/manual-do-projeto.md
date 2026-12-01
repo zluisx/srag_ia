@@ -4,7 +4,7 @@ Este manual descreve a entrega integrada da variante A, na branch `EznM/entrega-
 
 ## Como obter a versão documentada
 
-Em um computador novo, com Git e JDK 21, use o terminal do VS Code. O primeiro comando baixa a branch que contém a aplicação, o modelo treinado e o vídeo.
+Em um computador novo, com Git e JDK 25, use o terminal do VS Code. O primeiro comando baixa a branch que contém a aplicação, o modelo treinado e o vídeo.
 
 ```powershell
 git clone --branch EznM/entrega-integrada https://github.com/zluisx/srag_ia.git
@@ -16,16 +16,16 @@ Se já estiver na pasta da entrega, execute apenas a última linha. No primeiro 
 
 ## O que o sistema estima
 
-A pergunta é se um paciente hospitalizado por SRAG, fora da UTI no dia da admissão, terá uma entrada posterior em UTI na mesma internação. A unidade observada é a notificação. Como a base registra datas sem horário, uma internação em UTI no mesmo dia da admissão não permite estabelecer a ordem dos eventos. Esses casos foram retirados do estudo. A disponibilidade real de leitos e o preenchimento retrospectivo da ficha também influenciam o desfecho.
+A pergunta é se um paciente internado por SRAG precisará de UTI em algum momento da internação. A unidade observada é a notificação. O modelo usa faixa etária, seis sinais e doze doenças prévias; o estado não é usado. A disponibilidade real de leitos e o preenchimento retrospectivo da ficha também influenciam o desfecho.
 
-No extrato do SIVEP-Gripe, 52.932 notificações vieram de UFs do Nordeste. Restaram 13.405 após as regras de seleção. O pipeline agrupou a idade e codificou os sinais; a regressão logística obteve a maior precisão média na validação cruzada entre os candidatos avaliados. O conjunto reservado ao teste continha 2.681 notificações. [Regras e contagens por etapa](qualidade.json) · [Comparação dos modelos e escolha dos limiares](model-card.md)
+No extrato oficial de 2026 do SIVEP-Gripe, 42.453 notificações vieram de UFs do Nordeste. Restaram 14.035 após as regras de seleção. O pipeline agrupou a idade e codificou sinais e doenças prévias; a regressão logística ficou praticamente empatada com o gradient boosting em precisão média (0,448 contra 0,451) e foi escolhida por poder ser exportada para o Java. O conjunto reservado ao teste continha 2.807 notificações. [Regras e contagens por etapa](qualidade.json) · [Comparação dos modelos e escolha dos limiares](model-card.md)
 
 | Resultado no teste | UTI posterior registrada | Sem UTI posterior registrada |
 |---|---:|---:|
-| Modelo gerou alerta | 59 | 788 |
-| Modelo ficou abaixo do limiar | 54 | 1.780 |
+| Modelo gerou alerta | 703 | 1.442 |
+| Modelo ficou abaixo do limiar | 74 | 588 |
 
-O sistema detectou 59 de 113 eventos (52,2%). Entre os 847 alertas, 59 correspondiam a eventos observados (7,0%). Na apresentação, esses dois denominadores ajudam a explicar por que o protótipo tem finalidade acadêmica e por que a equipe humana continua responsável pela avaliação.
+O sistema detectou 703 de 777 pacientes que precisaram de UTI (90,5%). Entre os 2.145 alertas, 703 correspondiam a eventos observados (32,8%). Na apresentação, esses dois denominadores ajudam a explicar por que o protótipo tem finalidade acadêmica e por que a equipe humana continua responsável pela avaliação.
 
 ## Arquitetura e persistência
 
@@ -33,7 +33,7 @@ O sistema detectou 59 de 113 eventos (52,2%). Entre os 847 alertas, 59 correspon
 flowchart LR
     CSV[Extrato SIVEP-Gripe] --> T[Seleção e treino em Python]
     T --> P[Pipeline joblib]
-    T --> M[Escores e metadados JSON]
+    T --> M[Coeficientes e metadados JSON]
     M --> S[Modelo no Spring Boot]
     UI[Navegador] -->|HTTP com JWT| A[API Java]
     A --> S
@@ -41,7 +41,7 @@ flowchart LR
     R --> BD[(H2)]
 ```
 
-O Python executa o treino offline. Sete faixas etárias e três respostas possíveis para cada um dos seis sinais permitem calcular antecipadamente todas as probabilidades: 7 × 3⁶ = 5.103. O Java carrega os valores e os metadados da mesma versão ao iniciar. O operador precisa conhecer pelo menos um sinal para submeter a ficha. [Treinamento](../scripts/treinar.py) · [Inferência Java](../backend/src/main/java/br/edu/srag/Modelo.java)
+O Python executa o treino offline. O Python exporta o intercepto e o peso de cada categoria da regressão logística. O Java carrega esses coeficientes e os metadados da mesma versão ao iniciar e calcula a probabilidade como sigmoide da soma dos pesos. O operador precisa conhecer pelo menos um sinal para submeter a ficha. [Treinamento](../scripts/treinar.py) · [Inferência Java](../backend/src/main/java/br/edu/srag/Modelo.java)
 
 | Tabela | O que representa | Relação e comportamento |
 |---|---|---|
@@ -72,7 +72,7 @@ Os filtros de data usam `AAAA-MM-DD` e incluem os dias indicados no fuso de São
 
 ### Exemplo reproduzível
 
-Envie a ficha abaixo em `POST /api/casos`. A faixa 6 corresponde a 80 anos ou mais. Nos sinais, o código `"1"` significa sim, `"2"` significa não e `"9"` significa ignorado.
+Envie a ficha abaixo em `POST /api/casos`. A faixa 6 corresponde a 80 anos ou mais. Nos sinais e nas doenças prévias, o código `"1"` significa sim, `"2"` significa não e `"9"` significa ignorado (nas doenças prévias, só o `"1"` conta como presença).
 
 ```json
 {
@@ -84,17 +84,31 @@ Envie a ficha abaixo em `POST /api/casos`. A faixa 6 corresponde a 80 anos ou ma
     "FEBRE": "2",
     "TOSSE": "1",
     "FADIGA": "1"
+  },
+  "comorbidades": {
+    "PUERPERA": "2",
+    "CARDIOPATI": "1",
+    "HEMATOLOGI": "2",
+    "SIND_DOWN": "2",
+    "HEPATICA": "2",
+    "ASMA": "2",
+    "DIABETES": "1",
+    "NEUROLOGIC": "2",
+    "PNEUMOPATI": "2",
+    "IMUNODEPRE": "2",
+    "RENAL": "2",
+    "OBESIDADE": "9"
   }
 }
 ```
 
-Use o `id` devolvido em `POST /api/casos/{id}/predicoes`, com corpo vazio. Para essa ficha, a versão `uti-36737af7c12c` devolve probabilidade de aproximadamente **0,056786**, alerta ativo e faixa **Médio**. A interface apresenta o valor como **5,7%**. Os fatores locais mostram quanto a probabilidade varia, em pontos percentuais, ao trocar uma resposta pela categoria de referência do treino. Para solicitar revisão, use agora o **id da predição** em `PUT /api/predicoes/{id}/revisao`. [Metadados usados no exemplo](../backend/src/main/resources/modelo/metadados.json)
+Use o `id` devolvido em `POST /api/casos/{id}/predicoes`, com corpo vazio. Para essa ficha, a versão `uti-dcbf6670de2e` devolve probabilidade de aproximadamente **0,370043**, alerta ativo e faixa **Médio**. A interface apresenta o valor como **37,0%**. Os fatores locais mostram quanto a probabilidade varia, em pontos percentuais, ao trocar uma resposta pela categoria de referência do treino. Para solicitar revisão, use agora o **id da predição** em `PUT /api/predicoes/{id}/revisao`. [Metadados usados no exemplo](../backend/src/main/resources/modelo/metadados.json)
 
 ## Diagnóstico de problemas
 
 | Sintoma | Como verificar e resolver |
 |---|---|
-| O inicializador pede um JDK | Verifique `java -version` e `javac -version`. Configure `JAVA_HOME` para a pasta de um JDK 21 e reabra o terminal. |
+| O inicializador pede um JDK | Verifique `java -version` e `javac -version`. Configure `JAVA_HOME` para a pasta de um JDK 25 e reabra o terminal. |
 | A aplicação inicia, mas a conta recebe 401 | Confira o e-mail e a senha usados na criação da conta. Para uma sessão expirada, entre novamente. Alterar a variável de senha inicial não redefine a senha de uma conta já criada. |
 | A análise retorna 400 | Confira se a idade é um índice de 0 a 6, se os seis campos estão presentes e se ao menos um sinal tem resposta conhecida. |
 | A auditoria retorna 403 | A consulta geral exige uma sessão de gestor. O operador pode consultar seu próprio histórico em `GET /api/predicoes`. |
@@ -103,7 +117,7 @@ Use o `id` devolvido em `POST /api/casos/{id}/predicoes`, com corpo vazio. Para 
 
 ## Verificação e entrega
 
-A partir da raiz, com JDK 21 configurado, execute `.\backend\mvnw.cmd -f backend/pom.xml test`. O teste usa HTTP e H2 em memória. Ele verifica acesso por perfil, entradas inválidas, propriedade da ficha e preservação do histórico depois da edição e do arquivamento. [Teste de integração](../backend/src/test/java/br/edu/srag/FluxoTest.java)
+A partir da raiz, com JDK 25 configurado, execute `.\backend\mvnw.cmd -f backend/pom.xml test`. O teste usa HTTP e H2 em memória. Ele verifica acesso por perfil, entradas inválidas, propriedade da ficha e preservação do histórico depois da edição e do arquivamento. [Teste de integração](../backend/src/test/java/br/edu/srag/FluxoTest.java)
 
 Para apresentar, mostre a ficha acima, solicite a revisão como operador e localize o pedido como gestor. Termine na tela **Transparência**, explicando a diferença entre sensibilidade e precisão com os números do teste. O vídeo registra esse percurso. [Demonstração](demonstracao.mp4)
 

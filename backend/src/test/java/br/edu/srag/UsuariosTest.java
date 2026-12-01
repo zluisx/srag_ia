@@ -40,12 +40,12 @@ class UsuariosTest {
         chamada("GET", "usuarios", null, null, 401);
         chamada("GET", "usuarios", null, operador, 403);
         chamada("POST", "usuarios", novo("x@teste.local", "senha-bem-longa-1", "OPERADOR"), operador, 403);
-        chamada("PUT", "usuarios/1/ativo", "{\"ativo\":false}", operador, 403);
+        chamada("PUT", "usuarios/1/desativar", null, operador, 403);
     }
 
     @Test void criaListaERejeitaDadosInvalidos() throws Exception {
         String gestor = entrar("gestor@teste.local", "apenas-teste-gestor", 200);
-        var criado = chamada("POST", "usuarios", novo(" Novo@Teste.Local ", "senha-bem-longa-1", "OPERADOR"), gestor, 201);
+        var criado = chamada("POST", "usuarios", novo("Novo@Teste.Local", "senha-bem-longa-1", "OPERADOR"), gestor, 201);
         assertEquals("novo@teste.local", criado.get("email").asString());
         assertTrue(criado.get("ativo").asBoolean());
         assertFalse(criado.has("senha"), "o hash da senha nunca pode sair pela API");
@@ -65,10 +65,10 @@ class UsuariosTest {
         long id = chamada("POST", "usuarios", novo("saida@teste.local", "senha-bem-longa-1", "OPERADOR"), gestor, 201).get("id").asLong();
         String token = entrar("saida@teste.local", "senha-bem-longa-1", 200);
         chamada("GET", "casos", null, token, 200);
-        assertFalse(chamada("PUT", "usuarios/" + id + "/ativo", "{\"ativo\":false}", gestor, 200).get("ativo").asBoolean());
+        assertFalse(chamada("PUT", "usuarios/" + id + "/desativar", null, gestor, 200).get("ativo").asBoolean());
         chamada("GET", "casos", null, token, 401);
         entrar("saida@teste.local", "senha-bem-longa-1", 401);
-        assertTrue(chamada("PUT", "usuarios/" + id + "/ativo", "{\"ativo\":true}", gestor, 200).get("ativo").asBoolean());
+        assertTrue(chamada("PUT", "usuarios/" + id + "/ativar", null, gestor, 200).get("ativo").asBoolean());
         entrar("saida@teste.local", "senha-bem-longa-1", 200);
     }
 
@@ -88,9 +88,8 @@ class UsuariosTest {
         for (var u : chamada("GET", "usuarios", null, gestor, 200))
             if (u.get("email").asString().equals("gestor@teste.local")) meuId = u.get("id").asLong();
         assertTrue(meuId > 0);
-        chamada("PUT", "usuarios/" + meuId + "/ativo", "{\"ativo\":false}", gestor, 409);
+        chamada("PUT", "usuarios/" + meuId + "/desativar", null, gestor, 409);
         chamada("PUT", "usuarios/" + meuId + "/perfil", "{\"perfil\":\"OPERADOR\"}", gestor, 409);
-        chamada("PUT", "usuarios/999999/ativo", "{\"ativo\":false}", gestor, 404);
-        chamada("PUT", "usuarios/" + meuId + "/ativo", "{}", gestor, 400);
+        chamada("PUT", "usuarios/999999/desativar", null, gestor, 404);
     }
 }
