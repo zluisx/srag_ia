@@ -316,3 +316,18 @@ td {
     font-size: 12px;
   }
 }
+
+#comorbidades {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px 16px;
+}
+.comorbidade {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+}
+.comorbidade input {
+  width: auto;
+}

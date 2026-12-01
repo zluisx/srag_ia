@@ -18,18 +18,18 @@
       <nav id="menu" aria-label="Navegação" hidden></nav>
       <main id="conteudo"></main>
     </div>
-    <div role="status" id="aviso" aria-live="polite"></div>
+    <div role="alert" id="aviso" aria-live="assertive"></div>
     <template id="login"
       ><section class="acesso">
         <aside>
           <small>SIVEP-Gripe · Nordeste</small>
           <h1>Regulação de leitos de UTI</h1>
           <p>
-            Consulte a estimativa de internação posterior em UTI a partir dos
-            sinais registrados na admissão por SRAG.
+            Consulte a estimativa de necessidade de UTI a partir da idade, dos sinais e das
+            doenças prévias registrados na internação por SRAG.
           </p>
           <div class="linha"></div>
-          <p class="legenda">Projeto acadêmico · Dados de 2025</p>
+          <p class="legenda">Projeto acadêmico · Dados de 2026</p>
         </aside>
         <form id="entrar" class="painel">
           <h2>Acessar o sistema</h2>
@@ -68,6 +68,10 @@
         <section class="painel">
           <h2>Sinais e sintomas</h2>
           <div id="sinais"></div>
+        </section>
+        <section class="painel">
+          <h2>Doenças prévias (marque as que existem)</h2>
+          <div id="comorbidades"></div>
         </section>
         <div class="acoes">
           <button id="analisar">Salvar e analisar</button
