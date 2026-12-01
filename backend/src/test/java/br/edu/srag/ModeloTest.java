@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
-import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
 
 class ModeloTest {
@@ -63,15 +62,15 @@ class ModeloTest {
     @Test void rejeitaEntradasInvalidas() {
         var ok = "112129";
         var tudoNao = "222222222222";
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(null));
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(ficha(null, ok, tudoNao)));
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(ficha(-1, ok, tudoNao)));
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(ficha(99, ok, tudoNao)));
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(ficha(4, "312129", tudoNao)));
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(ficha(4, ok, "322222222222")));
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(ficha(4, "999999", tudoNao)));
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(new Modelo.Entrada(4, mapa(SINAIS, ok), null)));
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(new Modelo.Entrada(4, Map.of("DISPNEIA", "1"), mapa(COMORBIDADES, tudoNao))));
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(new Modelo.Entrada(4, mapa(SINAIS, ok), Map.of("ASMA", "1"))));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(null));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(null, ok, tudoNao)));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(-1, ok, tudoNao)));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(99, ok, tudoNao)));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(4, "312129", tudoNao)));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(4, ok, "322222222222")));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(4, "999999", tudoNao)));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(new Modelo.Entrada(4, mapa(SINAIS, ok), null)));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(new Modelo.Entrada(4, Map.of("DISPNEIA", "1"), mapa(COMORBIDADES, tudoNao))));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(new Modelo.Entrada(4, mapa(SINAIS, ok), Map.of("ASMA", "1"))));
     }
 }

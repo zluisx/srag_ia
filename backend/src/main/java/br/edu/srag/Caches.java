@@ -1,0 +1,53 @@
+package br.edu.srag;
+
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.concurrent.ConcurrentMapCache;
+import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * Cache em memória do Spring (sem biblioteca externa). O que entra e o que não entra:
+ * <ul>
+ *   <li>{@value #MODELO}: metadados do modelo (versão, limiares, métricas). São dados públicos,
+ *       lidos do classpath e imutáveis até um novo deploy, que reinicia o processo.</li>
+ *   <li>{@value #PAINEL}: agregados do painel gerencial (contagens por faixa, por usuário e por dia).
+ *       Não identificam nenhuma pessoa atendida. Mudam só quando surge uma predição ou um pedido de
+ *       revisão, e nesses momentos o cache é esvaziado depois do commit ({@link Analises}).</li>
+ *   <li>Nunca é cacheado: casos, predições individuais, usuários, auditoria e exportação. São dados
+ *       individuais, filtrados por perfil, e uma resposta guardada poderia vazar entre usuários.</li>
+ * </ul>
+ * Cada cache guarda no máximo {@value #LIMITE} entradas e se esvazia ao atingi-lo, para que
+ * consultas com muitos períodos diferentes não cresçam a memória sem limite.
+ */
+@Configuration
+@EnableCaching
+class Caches {
+    static final String MODELO = "modelo";
+    static final String PAINEL = "painel";
+    static final int LIMITE = 100;
+
+    /** Mapa com teto de tamanho: ao encher, esvazia antes de gravar. */
+    static final class Limitado extends ConcurrentHashMap<Object, Object> {
+        private void abrirEspaco() { if (size() >= LIMITE) clear(); }
+        @Override public Object put(Object chave, Object valor) { abrirEspaco(); return super.put(chave, valor); }
+        @Override public Object putIfAbsent(Object chave, Object valor) { abrirEspaco(); return super.putIfAbsent(chave, valor); }
+        @Override public Object computeIfAbsent(Object chave, java.util.function.Function<? super Object, ?> f) {
+            if (!containsKey(chave)) abrirEspaco();
+            return super.computeIfAbsent(chave, f);
+        }
+    }
+
+    @Bean CacheManager cacheManager() {
+        var gerente = new ConcurrentMapCacheManager() {
+            @Override protected org.springframework.cache.Cache createConcurrentMapCache(String nome) {
+                return new ConcurrentMapCache(nome, new Limitado(), isAllowNullValues());
+            }
+        };
+        gerente.setCacheNames(List.of(MODELO, PAINEL));
+        return gerente;
+    }
+}

@@ -25,6 +25,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, OrdinalEncoder
 from sklearn.tree import DecisionTreeClassifier
 
+from scripts.colunas import gravar_tsv
 from scripts.atributos import CATEGORICAS, COMORBIDADES, ENTRADAS, IDADES, SINAIS, categorizar
 from scripts.perfil_base import NORDESTE
 
@@ -44,9 +45,13 @@ def gravar(destino, conteudo):
     destino.write_text(json.dumps(conteudo, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
 
 
-def extrair(caminho, ano):
+def selecionar_coorte(caminho, ano, extras=()):
+    """Aplica as regras de seleção e devolve (dados, fluxo, faltantes, colunas) sem gravar nada.
+
+    `extras` permite ler colunas adicionais só para medições (por exemplo, a UF no k-anonimato).
+    """
     colunas = pd.read_csv(caminho, sep=";", nrows=0).columns.tolist()
-    blocos = pd.read_csv(caminho, sep=";", dtype=str, usecols=CONTROLE + ENTRADAS, chunksize=30000)
+    blocos = pd.read_csv(caminho, sep=";", dtype=str, usecols=CONTROLE + ENTRADAS + list(extras), chunksize=30000)
     dados = pd.concat([b[b.SG_UF_NOT.isin(NORDESTE)] for b in blocos], ignore_index=True)
     fluxo = {"Notificações no Nordeste": len(dados)}
     faltantes = {c: round(100 * dados[c].isna().mean(), 3) for c in CONTROLE + ENTRADAS}
@@ -74,36 +79,19 @@ def extrair(caminho, ano):
     filtrar(sintomas.isin(["1", "2", "9"]).all(axis=1) & sintomas.isin(["1", "2"]).any(axis=1),
             "Sinais válidos e ao menos um conhecido")
     filtrar(dados[list(COMORBIDADES)].fillna("9").isin(["1", "2", "9"]).all(axis=1), "Comorbidades com código válido")
+    return dados, fluxo, faltantes, colunas
+
+
+def extrair(caminho, ano):
+    dados, fluxo, faltantes, colunas = selecionar_coorte(caminho, ano)
     ignorado = {c: round(100 * dados[c].fillna("9").eq("9").mean(), 3) for c in CATEGORICAS}
     gravar(DOCS / "qualidade.json", {
         "registros_apos_cada_regra": fluxo,
         "percentual_em_branco_antes_nordeste": faltantes,
         "percentual_em_branco_apos": {c: round(100 * dados[c].isna().mean(), 3) for c in faltantes},
         "percentual_ignorado_ou_vazio_apos": ignorado})
-    regras = {
-        "UTI": "Rótulo da resposta: precisou de UTI durante a internação.",
-        "NU_NOTIFIC": "Identificador usado apenas para deduplicação.",
-        "DT_ENTUTI": "Usada só para verificar a cronologia da UTI; não é atributo.",
-        "DT_SAIDUTI": "Só existe após o desfecho.", "EVOLUCAO": "Resultado da internação.",
-        "DT_EVOLUCA": "Data do desfecho clínico.", "DT_ENCERRA": "Encerramento da investigação.",
-        "SUPORT_VEN": "Suporte ventilatório pode iniciar após a admissão.",
-        "CLASSI_FIN": "Classificação final retrospectiva.",
-        "CRITERIO": "Critério de confirmação retrospectiva.",
-        "DT_NASC": "Identificador indireto; idade agrupada basta.",
-        "SG_UF_NOT": "Recorte do Nordeste. Não é atributo: o estado refletiria práticas e oferta locais.",
-    }
-    linhas = ["campo\tuso_ou_motivo"]
-    for c in colunas:
-        motivo = regras.get(c)
-        if not motivo:
-            if c in ENTRADAS:
-                motivo = "Entrada do pipeline."
-            elif c in CONTROLE:
-                motivo = "Seleção da coorte ou verificação de cronologia."
-            else:
-                motivo = "Fora do conjunto de idade, sinais e comorbidades registrados na admissão."
-        linhas.append(f"{c}\t{motivo}")
-    (DOCS / "destino-colunas.tsv").write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    # Destino e motivo de cada coluna: regras por grupo em scripts/colunas.py.
+    gravar_tsv(colunas, DOCS / "destino-colunas.tsv", ENTRADAS, CONTROLE)
     return dados[ENTRADAS], dados.UTI.eq("1").astype(int), fluxo
 
 
