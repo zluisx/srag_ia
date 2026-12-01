@@ -1,56 +1,167 @@
 # Governança dos dados
 
-## Escopo e responsáveis
+Este documento descreve como o projeto trata os dados do extrato SIVEP-Gripe e da aplicação. O que está implementado no código aparece como **implementado**. O que é sugestão da equipe aparece como **proposta, a confirmar pela equipe**. Nada marcado como proposta funciona hoje.
 
-A equipe usa o extrato público SIVEP-Gripe para a finalidade acadêmica de estudar a internação posterior em UTI. A ficha de demonstração recebe casos fictícios. O projeto evita datas de nascimento, nomes, números de notificação e texto livre na API. Faixas etárias e sintomas ainda podem contribuir para identificação por combinação, especialmente em unidades pequenas. Os arquivos de desenvolvimento e o histórico precisam de acesso controlado.
+## Índice
 
-Na simulação institucional, a direção hospitalar seria o Data Owner e responderia pela finalidade e pelo acesso. A vigilância epidemiológica seria Data Steward e manteria dicionário, regras e qualidade. A TI seria Data Custodian e manteria o ambiente, os backups e a recuperação. A instituição que define o tratamento seria a controladora, eventual prestador de hospedagem atuaria como operador conforme contrato, e o encarregado receberia dúvidas e solicitações. O perfil de aplicativo “operador” identifica quem cadastra casos; esse nome de perfil é distinto da função jurídica de operador.
+1. [Escopo](#escopo)
+2. [Papéis e responsabilidades](#papéis-e-responsabilidades)
+3. [Catálogo e classificação dos campos](#catálogo-e-classificação-dos-campos)
+4. [Proteção de dados pessoais e quase-identificadores](#proteção-de-dados-pessoais-e-quase-identificadores)
+5. [Qualidade](#qualidade)
+6. [Linhagem](#linhagem)
+7. [Acesso, controles de segurança e retenção](#acesso-controles-de-segurança-e-retenção)
+8. [Direitos do titular e revisão de decisão automatizada](#direitos-do-titular-e-revisão-de-decisão-automatizada)
 
-## Catálogo dos campos utilizados
+Documentos relacionados: [dicionário de dados](dicionario-de-dados.md), [linhagem](linhagem.md), [destino das 194 colunas](destino-colunas.tsv) e [relatório de qualidade](qualidade.json).
 
-Origem comum: extrato nacional SIVEP-Gripe, edição de 23/11/2026, e dicionário oficial de 2019 a 2025 entregues com o trabalho. A vigilância é responsável pela definição de todos os campos desta tabela. A última coluna mede percentual em branco nas 52.932 notificações do Nordeste antes do tratamento. Campo de saúde associado à pessoa na ficha é **pessoal sensível / restrito**. Idade, identificador e datas com potencial de vinculação são **pessoais / restritos** no contexto do registro. A UF isolada é informação territorial **não pessoal / pública**. O vínculo com uma notificação permanece restrito.
+## Escopo
 
-| Campo | Descrição, tipo e domínio usado | Finalidade | Classe | % branco |
-|---|---|---|---|---:|
-| NU_NOTIFIC | Identificador textual da notificação | Conferir presença e unicidade antes de excluir o campo | Pessoal | 0 |
-| SG_UF_NOT | Sigla da UF notificadora | Recorte das nove UFs nordestinas | Territorial | 0 |
-| HOSPITAL | Categoria 1 sim, 2 não, 9 ignorado | Selecionar hospitalizações | Saúde | 4,644 |
-| UTI | Categoria 1 sim, 2 não, 9 ignorado | Definir alvo observado com data de entrada | Saúde | 15,890 |
-| DT_INTERNA | Data da admissão | Delimitar população de 2025 e momento da decisão | Pessoal | 10,060 |
-| DT_ENTUTI | Data de entrada em UTI | Confirmar temporalidade do desfecho | Pessoal | 71,484 |
-| DT_NOTIFIC | Data de notificação | Verificar disponibilidade da ficha | Pessoal | 0 |
-| DT_SIN_PRI | Data dos primeiros sintomas | Verificar cronologia | Pessoal | 0 |
-| NU_IDADE_N | Idade inteira, domínio aplicado por unidade | Gerar faixa etária para capturar diferenças observadas entre estágios da vida | Pessoal | 0 |
-| TP_IDADE | Dias (1, 0–30), meses (2, 0–11), anos (3, 0–150) | Interpretar corretamente a idade informada | Pessoal | 0 |
-| DISPNEIA | Categoria de sinal | Dificuldade respiratória referida | Saúde | 8,267 |
-| DESC_RESP | Categoria de sinal | Desconforto respiratório registrado | Saúde | 8,399 |
-| SATURACAO | Categoria de sinal | Indicação de saturação de oxigênio abaixo de 95% | Saúde | 15,527 |
-| FEBRE | Categoria de sinal | Caracterizar manifestação febril na apresentação | Saúde | 9,089 |
-| TOSSE | Categoria de sinal | Caracterizar manifestação respiratória na apresentação | Saúde | 5,477 |
-| FADIGA | Categoria de sinal | Caracterizar comprometimento funcional relatado | Saúde | 22,856 |
+A equipe usa o extrato público SIVEP-Gripe para a finalidade acadêmica de estudar a internação em UTI durante a hospitalização. A ficha de demonstração recebe casos fictícios. O projeto evita datas de nascimento, nomes, números de notificação e texto livre na API. Faixas etárias e sintomas ainda podem contribuir para identificação por combinação, especialmente em unidades pequenas (análise na seção 4). Os arquivos de desenvolvimento e o histórico precisam de acesso controlado.
 
-Para os seis sinais, a ficha usa 1 para sim, 2 para não e 9 para ignorado. O pipeline também converte vazio em ignorado. A API recebe a faixa etária já generalizada e os códigos dos sinais. Ela exige ao menos um sinal conhecido. A origem de uma resposta ignorada pode refletir a prática de preenchimento do serviço. O modelo pode explorar essa associação. Os percentuais após as regras e a proporção de ignorados estão no [relatório reproduzível](qualidade.json).
+## Papéis e responsabilidades
 
-## Qualidade e rastreabilidade
+Na simulação institucional, os papéis abaixo são atribuídos a funções de um hospital. **Quem exerce cada papel é proposta, a confirmar pela equipe.** O nome das pessoas e o canal de contato ficam "a definir pela equipe".
+
+| Papel | Responsabilidades | Quem seria (proposta) | Canal de contato |
+|---|---|---|---|
+| Data Owner | Define a finalidade do uso, autoriza quem acessa e aprova a classificação dos dados | Direção hospitalar | A definir pela equipe |
+| Data Steward | Mantém o dicionário, as regras de qualidade e a linhagem. Analisa os pedidos de revisão de predição | Vigilância epidemiológica | A definir pela equipe |
+| Data Custodian | Mantém ambiente, backups, recuperação, controle de acesso ao servidor e eliminação ao fim da retenção | TI | A definir pela equipe |
+| Controlador | Decide as finalidades e os meios do tratamento e responde perante o titular e a autoridade | Instituição que define o tratamento | A definir pela equipe |
+| Operador (LGPD) | Trata dados em nome do controlador, conforme contrato | Eventual prestador de hospedagem | A definir pela equipe |
+| Encarregado | Recebe solicitações de titulares e comunicações da autoridade, orienta a equipe e acompanha pedidos de revisão | Pessoa a ser indicada pelo controlador | A definir pela equipe |
+
+O perfil de aplicativo "operador" identifica quem cadastra casos. Esse nome de perfil é distinto da função jurídica de operador. Na aplicação existem só dois perfis, OPERADOR e GESTOR. Os demais papéis atuam fora da aplicação.
+
+## Catálogo e classificação dos campos
+
+O [dicionário de dados](dicionario-de-dados.md) traz, para cada um dos 16 campos, descrição, tipo, origem, valores válidos, responsável e percentual em branco antes e depois das regras (lidos de [qualidade.json](qualidade.json)). A tabela abaixo classifica cada campo em duas dimensões independentes.
+
+- **LGPD:** pessoal, pessoal sensível ou não pessoal. Dado de saúde é dado pessoal sensível (art. 5, II, da Lei 13.709/2018).
+- **Confidencialidade:** público, interno, confidencial ou restrito.
+
+| Campo | LGPD | Confidencialidade | Justificativa quando não é óbvio |
+|---|---|---|---|
+| NU_NOTIFIC | Pessoal | Restrito | Liga a ficha a uma notificação e, por ela, a uma pessoa. Só é usado para checar unicidade |
+| SG_UF_NOT | Não pessoal (isolada) | Público | Informação territorial ampla. Em combinação com outros campos entra na análise da seção 4 |
+| HOSPITAL | Pessoal sensível | Restrito | Dado de saúde associado à ficha |
+| UTI | Pessoal sensível | Restrito | Dado de saúde e alvo do modelo |
+| DT_INTERNA | Pessoal sensível | Restrito | Data de evento de saúde. Datas completas aumentam muito a chance de reidentificação |
+| DT_ENTUTI | Pessoal sensível | Restrito | Data de evento de saúde ligada ao desfecho |
+| DT_NOTIFIC | Pessoal | Confidencial | Data administrativa da notificação. Vira informação de saúde quando está junto da ficha |
+| DT_SIN_PRI | Pessoal sensível | Restrito | Data de início de sintomas, dado de saúde |
+| NU_IDADE_N | Pessoal | Restrito | Idade exata ou em dias e meses, identificador indireto |
+| TP_IDADE | Pessoal | Restrito | Só tem sentido junto de NU_IDADE_N |
+| DISPNEIA, DESC_RESP, SATURACAO, FEBRE, TOSSE, FADIGA | Pessoal sensível | Restrito | Sinais clínicos de cada pessoa |
+| idade (faixa, atributo derivado enviado à API) | Pessoal | Confidencial | A generalização em 7 faixas reduz o poder de identificação, mas a faixa ainda descreve uma pessoa |
+| Tabela de probabilidades (`escores.json`) e metadados | Não pessoal | Interno | Agregado do modelo, sem registro individual. Não contém linha da base |
+
+A coluna de confidencialidade é uma proposta de classificação, a ser aprovada pelo Data Owner.
+
+## Proteção de dados pessoais e quase-identificadores
+
+**Identificação isolada.** O extrato público já não traz nome, CPF nem endereço. NU_NOTIFIC e a data de nascimento (DT_NASC) são os identificadores diretos ou quase diretos. DT_NASC não é lida pelo pipeline (consta no inventário como excluída). NU_NOTIFIC é lido só para deduplicar e não chega ao modelo nem à API.
+
+**Identificação combinada.** Uma pessoa pode ser reconhecida pela combinação de atributos que, isolados, parecem inofensivos. A tabela lista cada atributo ou combinação, o motivo, a medida aplicada e a justificativa de manter.
+
+| Atributo ou combinação | Por que pode identificar | Medida aplicada | Justificativa de manter |
+|---|---|---|---|
+| NU_NOTIFIC | Identificador da notificação | Lido só para deduplicar, excluído antes do modelo, ausente da API (implementado) | Sem ele não há como garantir uma ficha por notificação |
+| DT_NASC | Combinada com UF, identifica | Não lida pelo pipeline (implementado) | Não é mantida. A idade agrupada basta |
+| NU_IDADE_N e TP_IDADE | Idade exata reduz o conjunto de candidatos | Generalizadas em 7 faixas antes do modelo e da API (implementado) | A idade é o principal fator de risco observado e a faixa preserva essa diferença |
+| DT_INTERNA, DT_ENTUTI, DT_NOTIFIC, DT_SIN_PRI | Datas completas combinadas com UF apontam um evento | Usadas só para montar a coorte e checar cronologia. Fora do modelo e da API (implementado) | Necessárias para evitar vazamento de informação futura no treino |
+| SG_UF_NOT | Unidades pequenas têm poucos casos | Usada só no recorte do Nordeste. Fora do modelo e da API (implementado) | Define a população do estudo |
+| Seis sinais | Combinações raras de sinais descrevem um quadro clínico específico | Domínio restrito a 1, 2 ou 9. Sem texto livre. Exigido ao menos um sinal conhecido (implementado) | São as entradas do modelo e a finalidade do trabalho |
+| Faixa etária com os seis sinais | A combinação de faixa e sinais pode ser rara. Há 5.103 combinações possíveis (7 faixas e 3 códigos para cada um dos 6 sinais) | A API aceita só a faixa e os sinais e rejeita campo extra. O repositório publica somente a tabela de probabilidades, sem linhas da base (implementado) | É a menor entrada que o modelo precisa |
+| Faixa, sinais, UF e datas, se alguém cruzar com fonte externa | Reidentificação por cruzamento | O CSV bruto não é versionado (`.gitignore`). O acesso aos arquivos de desenvolvimento é controlado pelo custodiante (proposta) | A base é pública, e o cuidado vale para o que a equipe gera a partir dela |
+
+**K-anonimato na coorte.** As 17.786 fichas formam 900 combinações observadas de faixa etária e seis sinais. Há 306 combinações com uma única ficha (k mínimo 1) e 864 fichas em grupos com menos de cinco (4,86%). O resultado mede raridade dentro do extrato. O relatório contém apenas contagens agregadas. [Distribuições de k](k-anonimato.json) · [Script de reprodução](../scripts/calcular_k.py)
+
+## Qualidade
+
+As regras abaixo estão no código. O relatório antes e depois está em [qualidade.json](qualidade.json), gerado por `python -m scripts.treinar`.
+
+| Regra | Dimensão | Onde é aplicada |
+|---|---|---|
+| NU_NOTIFIC presente e sem repetição | Consistência | Script de treino (`treinar.py`) |
+| Hospitalização igual a 1 | Completude | Script de treino |
+| UTI igual a 1 ou 2 (alvo conhecido) | Completude | Script de treino |
+| Admissão em 2025 | Tempestividade | Script de treino |
+| Sintomas até a notificação e notificação até a admissão | Consistência e tempestividade | Script de treino |
+| UTI 2 sem data de entrada, ou UTI 1 com data igual ou posterior à admissão e até 23/11/2026 | Consistência e tempestividade | Script de treino |
+| Idade inteira dentro do limite da unidade (30 dias, 11 meses, 150 anos) | Acurácia | Script de treino (`atributos.categorizar` também lança erro) |
+| Sinais com código 1, 2 ou 9 e ao menos um conhecido | Acurácia e completude | Script de treino e API (`Modelo.validar`) |
+| Faixa de idade entre 0 e 6 | Acurácia | API |
 
 - **Acurácia de domínio.** Verificar unidade e valor de idade, códigos de sinais e alvo. Os limites verificam plausibilidade. A confirmação clínica dependeria de fonte independente.
 - **Completude.** Exigir alvo conhecido, idade válida, sinal conhecido e datas necessárias à coorte. Preservar desconhecimento nos campos opcionais.
 - **Consistência.** Conferir unicidade por notificação e concordância entre UTI e a data de entrada. Uma pessoa pode gerar mais de uma notificação. A base aberta não permite demonstrar independência por pessoa.
-- **Tempestividade.** Aceitar ficha notificada até o dia da admissão e sintomas iniciados até a notificação. UTI positiva exige dia posterior dentro da janela do extrato. A aplicação coleta a faixa e os sinais no momento de preencher a ficha fictícia; não coleta datas individuais.
-- **Linhagem.** CSV identificado por SHA-256 → seleção do Nordeste e regras do script → treino estratificado e pipeline → tabela de probabilidades e metadados → predição com versão, entrada, resultado, pessoa solicitante e hora. A versão do modelo deriva da origem e do conteúdo da tabela e dos limiares. A lista das 194 colunas e seu destino acompanha o [inventário](destino-colunas.tsv).
+- **Tempestividade.** Aceitar ficha notificada até o dia da admissão e sintomas iniciados até a notificação. UTI positiva exige data a partir da admissão dentro da janela do extrato. A aplicação coleta a faixa e os sinais no momento de preencher a ficha fictícia e não coleta datas individuais. Por isso consistência e tempestividade só se aplicam no pipeline, e a API aplica acurácia e completude.
 
-## Acesso, segurança e retenção
+Não há teste automático das regras do script Python. Os testes de Java cobrem as entradas inválidas da API.
 
-| Recurso | Operador | Gestor/auditor |
+## Linhagem
+
+O [diagrama de linhagem](linhagem.md) mostra as cinco etapas, do CSV bruto até a predição gravada, com o identificador de cada uma: SHA-256 da base, contagens por regra em `qualidade.json`, versão `uti-36737af7c12c` do modelo e a coluna `versao` da tabela `predicoes`. O arquivo tratado não é gravado nem tem hash próprio, e o commit do script não entra na versão. Esses dois pontos estão marcados como propostos no documento.
+
+## Acesso, controles de segurança e retenção
+
+### Matriz de papéis por recurso
+
+Os quatro papéis de governança estão nas colunas. Operador e Gestor correspondem aos perfis da aplicação. Equipe de dados e Custodiante não têm perfil na aplicação, então a coluna mostra o que fazem fora dela.
+
+| Recurso | Operador | Gestor | Equipe de dados | Custodiante |
+|---|---|---|---|---|
+| Predição (criar, editar, arquivar ficha e executar o modelo) | Próprios registros | Próprios registros | Sem acesso à aplicação em uso real. Treina e testa com a base pública | Sem uso funcional |
+| Histórico próprio | Sim | Sim | Não | Não |
+| Histórico geral | Não (a API devolve 403) | Sim, pela auditoria, com filtros e limite de 500 registros | Não | Acesso técnico ao banco, se tiver acesso ao servidor. A aplicação não controla esse acesso |
+| Auditoria e pedidos de revisão | Não | Sim | Não | Não |
+| Model card e transparência | Consulta | Consulta | Mantém o conteúdo no repositório | Consulta |
+| Documentação da API (Swagger) | Rotas fora de `/api` não exigem token pela regra de acesso atual | Idem | Idem | Idem |
+
+### Controles
+
+| Controle | Status | O que existe de fato |
 |---|---|---|
-| Criar, editar, arquivar, prever e solicitar revisão | Próprios registros | Próprios registros |
-| Histórico e detalhes | Próprias predições | Todas pela auditoria |
-| Filtros gerais e pedidos de revisão | Sem acesso | Consulta |
-| Criar usuários, alterar perfil e ativar ou desativar contas | Sem acesso | Permitido, exceto sobre a própria conta |
-| Model card, transparência e privacidade na aplicação | Consulta | Consulta |
+| Criptografia em trânsito (TLS) | **Proposto** | A aplicação não termina HTTPS. Não há configuração de TLS em `application.properties`. Por padrão escuta só em 127.0.0.1 (`SRAG_BIND`). Para hospedagem seria preciso proxy reverso ou configuração de TLS |
+| Criptografia em repouso | **Proposto** | O banco H2 fica em arquivo local (`./data/srag`) com usuário `sa` e senha vazia por padrão (`SRAG_DB_PASSWORD`). O arquivo não é cifrado. Propostas: criptografia de disco, senha obrigatória no banco e backups cifrados |
+| Proteção de credenciais | Implementado | Senhas com BCrypt (custo 12). JWT assinado com HS256 e validade de 30 minutos. O JWT é assinado, não cifrado: o conteúdo é legível. Se `SRAG_JWT_SECRET` não for definido, o segredo é aleatório a cada partida |
+| Bloqueio de tentativas de login | Implementado | 5 falhas do mesmo e-mail a partir do mesmo IP bloqueiam esse par por 5 minutos (resposta 429). Somando todos os IPs, 30 falhas bloqueiam o e-mail pelo mesmo tempo. Assim, errar a senha de outra pessoa só tranca o próprio IP, e a tentativa distribuída por muitos IPs ainda esbarra no teto por conta. O controle é em memória, limitado a 10.000 registros por tabela, e some ao reiniciar |
+| Escopo por usuário | Implementado | A consulta SQL filtra por usuário. A auditoria só aceita o perfil GESTOR |
+| Registro de acessos | Implementado, com limites | O log `srag.acesso` grava usuário (identificador interno), método, rota e status de cada chamada a `/api`. A tabela `predicoes` guarda quem executou, quando e a entrada. O log não grava qual registro foi consultado, nem filtros, nem IP. Destino e retenção dos logs não estão definidos (proposta: o custodiante define) |
+| DLP (prevenção de vazamento de dados) | **Proposto** | Não há ferramenta de DLP. Medidas preventivas que existem: entrada mínima e sem texto livre, escopo por usuário, limite de 500 registros nas listagens e exportação auditada de até 10.000 predições por solicitação, exclusiva do gestor. Propostas: alerta para consultas amplas na auditoria, revisão periódica dos logs e varredura de identificadores nos arquivos gerados |
 
-A API aplica escopo de usuário na consulta SQL, senhas com BCrypt e JWT assinado com expiração de 30 minutos. O token fica na memória da página. O banco é relacional, com chaves estrangeiras e transação para fixar entrada e resultado a cada execução. Arquivar uma ficha preserva as predições já feitas. A desativação de uma conta e a troca de perfil invalidam imediatamente o token já emitido, pois cada requisição confere a conta no banco. Os logs de acesso da aplicação registram rota, método, identificador interno e status. A demonstração escuta no endereço local. Para hospedagem, a instituição precisaria configurar TLS, criptografia de disco e backups, restrições de acesso ao servidor, gestão de segredos e monitoramento de exportações. São controles propostos para outro ambiente.
+A demonstração escuta no endereço local. Para hospedagem, a instituição precisaria configurar TLS, criptografia de disco e backups, restrições de acesso ao servidor, gestão de segredos e monitoramento de exportações. São controles propostos para outro ambiente. Arquivar uma ficha preserva as predições já feitas.
 
-A retenção escolhida para a demonstração vai até 30 dias após a avaliação final. O custodiante deve eliminar a cópia local e os backups nesse prazo, registrando a conclusão. A eliminação é operacional e manual. Durante a demonstração, clicar em “Solicitar revisão humana” marca a predição. O gestor identifica os pedidos pela auditoria e encaminha à equipe responsável. Como procedimento proposto, o responsável examina a ficha e comunica o parecer ao solicitante em até dois dias úteis, registrando o parecer em protocolo institucional. A interface registra a solicitação; o parecer e o prazo dependem desse procedimento externo.
+### Retenção das predições
 
-A finalidade, a necessidade de cada campo e os controles acima orientam o desenho do demonstrador. Referência normativa do trabalho: [Lei Geral de Proteção de Dados Pessoais](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm).
+A retenção escolhida para a demonstração vai até 30 dias após a avaliação final do trabalho. A justificativa é que os dados são fictícios e a finalidade é acadêmica, então não há motivo para guardar além da avaliação. Nesse prazo o custodiante elimina a cópia local do banco e os backups e registra a conclusão. A eliminação é manual, não há rotina automática, e arquivar uma ficha não apaga as predições.
+
+Para uso real, o prazo é **proposta, a confirmar pela equipe**: o Data Owner define, conforme a tabela de temporalidade da instituição, por quanto tempo as predições servem à auditoria e à revisão. Depois disso elas seriam eliminadas ou anonimizadas.
+
+## Direitos do titular e revisão de decisão automatizada
+
+**Limite importante.** A ficha da aplicação não guarda nome nem identificador do paciente. Localizar os dados de um titular depende de quem cadastrou o caso e de um identificador mantido fora do sistema. Por isso o atendimento passa pelo encarregado e pelo responsável do caso.
+
+Prazos abaixo são **proposta, a confirmar pela equipe**. A lei prevê resposta imediata em formato simplificado ou declaração completa em até 15 dias para confirmação e acesso (art. 19 da Lei 13.709/2018). A proposta adota 15 dias para todos os pedidos.
+
+| Direito do titular | Como o sistema atende hoje | Canal (proposta) | Responsável (proposta) | Prazo (proposta) |
+|---|---|---|---|---|
+| Confirmação e acesso | O operador consulta as próprias predições e fichas. Não há rota para o titular | Encarregado, contato a definir pela equipe | Encarregado, com apoio da vigilância | 15 dias |
+| Correção | O operador edita a ficha (`PUT /api/casos/{id}`) e executa nova predição. As predições antigas ficam preservadas | Encarregado | Operador do caso | 15 dias |
+| Eliminação, anonimização ou bloqueio | O operador arquiva a ficha (exclusão lógica). Não há rota de eliminação física. O custodiante elimina o banco ao fim da retenção | Encarregado | Custodiante | 15 dias |
+| Portabilidade | Não implementada. Não há exportação | Encarregado | Data Steward | 15 dias, formato a definir |
+| Informação sobre tratamento e compartilhamento | A página Privacidade da aplicação descreve o tratamento. Não há compartilhamento com terceiros no código | Encarregado | Controlador | 15 dias |
+| Revisão de decisão automatizada (art. 20) | Botão "Solicitar revisão humana" (detalhes abaixo) | Botão na aplicação e encarregado | Data Steward | 2 dias úteis |
+
+### Revisão de decisão automatizada (art. 20)
+
+O modelo apoia a decisão e não decide sozinho. Mesmo assim, o sistema oferece a revisão humana de cada predição.
+
+- **Como funciona hoje (implementado).** O operador dono da predição clica em "Solicitar revisão humana". A API (`PUT /api/predicoes/{id}/revisao`) marca a coluna `revisao` da tabela `predicoes` como verdadeira. O gestor vê as predições marcadas na auditoria. **A predição guarda o indicador.** A trilha registra o instante, a predição e o solicitante. O parecer e a identificação do revisor ficam fora do sistema. O pedido parte do operador, não do titular.
+- **Quem analisa (proposta).** Um profissional da vigilância epidemiológica (Data Steward), designado pela instituição. O gestor da aplicação encaminha o pedido, e o encarregado acompanha o prazo e informa o titular.
+- **Prazo (proposta).** Parecer em até 2 dias úteis.
+- **Como registrar (proposta, não implementada).** Criar uma tabela de revisões com a predição, o solicitante, a data e hora do pedido, o analista, o parecer, o resultado (mantida ou alterada) e a data da decisão. Até lá, o parecer é registrado em protocolo institucional externo à aplicação.
+
+Referência normativa do trabalho: [Lei Geral de Proteção de Dados Pessoais](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm).

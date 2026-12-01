@@ -1,43 +1,56 @@
-# Model card · internação posterior em UTI
+# Model card · internação em UTI durante a hospitalização por SRAG
 
-**Versão avaliada** `uti-36737af7c12c`. Regressão logística treinada em 26/11/2026. Usuário previsto para a demonstração: profissional da central de regulação. A pergunta é se uma notificação de SRAG hospitalizada, fora da UTI no dia da admissão, registrará entrada posterior em UTI durante essa internação.
+A versão `uti-c06e8898b6b9`, treinada em 27/11/2026, estima a ocorrência registrada de UTI durante a hospitalização, incluindo o dia da admissão. A central de regulação usa fichas fictícias na demonstração acadêmica. A unidade de análise é uma notificação.
 
-## População e momento da decisão
+## Coorte, desfecho e momento da decisão
 
-Dos 52.932 registros de UF de notificação no Nordeste, 13.405 atenderam aos critérios do extrato. O treino contém 10.724 notificações, das quais 453 positivas. O teste contém 2.681, das quais 113 positivas. A data de internação deve pertencer a 2025. O início de sintomas precede ou coincide com a notificação, e a notificação precede ou coincide com a admissão. O SIVEP-Gripe registra dias, sem horário preciso, e permite atualizações retrospectivas. A disponibilidade exata de cada sinal à beira do leito é uma hipótese.
+Das 52.932 notificações do Nordeste, 17.786 atenderam às regras. O treino tem 14.228 notificações (3.957 positivas) e o teste tem 3.558 (990 positivas). O filtro que exige início dos sintomas até a notificação e notificação até a admissão reduziu 41.408 registros de 2025 a 17.961. Essa perda limita a representatividade da coorte. O perfil das exclusões ainda precisa de avaliação. [Contagens por regra](qualidade.json)
 
-O alvo positivo exige `UTI=1` e data conhecida de entrada posterior ao dia da admissão. O negativo exige `UTI=2` e data de entrada vazia. Casos com UTI no dia da admissão, códigos desconhecidos ou cronologia inconsistente saem antes da divisão. A taxa observada se refere a essa população selecionada.
+O positivo exige `UTI=1` e data de entrada entre o dia da admissão e 23/11/2026, inclusive. O negativo exige `UTI=2` e data de entrada vazia. O tempo é registrado em dias. Nos casos de entrada em UTI no mesmo dia, a decisão sobre o leito pode ter ocorrido antes do registro dos sinais. O SIVEP-Gripe também permite correções retrospectivas. A avaliação mede a associação com o uso de UTI registrado e não estabelece antecedência para um alerta clínico.
 
-## Treinamento e escolha
+### Comparação com a versão anterior
 
-Divisão estratificada 80/20 com semente 42, seguida de cinco dobras estratificadas apenas no treino. Cada candidato usa a transformação da idade e dos sinais, um ColumnTransformer com codificação one-hot e um classificador no mesmo Pipeline. Foram comparados pelo valor médio da precisão média (AP) por dobra. AP resume a relação entre precisão e sensibilidade em vários limiares e é informativa quando o evento é raro.
+| Definição | Coorte | Positivos na coorte | AP da referência na validação | AP da logística na validação | VP / FN / FP / VN no teste |
+|---|---:|---:|---:|---:|---|
+| Após o dia da admissão (`uti-36737af7c12c`) | 13.405 | 566 (4,22%) | 0,0422 | 0,0708 | 59 / 54 / 788 / 1.780 |
+| A partir do dia da admissão (`uti-c06e8898b6b9`) | 17.786 | 4.947 (27,81%) | 0,2781 | 0,4324 | 919 / 71 / 2.018 / 550 |
 
-| Candidato | AP média na validação |
+A ampliação incluiu 4.381 notificações positivas. Tanto a prevalência quanto a composição do teste mudaram. A diferença entre as métricas das versões não mede ganho preditivo para uma população comum. O treino com `--alvo posterior` em uma cópia separada reproduziu a versão, o pipeline e a tabela de escores anteriores. O treino padrão reproduziu a versão ampliada a partir do mesmo extrato.
+
+### Destino das 194 colunas
+
+Cada coluna removida tem um motivo por grupo em `docs/destino-colunas.tsv`, gerado por regras determinísticas de nome em `scripts/colunas.py`. Os grupos são: geográficas e de unidade, sociodemográficas, exposição, sintomas fora do escopo mínimo, comorbidades, vacinação, tratamento, exames e resultados, proxies de gravidade, investigação e vigilância genômica, administrativas e de notificação, e campos de vazamento do desfecho (ex.: `DT_SAIDUTI`, `EVOLUCAO`, `CLASSI_FIN`). Dez campos têm motivo próprio por serem rótulo, identificador ou revelarem o desfecho. As entradas do modelo são `NU_IDADE_N`, `TP_IDADE` e seis sinais; seis colunas servem à seleção da coorte ou à checagem de cronologia.
+
+## Treinamento, limiar e teste
+
+A divisão estratificada 80/20 usa semente 42. Cada candidato reúne categorização, codificação one-hot e classificador no mesmo pipeline. A seleção usa a precisão média (AP) em cinco dobras estratificadas do treino. A referência por prevalência obteve 0,2781, a regressão logística obteve 0,4324 e a árvore de profundidade 5 com folha mínima de 60 obteve 0,4096. A regressão logística com parâmetros padrão e até 500 iterações foi treinada sem reamostragem ou pesos de classe. A análise complementar compara configurações nas mesmas dobras. [Busca de hiperparâmetros](busca-hiperparametros.md)
+
+O falso negativo deixa uma internação registrada sem alerta. O falso positivo gera uma revisão adicional. Para dar mais peso à sensibilidade, a equipe escolheu o limiar que maximiza F2 nas probabilidades fora da dobra. O alerta começa em 0,155908 e a faixa alta em 0,393218 (limites arredondados). O segundo corte é o percentil 75 dos escores de alerta no treino fora da dobra. A capacidade de revisão da central ainda precisa ser validada.
+
+| Indicador no teste reservado | Resultado |
 |---|---:|
-| DummyClassifier, prevalência do treino | 0,0422 |
-| Regressão logística | 0,0708 |
-| Árvore, profundidade máxima 5 e folha mínima de 60 | 0,0694 |
+| Verdadeiros positivos / falsos negativos | 919 / 71 |
+| Falsos positivos / verdadeiros negativos | 2.018 / 550 |
+| Sensibilidade / precisão dos alertas | 92,83% / 31,29% |
+| F2 / AP / AUROC | 0,6662 / 0,4349 / 0,6791 |
+| Brier | 0,1848 |
 
-O atraso na identificação de uma futura internação em UTI motivou dar maior peso à sensibilidade. Alertas em excesso também ocupam a equipe. Para equilibrar esses custos no demonstrador, escolhemos o corte que maximiza **F2** nas probabilidades fora da dobra do modelo selecionado. A prevalência original foi preservada, com estratificação, avaliação por AP e ajuste de limiar para lidar com a classe minoritária. Baixo significa probabilidade abaixo de 0,0526715581. O alerta começa nesse limite. A faixa alta começa em 0,0918085820, o percentil 75 dos escores de alerta no treino fora da dobra. As faixas ordenam prioridade relativa dentro do protótipo.
+O sistema sinalizou 2.937 das 3.558 notificações de teste (82,55%). Entre os 621 casos abaixo do limiar, 71 tiveram internação em UTI. O relatório apresenta erros por faixa etária, completude dos sinais, intervalos de incerteza e calibração por faixa de escore. [Análise de erros](analise-de-erros.md)
 
-## Teste final
+## Limitações e uso
 
-| Indicador | Resultado |
-|---|---:|
-| Verdadeiros positivos / falsos negativos | 59 / 54 |
-| Falsos positivos / verdadeiros negativos | 788 / 1.780 |
-| Sensibilidade / precisão dos alertas | 52,21% / 6,97% |
-| F2 / AP / AUROC | 0,2271 / 0,0777 / 0,6533 |
-| Brier | 0,0398 |
+O teste é interno ao Nordeste e ao período de 2025. Faltam validação externa, avaliação prospectiva e calibração por hospital. Contagens pequenas em subgrupos aumentam a incerteza. Oferta de leitos, preenchimento das fichas e disponibilidade dos sinais podem variar por unidade. A faixa etária e os seis sinais capturam apenas parte das diferenças entre pacientes.
 
-Entre 847 alertas, 59 corresponderam a uma internação posterior em UTI. O modelo perdeu 54 dos 113 eventos. A separação é modesta e o grupo de teste é interno, do mesmo período e região. Faltam validação externa, avaliação prospectiva e avaliação de calibração por hospital para sustentar uso clínico. O histórico de internações reflete também oferta de leitos e práticas locais. Usar o sistema para indicar, negar ou reservar um leito individualmente seria inadequado.
+O protótipo tem finalidade acadêmica. Indicar ou negar um leito, reduzir vigilância, avaliar hospitais ou restringir cuidados com base na idade ficam fora do uso pretendido. A decisão de cuidado cabe à equipe assistencial.
 
 ## Explicações e integração
 
-No treino, a queda média de AP em cinco permutações foi maior para saturação abaixo de 95% (0,0222), faixa etária (0,0123) e fadiga (0,0066). A tabela completa está nos metadados. Importância por permutação mede associação para o modelo e pode variar com a correlação entre sinais.
+**Importância global.** A maior queda média de AP em cinco permutações no treino ocorreu para saturação abaixo de 95% (0,0863), fadiga (0,0362) e faixa etária (0,0276). Correlação entre sinais e uso dos próprios dados de treino limitam a interpretação. A tela Transparência exibe as importâncias calculadas.
 
-Para explicar um caso, o Java substitui cada entrada, uma por vez, pela categoria mais frequente no treino e calcula a diferença na probabilidade. A interface mostra até três diferenças em pontos percentuais, ordenadas pelo valor absoluto. Os efeitos descrevem o comportamento do modelo e dependem da referência escolhida.
+**Explicação local.** Para explicar um caso, o Java substitui cada entrada, uma por vez, pela categoria mais frequente no treino e calcula a diferença na probabilidade. Não é SHAP nem LIME. A interface mostra até três diferenças em pontos percentuais, ordenadas pelo valor absoluto. Os efeitos descrevem o comportamento do modelo e dependem da referência escolhida.
 
-Sete faixas etárias e seis sinais de três categorias geram 5.103 combinações. No treino, o Python executa o Pipeline em todas e exporta uma tabela JSON para o Spring. Assim, a aplicação Java executa inferência local e dispensa um segundo servidor. O formulário rejeita as sete combinações com todos os sinais ignorados. Cada nova versão do modelo deve regenerar tabela e metadados e preservar o histórico das versões anteriores.
+**Artefato canônico.** O `pipeline.joblib` é o artefato canônico do modelo: um único Pipeline do scikit-learn (transformação da idade e dos sinais, ColumnTransformer com one-hot e classificador) que recebe as colunas no formato original. Ao ser carregado, ele depende de `scripts/atributos.py`.
+
+**Tabela derivada.** Sete faixas etárias e seis sinais de três categorias geram 5.103 combinações. No treino, o Python executa o Pipeline em todas e exporta uma tabela JSON (`escores.json`) para o Spring. A tabela é derivada do joblib, e não uma segunda fonte de verdade. O treino verifica a paridade: as probabilidades do Pipeline sobre o teste reservado são comparadas, com `np.allclose`, às lidas na tabela, e o treino falha se divergirem. Essa verificação ocorre só no treino e cobre as combinações presentes no teste, não as 5.103. A aplicação Java não carrega o joblib: executa inferência local sobre a tabela e dispensa um segundo servidor. O formulário rejeita as sete combinações com todos os sinais ignorados. Cada nova versão do modelo deve regenerar tabela e metadados e preservar o histórico das versões anteriores.
 
 Artefatos: [pipeline serializado](../modelo/pipeline.joblib), [metadados e métricas](../backend/src/main/resources/modelo/metadados.json), [fluxo de seleção](qualidade.json) e [destino de todas as colunas](destino-colunas.tsv).

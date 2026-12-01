@@ -1,6 +1,6 @@
 # Regulação SRAG
 
-Projeto final integrado da UNIFSA · Variante A. Aplicação acadêmica para a central de regulação consultar a probabilidade de internação posterior em UTI entre casos hospitalizados por SRAG. A unidade de análise é uma notificação. O formulário usa faixa etária e seis sinais disponíveis na admissão.
+Projeto final integrado da UNIFSA · Variante A. Aplicação acadêmica para a central de regulação consultar a probabilidade de internação em UTI durante a hospitalização entre casos hospitalizados por SRAG. A unidade de análise é uma notificação. O formulário usa faixa etária e seis sinais disponíveis na admissão.
 
 O [manual técnico e de operação](docs/manual-do-projeto.md) acompanha uma ficha fictícia desde a admissão até a auditoria e reúne a arquitetura, o contrato da API e as evidências para a apresentação.
 
@@ -41,13 +41,15 @@ O scikit-learn faz o treino offline. O script salva o Pipeline completo e export
 | `SRAG_OPERADOR_SENHA`, `SRAG_GESTOR_SENHA` | Definem a senha ao criar cada conta. Contas existentes mantêm seu hash BCrypt. |
 | `SRAG_JWT_SECRET` | Segredo opcional de pelo menos 32 bytes. Na ausência, o processo gera uma chave aleatória e reiniciar encerra sessões. |
 
-Após 5 falhas de login seguidas para o mesmo e-mail, a API responde 429 por 5 minutos (controle em memória, reiniciado com o processo). As respostas incluem `Referrer-Policy: no-referrer` e `X-Content-Type-Options: nosniff`, e as listagens de histórico e auditoria retornam no máximo 500 registros, os mais recentes primeiro.
+Após 5 falhas de login seguidas para o mesmo e-mail a partir do mesmo IP (ou 30 para o e-mail, somando todos os IPs), a API responde 429 por 5 minutos (controle em memória, reiniciado com o processo). As respostas incluem `Referrer-Policy: no-referrer` e `X-Content-Type-Options: nosniff`, e as listagens sem paginação retornam até 500 registros. A interface pagina histórico e auditoria em blocos de 20.
 
-O operador consulta suas próprias análises. O gestor consulta também o histórico geral. A interface mantém o token em memória por sessão da página. A documentação de governança descreve minimização, acesso, retenção e as medidas adicionais previstas para hospedagem.
+O operador consulta suas próprias análises. O gestor consulta também o histórico geral. A interface mantém os tokens em memória, renova o acesso enquanto a sessão estiver válida e revoga o refresh token ao sair. O gestor também pode consultar o painel, exportar a auditoria em CSV e administrar contas. A documentação de governança descreve minimização, acesso, retenção e as medidas adicionais previstas para hospedagem.
 
 ## Dados e reprodução
 
 A edição recebida contém **336.448 notificações e 194 colunas**. Usamos a UF de notificação para recortar o Nordeste, onde havia 52.932 notificações e 48.894 hospitalizações confirmadas. O Piauí, incluído no Nordeste, tinha 1.404 notificações e 1.392 hospitalizações confirmadas. O recorte regional aumentou o número disponível de positivos para treino. O dicionário usado foi `dicionario-de-dados-2019-a-2025.pdf`. [Extrato oficial de 23/11/2026](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026/resource/20c49de3-ddc3-4b76-a942-1518eaae9c91)
+
+**Fontes da base.** SIVEP-Gripe (SRAG 2019 a 2026), Ministério da Saúde, portal de dados abertos: [conjunto de dados](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026), extrato de 23/11/2026 (arquivo `INFLUD25-23-11-2026.csv`), com o dicionário `dicionario-de-dados-2019-a-2025.pdf`. Quanto à licença, consultar os termos de uso na página do conjunto de dados. As bibliotecas e frameworks estão listados em Verificação.
 
 Para reproduzir com Python 3.12 a partir da raiz do projeto:
 
@@ -59,14 +61,28 @@ $csv = Join-Path $env:USERPROFILE 'Downloads/INFLUD25-23-11-2026.csv'
 .\.venv\Scripts\python.exe -m scripts.treinar $csv
 ```
 
-Se precisar do arquivo original, use `python scripts/baixar_base.py data` e passe ao treino o CSV dessa pasta. O download verifica o SHA-256 da edição. O script de treino lê o CSV em blocos, gera os relatórios e atualiza os artefatos. Reinicie o Spring depois de retreinar. Carregue o joblib somente de uma origem confiável e execute o Python a partir da raiz para resolver o módulo de transformação.
+Se precisar do arquivo original, use `python scripts/baixar_base.py data` e passe ao treino o CSV dessa pasta. O download verifica o SHA-256 da edição. O script de treino lê o CSV em blocos, gera os relatórios e atualiza os artefatos. O artefato canônico do modelo é o Pipeline do scikit-learn salvo em `modelo/pipeline.joblib`. O Java não carrega o joblib: ele lê a tabela derivada `backend/src/main/resources/modelo/escores.json`, com a probabilidade exata do Pipeline para cada uma das 5.103 combinações de faixa etária e sinais (o próprio treino confere que a tabela reproduz o Pipeline no conjunto de teste). Reinicie o Spring depois de retreinar. Carregue o joblib somente de uma origem confiável e execute o Python a partir da raiz para resolver o módulo de transformação.
+
+## Conformidade com a LGPD
+
+Resumo. O detalhamento está em [docs/governanca.md](docs/governanca.md).
+
+- **Finalidade.** Estudo acadêmico da internação em UTI durante a hospitalização e demonstração de uma ferramenta de apoio à regulação. A ficha da demonstração recebe somente casos fictícios.
+- **Minimização.** A API recebe apenas faixa etária e seis sinais, sem nome, data de nascimento, número de notificação ou texto livre. A combinação de faixa e sinais ainda pode contribuir para identificação em unidades pequenas, por isso os arquivos de desenvolvimento e o histórico têm acesso controlado.
+- **Base legal.** Proposta, a confirmar pela equipe: execução de estudo por instituição de ensino, com a base pública do Ministério da Saúde. A governança não fixa uma base legal formal.
+- **Medidas.** Senhas com BCrypt, JWT com expiração de 30 minutos, escopo por usuário na consulta SQL, limite de tentativas de login e logs de acesso. Para hospedagem, TLS, criptografia de disco, backups e gestão de segredos são controles propostos para outro ambiente.
+- **Retenção.** Até 30 dias após a avaliação final, com eliminação manual da cópia local e dos backups, registrada pelo custodiante.
+- **Direitos do titular e revisão humana.** O botão **Solicitar revisão humana** marca a predição, e o gestor a identifica na auditoria. O parecer em até dois dias úteis é procedimento proposto, a confirmar pela equipe, e o encarregado seria o canal para dúvidas e solicitações (nome e contato a preencher pela equipe).
+
+**Compromisso de não reidentificação.** O grupo declara que não tenta nem tentará reidentificar pessoas na base e usa os dados exclusivamente para este trabalho. O `NU_NOTIFIC` é lido só para conferir presença e unicidade das notificações e descartado em seguida, sem entrar nas variáveis do modelo (`scripts/treinar.py`).
 
 ## Resultados e documentação
 
-A regressão logística alcançou AP média de **0,0708** na validação cruzada, frente a **0,0422** da referência e **0,0694** da árvore. No teste final, identificou **59 de 113** internações posteriores em UTI e produziu **788 falsos alertas**. Isso limita o projeto à demonstração acadêmica. O estudo cobre notificações selecionadas do Nordeste em 2025, com exclusão de UTI no mesmo dia da admissão. As estimativas dependem das práticas de notificação e da disponibilidade de leitos.
+A versão `uti-c06e8898b6b9` inclui a UTI no dia da admissão. A regressão logística alcançou AP média de **0,4324** na validação cruzada, frente a **0,2781** da referência e **0,4096** da árvore. No teste interno, sinalizou **919 de 990** internações em UTI e gerou **2.018 falsos alertas**. Como as datas não têm horário, a decisão de UTI no mesmo dia pode anteceder o registro dos sinais. O estudo é retrospectivo e o uso é acadêmico.
 
 - [Model card com coorte, limiares, limitações e explicabilidade](docs/model-card.md)
 - [Governança, catálogo, matriz de acesso e retenção](docs/governanca.md)
+- [Análise de erros por subgrupo](docs/analise-de-erros.md) · [Busca de hiperparâmetros](docs/busca-hiperparametros.md) · [Contagens de k-anonimato](docs/k-anonimato.json)
 - [Relatório de qualidade antes e depois](docs/qualidade.json)
 - [Destino das 194 colunas](docs/destino-colunas.tsv)
 - [Esquema de entrada da API](docs/esquema-entrada.json)
@@ -80,6 +96,24 @@ As fontes técnicas incluem [Spring Boot](https://docs.spring.io/spring-boot/), 
 
 ## Entrega acadêmica e uso de IA
 
-O enunciado prevê entrega em 03/12/2026 e entrevistas em 04/12/2026. O grupo deve inserir a identificação dos integrantes, registrar suas contribuições reais e submeter o material pela Plataforma A. O CSV bruto, o banco local e as credenciais ficam fora do versionamento. [Repositório público da equipe](https://github.com/zluisx/srag_ia).
+O enunciado prevê entrega em 03/12/2026 e entrevistas em 04/12/2026, com submissão pela Plataforma A. O CSV bruto, o banco local e as credenciais ficam fora do versionamento. [Repositório público da equipe](https://github.com/zluisx/srag_ia).
 
-O Codex auxiliou na leitura do enunciado e do dicionário, no diagnóstico da base, na implementação e execução do treinamento, no desenvolvimento da API e da interface, nos testes, na documentação e na demonstração. Cada integrante deve revisar o material e explicar as decisões que o grupo apresentar.
+**Declaração de uso de IA generativa**, conforme a Resolução nº 005/2026 (CONSUP) da UNIFSA. Foram usadas duas ferramentas:
+
+- **Codex (OpenAI):** leitura do enunciado e do dicionário, diagnóstico da base, implementação e execução do treinamento, desenvolvimento da API e da interface, testes, documentação e demonstração.
+- **Claude Code (Anthropic):** redesenho da interface, revisão de acessibilidade e de experiência de uso, auditoria dos requisitos contra o enunciado e correções de documentação e de código desta etapa.
+
+O grupo revisou todo o material produzido com apoio dessas ferramentas e é capaz de explicar e defender cada decisão técnica, os números e o código na entrevista.
+
+### Integrantes e contribuições
+
+O git registra dois autores: Enzo Morais e José Luis Meneses (`git shortlog -sne HEAD`). Os demais integrantes e as contribuições de cada um serão preenchidos pela equipe.
+
+| Integrante | Contribuição |
+|---|---|
+| Enzo Morais | a preencher pela equipe |
+| José Luis Meneses | a preencher pela equipe |
+| a preencher pela equipe | a preencher pela equipe |
+| a preencher pela equipe | a preencher pela equipe |
+| a preencher pela equipe | a preencher pela equipe |
+| a preencher pela equipe | a preencher pela equipe |
