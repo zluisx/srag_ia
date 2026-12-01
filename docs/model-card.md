@@ -79,6 +79,10 @@ A regressão logística foi escolhida por ficar a menos de 0,02 de AP do melhor 
 | Médio | 1.573 | 433 | 27,5% |
 | Alto | 572 | 270 | 47,2% |
 
+<!-- incerteza:inicio -->
+**Incerteza.** Com 777 pacientes com UTI no teste, os intervalos de 95% são: sensibilidade 90,5% (88,2% a 92,3%), precisão 32,8% (30,8% a 34,8%), AUROC 0,6989 (0,6773 a 0,7198) e AP 0,4343 (0,4038 a 0,4724). Wilson para proporções e bootstrap de 1000 reamostragens para AUROC e AP ([incerteza-teste.json](incerteza-teste.json)).
+<!-- incerteza:fim -->
+
 A calibração por quintis é boa (probabilidade média próxima da taxa observada em todos). A discriminação, porém, é modesta (AUROC ≈ 0,70): o modelo ordena grupos de risco, mas não separa bem pacientes individuais. Ele serve como apoio à priorização, não à decisão de indicar, negar ou reservar um leito. O teste é interno, do mesmo período e região; faltam validação externa e prospectiva. O desfecho também reflete oferta de leitos e práticas locais. A [análise de erros](analise-erros.md) detalha desempenho por faixa etária, saturação e número de sinais conhecidos (por exemplo, a sensibilidade cai quando a saturação é ignorada e entre 80 anos ou mais).
 
 ## Limitações
