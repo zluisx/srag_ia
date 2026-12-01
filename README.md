@@ -1,6 +1,6 @@
 # Regulação SRAG
 
-Projeto final integrado da UNIFSA · Variante A. Aplicação acadêmica para a central de regulação consultar a probabilidade de internação em UTI durante a hospitalização entre casos hospitalizados por SRAG. A unidade de análise é uma notificação. O formulário usa faixa etária e seis sinais disponíveis na admissão.
+Projeto final integrado da UNIFSA · Variante A. Aplicação acadêmica para a central de regulação consultar a probabilidade de um paciente internado por SRAG precisar de UTI. A unidade de análise é uma notificação. O formulário usa faixa etária, seis sinais e doze doenças prévias; o estado não é usado.
 
 O [manual técnico e de operação](docs/manual-do-projeto.md) acompanha uma ficha fictícia desde a admissão até a auditoria e reúne a arquitetura, o contrato da API e as evidências para a apresentação.
 
@@ -47,7 +47,7 @@ O operador consulta suas próprias análises. O gestor consulta também o histó
 
 ## Dados e reprodução
 
-A edição recebida contém **336.448 notificações e 194 colunas**. Usamos a UF de notificação para recortar o Nordeste, onde havia 52.932 notificações e 48.894 hospitalizações confirmadas. O Piauí, incluído no Nordeste, tinha 1.404 notificações e 1.392 hospitalizações confirmadas. O recorte regional aumentou o número disponível de positivos para treino. O dicionário usado foi `dicionario-de-dados-2019-a-2025.pdf`. [Extrato oficial de 23/11/2026](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026/resource/20c49de3-ddc3-4b76-a942-1518eaae9c91)
+A edição oficial de 2026 contém **252.989 notificações e 194 colunas**. Usamos a UF de notificação apenas para recortar o Nordeste, onde havia 42.453 notificações e 39.837 hospitalizações confirmadas. Após as regras de seleção, 14.035 notificações compõem a coorte. A UF não é atributo do modelo, porque funcionaria como proxy do serviço de saúde. O dicionário usado foi `dicionario-de-dados-2019-a-2025.pdf`. [Extrato oficial de 23/11/2026](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026/resource/20c49de3-ddc3-4b76-a942-1518eaae9c91)
 
 **Fontes da base.** SIVEP-Gripe (SRAG 2019 a 2026), Ministério da Saúde, portal de dados abertos: [conjunto de dados](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026), extrato de 23/11/2026 (arquivo `INFLUD25-23-11-2026.csv`), com o dicionário `dicionario-de-dados-2019-a-2025.pdf`. Quanto à licença, consultar os termos de uso na página do conjunto de dados. As bibliotecas e frameworks estão listados em Verificação.
 
@@ -56,7 +56,7 @@ Para reproduzir com Python 3.12 a partir da raiz do projeto:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-$csv = Join-Path $env:USERPROFILE 'Downloads/INFLUD25-23-11-2026.csv'
+$csv = Join-Path $env:USERPROFILE 'Downloads/INFLUD26-23-11-2026.csv'
 .\.venv\Scripts\python.exe scripts/perfil_base.py $csv
 .\.venv\Scripts\python.exe -m scripts.treinar $csv
 ```
@@ -78,7 +78,7 @@ Resumo. O detalhamento está em [docs/governanca.md](docs/governanca.md).
 
 ## Resultados e documentação
 
-A versão `uti-c06e8898b6b9` inclui a UTI no dia da admissão. A regressão logística alcançou AP média de **0,4324** na validação cruzada, frente a **0,2781** da referência e **0,4096** da árvore. No teste interno, sinalizou **919 de 990** internações em UTI e gerou **2.018 falsos alertas**. Como as datas não têm horário, a decisão de UTI no mesmo dia pode anteceder o registro dos sinais. O estudo é retrospectivo e o uso é acadêmico.
+A regressão logística alcançou AP média de **0,448** na validação cruzada, frente a **0,277** da referência e **0,425** da árvore. No teste final (2.807 notificações), identificou **703 de 777** pacientes que precisaram de UTI (sensibilidade 90,5%) com **1.442 falsos alertas** (precisão 32,8%; AUROC 0,70). As faixas Baixo, Médio e Alto tiveram 11,2%, 27,5% e 47,2% de UTI no teste. A discriminação é modesta: os sinais mais importantes são saturação e idade, e as doenças prévias acrescentam pouco. Isso limita o projeto à demonstração acadêmica e à priorização, não à decisão individual. O estudo cobre notificações do Nordeste em 2026. As estimativas dependem das práticas de notificação e da disponibilidade de leitos.
 
 - [Model card com coorte, limiares, limitações e explicabilidade](docs/model-card.md)
 - [Governança, catálogo, matriz de acesso e retenção](docs/governanca.md)

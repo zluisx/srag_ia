@@ -5,16 +5,16 @@ Uso (na raiz do projeto):
 
 O que faz:
   * le o CSV em blocos, apenas as colunas necessarias;
-  * reproduz a coorte de treino de scripts/treinar.py (mesmas regras, sem editar nem executar aquele script);
-  * categoriza os atributos com scripts.atributos.categorizar (faixa etaria + seis sinais);
+  * reproduz a coorte de treino chamando scripts.treinar.selecionar_coorte (mesmas regras, nada e gravado);
+  * categoriza os atributos com scripts.atributos.categorizar (faixa etaria + seis sinais + doze doencas previas);
   * conta o tamanho de cada classe de equivalencia (registros com a mesma combinacao).
 
 Quase-identificadores medidos (todos em agregado):
-  A. faixa etaria x seis sinais (o que entra no modelo);
+  A. faixa etaria x seis sinais x doze doencas previas (o que entra no modelo);
   B. faixa etaria sozinha;
   C. faixa etaria x UF de notificacao;
   D. faixa etaria x municipio de notificacao (ID_MUNICIP/CO_MUN_NOT, se existir);
-  E. faixa etaria x UF x seis sinais, apenas como pior caso informativo.
+  E. faixa etaria x UF x todas as entradas, apenas como pior caso informativo.
 
 Uso defensivo: a UF e o municipio so servem a esta medicao de risco. O script NAO imprime nem grava
 linhas de pacientes, apenas contagens por faixa de k. Nenhuma tentativa de reidentificacao e feita.
@@ -33,17 +33,16 @@ RAIZ = Path(__file__).resolve().parents[1]
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
-from scripts.atributos import ENTRADAS, SINAIS, categorizar  # noqa: E402
-
-from scripts.treinar import selecionar_coorte
+from scripts.atributos import CATEGORICAS, COMORBIDADES, ENTRADAS, SINAIS, categorizar  # noqa: E402
+from scripts.treinar import selecionar_coorte  # noqa: E402
 
 FAIXAS_K = [(1, 1), (2, 4), (5, 9), (10, 29), (30, 99), (100, 999), (1000, None)]
 
 
-def coorte(caminho, alvo):
+def coorte(caminho, ano):
     colunas = pd.read_csv(caminho, sep=";", nrows=0).columns
     mun = [c for c in ("CO_MUN_NOT", "ID_MUNICIP") if c in colunas][:1]
-    dados, fluxo, _, _ = selecionar_coorte(caminho, alvo, mun)
+    dados, fluxo, _, _ = selecionar_coorte(caminho, ano, mun)
     municipios = dados[mun[0]].fillna("?") if mun else None
     return categorizar(dados[ENTRADAS]), dados.SG_UF_NOT, municipios, mun, fluxo
 
@@ -84,19 +83,21 @@ def chave(*colunas):
 
 def executar(caminho):
     meta = json.loads((RAIZ / "backend/src/main/resources/modelo/metadados.json").read_text(encoding="utf-8"))
-    atributos, ufs, municipios, col_mun, fluxo = coorte(caminho, meta.get("alvo", "posterior"))
+    atributos, ufs, municipios, col_mun, fluxo = coorte(caminho, meta["ano_admissao"])
     if fluxo != meta["coorte"]:
         raise ValueError("A coorte diverge dos metadados do modelo.")
     idade = atributos["idade"]
     sinais = [atributos[c] for c in SINAIS]
+    entradas = [atributos[c] for c in CATEGORICAS]  # seis sinais e doze doenças prévias
     medidas = [
-        resumir(chave(idade, *sinais), "A. faixa etária x seis sinais (entradas do modelo)"),
+        resumir(chave(idade, *entradas), "A. faixa etária x seis sinais x doze doenças prévias (entradas do modelo)"),
+        resumir(chave(idade, *sinais), "A2. faixa etária x seis sinais"),
         resumir(idade, "B. faixa etária sozinha"),
         resumir(chave(idade, ufs), "C. faixa etária x UF de notificação"),
     ]
     if municipios is not None:
         medidas.append(resumir(chave(idade, municipios), f"D. faixa etária x município ({col_mun[0]})"))
-    medidas.append(resumir(chave(idade, ufs, *sinais), "E. faixa etária x UF x seis sinais (pior caso)"))
+    medidas.append(resumir(chave(idade, ufs, *entradas), "E. faixa etária x UF x todas as entradas (pior caso)"))
     return {"versao": meta["versao"], "gerado_em": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "coorte": fluxo,
             "coluna_municipio": col_mun[0] if col_mun else None, "medidas": medidas}
 

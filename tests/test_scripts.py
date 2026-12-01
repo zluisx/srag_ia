@@ -18,12 +18,12 @@ if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
 from scripts import baixar_base, calcular_k  # noqa: E402
-from scripts.atributos import IDADES, SINAIS, categorizar  # noqa: E402
+from scripts.atributos import COMORBIDADES, IDADES, SINAIS, categorizar  # noqa: E402
 
 
-def linha(idade="30", unidade="3", **sinais):
-    base = {campo: "2" for campo in SINAIS}
-    base.update(sinais)
+def linha(idade="30", unidade="3", **campos):
+    base = {campo: "2" for campo in [*SINAIS, *COMORBIDADES]}
+    base.update(campos)
     return {"NU_IDADE_N": idade, "TP_IDADE": unidade, **base}
 
 
@@ -59,6 +59,17 @@ class CategorizarTest(unittest.TestCase):
     def test_rejeita_codigo_de_sinal_invalido(self):
         with self.assertRaises(ValueError):
             categorias(linha(TOSSE="3"))
+
+    def test_comorbidade_so_conta_quando_sim(self):
+        saida = categorias(linha(ASMA="1"), linha(ASMA="2"), linha(ASMA="9"), linha(ASMA=None), linha(ASMA=""))
+        self.assertEqual(list(saida["ASMA"]), ["1", "2", "2", "2", "2"])
+
+    def test_rejeita_codigo_de_comorbidade_invalido(self):
+        with self.assertRaises(ValueError):
+            categorias(linha(DIABETES="3"))
+
+    def test_saida_tem_idade_sinais_e_comorbidades(self):
+        self.assertEqual(list(categorias(linha()).columns), ["idade", *SINAIS, *COMORBIDADES])
 
     def test_nao_altera_o_indice_nem_as_linhas(self):
         dados = pd.DataFrame([linha("5"), linha("70")], index=[10, 20])

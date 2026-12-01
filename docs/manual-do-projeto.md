@@ -16,16 +16,16 @@ Se já estiver na pasta da entrega, execute apenas a última linha. No primeiro 
 
 ## O que o sistema estima
 
-O sistema estima a internação registrada em UTI durante uma hospitalização por SRAG, inclusive no dia da admissão. A unidade observada é a notificação. Para eventos no mesmo dia, a base não informa se o registro dos sinais antecedeu a decisão de UTI. A disponibilidade de leitos e o preenchimento retrospectivo também influenciam o desfecho.
+A pergunta é se um paciente internado por SRAG precisará de UTI em algum momento da internação. A unidade observada é a notificação. O modelo usa faixa etária, seis sinais e doze doenças prévias; o estado não é usado. A disponibilidade real de leitos e o preenchimento retrospectivo da ficha também influenciam o desfecho.
 
-Das 52.932 notificações do Nordeste, 17.786 atenderam aos critérios. O teste reservado continha 3.558 notificações. [Seleção da coorte](qualidade.json) · [Model card](model-card.md)
+No extrato oficial de 2026 do SIVEP-Gripe, 42.453 notificações vieram de UFs do Nordeste. Restaram 14.035 após as regras de seleção. O pipeline agrupou a idade e codificou sinais e doenças prévias; a regressão logística ficou praticamente empatada com o gradient boosting em precisão média (0,448 contra 0,451) e foi escolhida por poder ser exportada para o Java. O conjunto reservado ao teste continha 2.807 notificações. [Regras e contagens por etapa](qualidade.json) · [Comparação dos modelos e escolha dos limiares](model-card.md)
 
-| Resultado no teste | Com UTI registrada | Sem UTI registrada |
+| Resultado no teste | UTI posterior registrada | Sem UTI posterior registrada |
 |---|---:|---:|
-| Gerou alerta | 919 | 2.018 |
-| Abaixo do limiar | 71 | 550 |
+| Modelo gerou alerta | 703 | 1.442 |
+| Modelo ficou abaixo do limiar | 74 | 588 |
 
-Dos 990 eventos, 919 geraram alerta (92,8%). Entre os 2.937 alertas, 919 correspondiam a eventos observados (31,3%).
+O sistema detectou 703 de 777 pacientes que precisaram de UTI (90,5%). Entre os 2.145 alertas, 703 correspondiam a eventos observados (32,8%). Na apresentação, esses dois denominadores ajudam a explicar por que o protótipo tem finalidade acadêmica e por que a equipe humana continua responsável pela avaliação.
 
 ## Arquitetura e persistência
 
@@ -33,7 +33,7 @@ Dos 990 eventos, 919 geraram alerta (92,8%). Entre os 2.937 alertas, 919 corresp
 flowchart LR
     CSV[Extrato SIVEP-Gripe] --> T[Seleção e treino em Python]
     T --> P[Pipeline joblib]
-    T --> M[Escores e metadados JSON]
+    T --> M[Coeficientes e metadados JSON]
     M --> S[Modelo no Spring Boot]
     UI[Navegador] -->|HTTP com JWT| A[API Java]
     A --> S
@@ -41,7 +41,7 @@ flowchart LR
     R --> BD[(H2)]
 ```
 
-O Python executa o treino offline. Sete faixas etárias e três respostas possíveis para cada um dos seis sinais permitem calcular antecipadamente todas as probabilidades: 7 × 3⁶ = 5.103. O Java carrega os valores e os metadados da mesma versão ao iniciar. O operador precisa conhecer pelo menos um sinal para submeter a ficha. [Treinamento](../scripts/treinar.py) · [Inferência Java](../backend/src/main/java/br/edu/srag/Modelo.java)
+O Python executa o treino offline. O Python exporta o intercepto e o peso de cada categoria da regressão logística. O Java carrega esses coeficientes e os metadados da mesma versão ao iniciar e calcula a probabilidade como sigmoide da soma dos pesos. O operador precisa conhecer pelo menos um sinal para submeter a ficha. [Treinamento](../scripts/treinar.py) · [Inferência Java](../backend/src/main/java/br/edu/srag/Modelo.java)
 
 | Tabela | O que representa | Relação e comportamento |
 |---|---|---|
@@ -53,7 +53,7 @@ Ao analisar, o serviço abre uma transação e bloqueia a linha do caso durante 
 
 ## Contrato da API
 
-O prefixo é `/api`. O login recebe JSON com `email` e `senha` e devolve `token`, `perfil`, `email`, `refreshToken` e `expiraEm`. Nas chamadas seguintes, envie o cabeçalho `Authorization: Bearer <token>`. O token expira em 30 minutos. O gestor usa as rotas de casos para as próprias fichas e a rota de auditoria para o histórico geral.
+O prefixo é `/api`. O login recebe JSON com `email` e `senha` e devolve `token`, `perfil` e `email`. Nas chamadas seguintes, envie o cabeçalho `Authorization: Bearer <token>`. O token expira em 30 minutos. O gestor usa as rotas de casos para as próprias fichas e a rota de auditoria para o histórico geral.
 
 | Método e rota após o prefixo | Resultado esperado |
 |---|---|
@@ -67,16 +67,6 @@ O prefixo é `/api`. O login recebe JSON com `email` e `senha` e devolve `token`
 | `GET /predicoes` | 200, histórico próprio; parâmetro opcional `caso` |
 | `PUT /predicoes/{id}/revisao` | 204, solicitação de revisão registrada |
 | `GET /auditoria` | 200 para gestor, com filtros opcionais `email`, `faixa`, `inicio` e `fim` |
-| `POST /refresh` | 200, renova o par de tokens mediante o refreshToken de uso único |
-| `POST /logout` | 204, revoga o refreshToken enviado |
-| `GET /dashboard` | 200, agregados gerenciais por período, faixa, usuário e dia |
-| `GET /auditoria/operacoes` | 200, trilha de operações filtrada, exclusiva do gestor |
-| `GET /auditoria/export.csv` | 200, até 10.000 predições com os filtros da auditoria, em CSV |
-| `GET /usuarios` e `GET /usuarios/{id}` | 200, contas visíveis ao gestor |
-| `POST /usuarios` | 201, nova conta com e-mail, senha e perfil |
-| `PUT /usuarios/{id}/perfil`, `/ativar` ou `/desativar` | 200, perfil ou situação atualizados pelo gestor |
-
-Casos, histórico, auditoria e operações aceitam `page` (a partir de zero), `size` (1 a 200) e `sort`. A resposta paginada traz o total em `X-Total-Count`. A sessão usa tokens em memória. O navegador renova o acesso e revoga o refresh token ao sair. O gestor encontra o CSV em **Auditoria**, os agregados em **Painel**, os eventos em **Operações** e as contas em **Usuários**.
 
 Os filtros de data usam `AAAA-MM-DD` e incluem os dias indicados no fuso de São Paulo. O esquema detalha as propriedades obrigatórias e os domínios. Com a aplicação rodando, o Swagger permite executar as operações com o token obtido no login. [Esquema da ficha](esquema-entrada.json) · [Swagger UI local](http://127.0.0.1:8080/swagger-ui.html)
 
@@ -98,7 +88,7 @@ Envie a ficha abaixo em `POST /api/casos`. A faixa 6 corresponde a 80 anos ou ma
 }
 ```
 
-Use o `id` da ficha para chamar `POST /api/casos/{id}/predicoes` com corpo vazio. Para essa ficha, a versão `uti-c06e8898b6b9` devolve probabilidade de aproximadamente **0,387355**, alerta ativo e faixa **Médio**. A interface apresenta o valor como **38,7%**. Os fatores locais mostram quanto a probabilidade varia, em pontos percentuais, ao trocar uma resposta pela categoria de referência do treino. Para solicitar revisão, use agora o **id da predição** em `PUT /api/predicoes/{id}/revisao`. [Metadados usados no exemplo](../backend/src/main/resources/modelo/metadados.json)
+Use o `id` devolvido em `POST /api/casos/{id}/predicoes`, com corpo vazio. Para essa ficha, a versão `uti-36737af7c12c` devolve probabilidade de aproximadamente **0,056786**, alerta ativo e faixa **Médio**. A interface apresenta o valor como **5,7%**. Os fatores locais mostram quanto a probabilidade varia, em pontos percentuais, ao trocar uma resposta pela categoria de referência do treino. Para solicitar revisão, use agora o **id da predição** em `PUT /api/predicoes/{id}/revisao`. [Metadados usados no exemplo](../backend/src/main/resources/modelo/metadados.json)
 
 ## Diagnóstico de problemas
 

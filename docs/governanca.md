@@ -17,7 +17,7 @@ Documentos relacionados: [dicionário de dados](dicionario-de-dados.md), [linhag
 
 ## Escopo
 
-A equipe usa o extrato público SIVEP-Gripe para a finalidade acadêmica de estudar a internação em UTI durante a hospitalização. A ficha de demonstração recebe casos fictícios. O projeto evita datas de nascimento, nomes, números de notificação e texto livre na API. Faixas etárias e sintomas ainda podem contribuir para identificação por combinação, especialmente em unidades pequenas (análise na seção 4). Os arquivos de desenvolvimento e o histórico precisam de acesso controlado.
+A equipe usa o extrato público SIVEP-Gripe para a finalidade acadêmica de estudar a necessidade de UTI durante a internação por SRAG. A ficha de demonstração recebe casos fictícios. O projeto evita datas de nascimento, nomes, números de notificação e texto livre na API. Faixas etárias, sintomas e doenças prévias ainda podem contribuir para identificação por combinação, especialmente em unidades pequenas (análise na seção 4). Os arquivos de desenvolvimento e o histórico precisam de acesso controlado.
 
 ## Papéis e responsabilidades
 
@@ -97,7 +97,7 @@ As regras abaixo estão no código. O relatório antes e depois está em [qualid
 - **Acurácia de domínio.** Verificar unidade e valor de idade, códigos de sinais e alvo. Os limites verificam plausibilidade. A confirmação clínica dependeria de fonte independente.
 - **Completude.** Exigir alvo conhecido, idade válida, sinal conhecido e datas necessárias à coorte. Preservar desconhecimento nos campos opcionais.
 - **Consistência.** Conferir unicidade por notificação e concordância entre UTI e a data de entrada. Uma pessoa pode gerar mais de uma notificação. A base aberta não permite demonstrar independência por pessoa.
-- **Tempestividade.** Aceitar ficha notificada até o dia da admissão e sintomas iniciados até a notificação. UTI positiva exige data a partir da admissão dentro da janela do extrato. A aplicação coleta a faixa e os sinais no momento de preencher a ficha fictícia e não coleta datas individuais. Por isso consistência e tempestividade só se aplicam no pipeline, e a API aplica acurácia e completude.
+- **Tempestividade.** Aceitar ficha notificada até o dia da admissão e sintomas iniciados até a notificação. O alvo é UTI em qualquer momento da internação; a cronologia confere apenas se a data de entrada em UTI é coerente. A aplicação coleta a faixa, os sinais e as doenças prévias no momento de preencher a ficha fictícia; não coleta datas individuais.
 
 Não há teste automático das regras do script Python. Os testes de Java cobrem as entradas inválidas da API.
 

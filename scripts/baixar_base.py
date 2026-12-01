@@ -6,8 +6,8 @@ import tempfile
 from pathlib import Path
 from urllib.request import urlopen
 
-URL = "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SRAG/2025/INFLUD25-23-11-2026.csv"
-SHA256 = "1c1acac956c5dc9a952baf99fc646b72cd3f6a3e8551d7ac973d6c333ae54648"
+URL = "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SRAG/2026/INFLUD26-23-11-2026.csv"
+SHA256 = "83db65649520651dd42a241aec8666787f840894fc6083b52dde97c4971fa991"
 
 
 def verificar(caminho):

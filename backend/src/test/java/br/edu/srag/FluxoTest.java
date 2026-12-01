@@ -18,7 +18,9 @@ class FluxoTest {
     final HttpClient cliente = HttpClient.newHttpClient();
     final ObjectMapper json = new ObjectMapper();
     static final String FICHA = """
-        {"idade":4,"sinais":{"DISPNEIA":"1","DESC_RESP":"1","SATURACAO":"2","FEBRE":"1","TOSSE":"1","FADIGA":"9"}}
+        {"idade":4,"sinais":{"DISPNEIA":"1","DESC_RESP":"1","SATURACAO":"2","FEBRE":"1","TOSSE":"1","FADIGA":"9"},
+         "comorbidades":{"PUERPERA":"2","CARDIOPATI":"1","HEMATOLOGI":"2","SIND_DOWN":"2","HEPATICA":"2","ASMA":"2",
+         "DIABETES":"1","NEUROLOGIC":"2","PNEUMOPATI":"2","IMUNODEPRE":"2","RENAL":"2","OBESIDADE":"9"}}
         """;
 
     JsonNode chamada(String metodo,String path,String body,String token,int esperado) throws Exception {

@@ -281,6 +281,15 @@ function ficha(caso) {
     }
     $("#sinais").append(linha);
   });
+  meta.ordem_comorbidades.forEach((campo) => {
+    const label = el("label", meta.comorbidades[campo], "comorbidade"),
+      c = el("input");
+    c.type = "checkbox";
+    c.dataset.campo = campo;
+    c.checked = caso?.entrada.comorbidades?.[campo] === "1";
+    label.prepend(c);
+    $("#comorbidades").append(label);
+  });
   const form = $("#formCaso"),
     erroForm = $("#erroForm");
   const contar = () => {
@@ -302,7 +311,10 @@ function ficha(caso) {
       $(".seg input", form).focus();
       return;
     }
-    const entrada = { idade: Number($("#idade").value), sinais };
+    const comorbidades = Object.fromEntries(
+      [...document.querySelectorAll("#comorbidades input")].map((c) => [c.dataset.campo, c.checked ? "1" : "2"]),
+    );
+    const entrada = { idade: Number($("#idade").value), sinais, comorbidades };
     salvando = true;
     try {
       const c = await api(
@@ -394,12 +406,16 @@ function mostrarResultado(p, voltar) {
   medidor.append(svg, centro);
   const texto = el("div", undefined, "leitura");
   texto.append(
-    el("small", r.versao === meta.versao ? meta.alvo_descricao : r.versao === "uti-36737af7c12c" ? "Internação em UTI após o dia da admissão" : "Internação em UTI · versão histórica"),
+    el("small", r.versao === meta.versao ? meta.alvo_descricao : "Internação em UTI · versão anterior do modelo"),
     el("span", "Risco " + r.faixa.toLowerCase(), classeFaixa(r.faixa)),
     el(
       "p",
-      "Estimativa a partir da faixa etária e dos sinais registrados na admissão.",
+      "Estimativa a partir da faixa etária, dos sinais e das doenças prévias registrados na internação.",
     ),
+    ...(r.versao === meta.versao && meta.faixas_teste?.[r.faixa]
+      ? [el("p", "Nos dados de teste, cerca de " + pct(meta.faixas_teste[r.faixa].taxa_uti) + " dos pacientes da faixa " +
+          r.faixa.toLowerCase() + " precisaram de UTI.")]
+      : []),
     el(
       "p",
       r.versao !== meta.versao ? "Faixa registrada pela versão " + r.versao : "Faixas: baixo abaixo de " +
@@ -434,13 +450,19 @@ function mostrarResultado(p, voltar) {
   fatores.append(lista);
   for (const f of r.fatores) {
     const idade = f.campo === "idade",
-      rotulo = idade ? "Faixa etária" : meta.sinais[f.campo];
+      comorb = f.campo in meta.comorbidades,
+      sn = { 1: "Sim", 2: "Não", 9: "Não" },
+      rotulo = idade ? "Faixa etária" : comorb ? meta.comorbidades[f.campo] : meta.sinais[f.campo];
     const ref = idade
       ? meta.idades[Number(f.referencia)]
-      : meta.dominio_sinais[f.referencia];
+      : comorb
+        ? sn[f.referencia]
+        : meta.dominio_sinais[f.referencia];
     const valor = idade
       ? meta.idades[p.entrada.idade]
-      : meta.dominio_sinais[p.entrada.sinais[f.campo]];
+      : comorb
+        ? sn[p.entrada.comorbidades?.[f.campo]] ?? "Não"
+        : meta.dominio_sinais[p.entrada.sinais[f.campo]];
     const rot9 = (t) => (t === "Ignorado" ? "Não informado" : t);
     const sobe = f.diferenca > 0,
       li = el("li"),
@@ -716,7 +738,7 @@ function importanciaGlobal() {
       topo = el("div", undefined, "fator"),
       trilho = el("div", undefined, "desvio barra"),
       preench = el("i", undefined, "sobe");
-    topo.append(el("span", c === "idade" ? "Faixa etária" : meta.sinais[c]), el("b", num));
+    topo.append(el("span", c === "idade" ? "Faixa etária" : (meta.sinais[c] ?? meta.comorbidades[c])), el("b", num));
     preench.style.width = (Math.max(0, v) / maximo) * 100 + "%";
     trilho.setAttribute("aria-hidden", "true");
     trilho.append(preench);
@@ -760,7 +782,7 @@ function transparencia() {
     "Fonte: SIVEP-Gripe, extrato público de SRAG do OpenDataSUS, do Ministério da Saúde. Arquivo " +
       meta.arquivo +
       ", extrato de 23/11/2026.",
-    "Recorte: notificações do Nordeste com hospitalização confirmada e admissão em 2025. Depois dos filtros, " +
+    "Recorte: notificações do Nordeste com hospitalização confirmada e admissão em " + meta.ano_admissao + ". Depois dos filtros, " +
       (meta.n_treino + meta.n_teste) +
       " notificações: " +
       meta.n_treino +
@@ -776,10 +798,10 @@ function transparencia() {
   b.append(
     el(
       "p",
-      "A estimativa usa a faixa etária e seis sinais registrados na admissão. Nenhum nome, documento ou texto livre entra no modelo.",
+      "A estimativa usa a faixa etária, seis sinais e doze doenças prévias registrados na internação. O estado não é usado. Nenhum nome, documento ou texto livre entra no modelo. Doença prévia não registrada conta como ausente.",
     ),
   );
-  marcas(b, ["Faixa etária", ...meta.ordem.map((c) => meta.sinais[c])]);
+  marcas(b, ["Faixa etária", ...meta.ordem.map((c) => meta.sinais[c]), ...meta.ordem_comorbidades.map((c) => meta.comorbidades[c])]);
   importanciaGlobal();
   bloco("Limitações", [
     "O resultado é uma estimativa retrospectiva (" +
@@ -806,7 +828,7 @@ function privacidade() {
   b.classList.add("lido");
   b.append(el("p", "Cada análise registra:"));
   marcas(b, [
-    "faixa etária e seis sinais da admissão;",
+    "faixa etária, seis sinais e doze doenças prévias (dado de saúde, sensível) da internação;",
     "estimativa, faixa de risco e fatores explicativos;",
     "versão do modelo, conta solicitante e horário.",
   ]);
