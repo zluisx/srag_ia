@@ -7,3 +7,5 @@ data/
 *.csv
 *.env
 .tools/
+.vscode/
+*.log
