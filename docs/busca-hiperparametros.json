@@ -1,0 +1,260 @@
+{
+  "n_treino": 14228,
+  "n_teste": 3558,
+  "positivos_treino": 3957,
+  "positivos_teste": 990,
+  "modelo_entregue": "Regressão logística",
+  "versao_entregue": "uti-c06e8898b6b9",
+  "ap_cv_entregue_metadados": {
+    "Referência": 0.27811356734145415,
+    "Regressão logística": 0.4323742236791691,
+    "Árvore de decisão": 0.4096377377297177
+  },
+  "n_treino_metadados": 14228,
+  "candidatos": {
+    "Regressão logística": {
+      "espaco": {
+        "C": [
+          0.001,
+          0.01,
+          0.03,
+          0.1,
+          0.3,
+          1.0,
+          3.0,
+          10.0,
+          100.0
+        ],
+        "class_weight": [
+          "None",
+          "balanced"
+        ]
+      },
+      "combinacoes": 18,
+      "melhores_parametros": {
+        "C": 0.1,
+        "class_weight": "None"
+      },
+      "ap_media": 0.43249815089316784,
+      "ap_dp": 0.013128378162565825,
+      "ap_por_dobra": [
+        0.4162449337921058,
+        0.4406751591530978,
+        0.4499351802780646,
+        0.4255238086144372,
+        0.43011167262813377
+      ],
+      "entregue_ap_media": 0.4323742236791691,
+      "entregue_ap_dp": 0.012957807736320145,
+      "entregue_ap_por_dobra": [
+        0.4165204499913312,
+        0.44087901280836067,
+        0.4494386129065291,
+        0.4253304720078477,
+        0.42970257068177714
+      ],
+      "ganho_medio": 0.0001239272139986869,
+      "ganho_dp_pareado": 0.00035071295862368064,
+      "dobras_melhor_que_entregue": 3,
+      "top5": [
+        {
+          "parametros": {
+            "C": 0.1,
+            "class_weight": "None"
+          },
+          "ap_media": 0.43249815089316784,
+          "ap_dp": 0.013128378162565825
+        },
+        {
+          "parametros": {
+            "C": 0.3,
+            "class_weight": "None"
+          },
+          "ap_media": 0.4324058673849279,
+          "ap_dp": 0.01294979179032104
+        },
+        {
+          "parametros": {
+            "C": 10.0,
+            "class_weight": "None"
+          },
+          "ap_media": 0.43238185939099194,
+          "ap_dp": 0.013008366597323387
+        },
+        {
+          "parametros": {
+            "C": 100.0,
+            "class_weight": "None"
+          },
+          "ap_media": 0.4323818424658059,
+          "ap_dp": 0.013005027728560365
+        },
+        {
+          "parametros": {
+            "C": 3.0,
+            "class_weight": "None"
+          },
+          "ap_media": 0.43237917983826774,
+          "ap_dp": 0.013002748073662003
+        }
+      ],
+      "ap_media_pior_combinacao": 0.4170353162522016
+    },
+    "Árvore de decisão": {
+      "espaco": {
+        "max_depth": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          10,
+          "None"
+        ],
+        "min_samples_leaf": [
+          20,
+          60,
+          120,
+          250,
+          500
+        ],
+        "ccp_alpha": [
+          0.0,
+          0.0001,
+          0.0005,
+          0.001,
+          0.002
+        ]
+      },
+      "combinacoes": 200,
+      "melhores_parametros": {
+        "ccp_alpha": 0.0,
+        "max_depth": "None",
+        "min_samples_leaf": 20
+      },
+      "ap_media": 0.42677692163994074,
+      "ap_dp": 0.01792182136818114,
+      "ap_por_dobra": [
+        0.40289037955818496,
+        0.4244323356482909,
+        0.4532231844047322,
+        0.4245158927988719,
+        0.4288228157896235
+      ],
+      "entregue_ap_media": 0.4096377377297177,
+      "entregue_ap_dp": 0.010386788714478469,
+      "entregue_ap_por_dobra": [
+        0.3929786574115354,
+        0.4115483011680367,
+        0.42164843783367484,
+        0.41209328592942235,
+        0.4099200063059194
+      ],
+      "ganho_medio": 0.017139183910222955,
+      "ganho_dp_pareado": 0.008719008597529061,
+      "dobras_melhor_que_entregue": 5,
+      "top5": [
+        {
+          "parametros": {
+            "ccp_alpha": 0.0,
+            "max_depth": "None",
+            "min_samples_leaf": 20
+          },
+          "ap_media": 0.42677692163994074,
+          "ap_dp": 0.01792182136818114
+        },
+        {
+          "parametros": {
+            "ccp_alpha": 0.0,
+            "max_depth": 10,
+            "min_samples_leaf": 20
+          },
+          "ap_media": 0.4261064804629388,
+          "ap_dp": 0.01615992586484675
+        },
+        {
+          "parametros": {
+            "ccp_alpha": 0.0,
+            "max_depth": 8,
+            "min_samples_leaf": 20
+          },
+          "ap_media": 0.4256489043763084,
+          "ap_dp": 0.01620698779698069
+        },
+        {
+          "parametros": {
+            "ccp_alpha": 0.0,
+            "max_depth": "None",
+            "min_samples_leaf": 60
+          },
+          "ap_media": 0.4225212905866491,
+          "ap_dp": 0.009938884378139065
+        },
+        {
+          "parametros": {
+            "ccp_alpha": 0.0,
+            "max_depth": 10,
+            "min_samples_leaf": 60
+          },
+          "ap_media": 0.4222608303588748,
+          "ap_dp": 0.009584383539847053
+        }
+      ],
+      "ap_media_pior_combinacao": 0.35950932537356073
+    }
+  },
+  "diferenca_entre_modelos_entregues": {
+    "ap_dobras_logistica": [
+      0.4165204499913312,
+      0.44087901280836067,
+      0.4494386129065291,
+      0.4253304720078477,
+      0.42970257068177714
+    ],
+    "ap_dobras_arvore": [
+      0.3929786574115354,
+      0.4115483011680367,
+      0.42164843783367484,
+      0.41209328592942235,
+      0.4099200063059194
+    ],
+    "diferenca_media": 0.022736485949451414,
+    "diferenca_dp_pareado": 0.0064929664963262095,
+    "dobras_logistica_melhor": 5
+  },
+  "ap_media_entregues": {
+    "Regressão logística": 0.4323742236791691,
+    "Árvore de decisão": 0.4096377377297177
+  },
+  "teste_informativo": {
+    "Regressão logística / entregue": {
+      "ap": 0.43489766695582976,
+      "roc_auc": 0.6790514176028195
+    },
+    "Regressão logística / melhor_da_busca": {
+      "ap": 0.4349541756428263,
+      "roc_auc": 0.6790805248749174
+    },
+    "Árvore de decisão / entregue": {
+      "ap": 0.40701956442063786,
+      "roc_auc": 0.6749571257748829
+    },
+    "Árvore de decisão / melhor_da_busca": {
+      "ap": 0.44254617200968677,
+      "roc_auc": 0.687225054281129
+    }
+  },
+  "ambiente": {
+    "data_utc": "2026-11-27T20:04:34+00:00",
+    "python": "3.12.14",
+    "sklearn": "1.7.2",
+    "pandas": "2.3.3",
+    "numpy": "2.5.5",
+    "so": "Windows-11-10.0.26300-SP0",
+    "arquivo": "INFLUD25-23-11-2026.csv",
+    "semente": 42,
+    "dobras": 5,
+    "duracao_s": 44.7
+  }
+}

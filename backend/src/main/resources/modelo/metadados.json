@@ -1,6 +1,8 @@
 {
-  "versao": "uti-36737af7c12c",
-  "treino": "2026-11-26T19:33:09.769196+00:00",
+  "versao": "uti-c06e8898b6b9",
+  "alvo": "qualquer",
+  "alvo_descricao": "Internação em UTI em qualquer momento da hospitalização, inclusive no dia da admissão",
+  "treino": "2026-11-27T20:03:40.197795+00:00",
   "arquivo": "INFLUD25-23-11-2026.csv",
   "sha256": "1c1acac956c5dc9a952baf99fc646b72cd3f6a3e8551d7ac973d6c333ae54648",
   "modelo": "Regressão logística",
@@ -11,21 +13,21 @@
     "Alvo conhecido": 42984,
     "Admissão em 2025": 41408,
     "Sintomas e notificação até a admissão": 17961,
-    "Sem UTI ou com entrada posterior ao dia da admissão": 13451,
-    "Idade válida e unidade conhecida": 13451,
-    "Sinais válidos e ao menos um conhecido": 13405
+    "Sem UTI ou com entrada na UTI a partir do dia da admissão": 17847,
+    "Idade válida e unidade conhecida": 17846,
+    "Sinais válidos e ao menos um conhecido": 17786
   },
-  "n_treino": 10724,
-  "n_teste": 2681,
-  "positivos_treino": 453,
-  "positivos_teste": 113,
+  "n_treino": 14228,
+  "n_teste": 3558,
+  "positivos_treino": 3957,
+  "positivos_teste": 990,
   "ap_cv": {
-    "Referência": 0.04224167623421355,
-    "Regressão logística": 0.07077182981047055,
-    "Árvore de decisão": 0.06937083787591888
+    "Referência": 0.27811356734145415,
+    "Regressão logística": 0.4323742236791691,
+    "Árvore de decisão": 0.4096377377297177
   },
-  "limiar": 0.052671558100866225,
-  "alto": 0.09180858199059361,
+  "limiar": 0.15590768162238813,
+  "alto": 0.3932182843546875,
   "idades": [
     "Menos de 1 ano",
     "1 a 4 anos",
@@ -57,13 +59,13 @@
     "9": "Ignorado"
   },
   "importancia_ap": {
-    "idade": 0.012325717739948816,
-    "DISPNEIA": 0.0014022836948883843,
-    "DESC_RESP": 0.0022822128263885132,
-    "SATURACAO": 0.022182993007616288,
-    "FEBRE": 0.00025020126525004125,
-    "TOSSE": -0.00018222661585815257,
-    "FADIGA": 0.006615490549555142
+    "idade": 0.027565275101859455,
+    "DISPNEIA": -0.00032618906505154087,
+    "DESC_RESP": 0.0056859950602736855,
+    "SATURACAO": 0.0863458208008396,
+    "FEBRE": 0.0012666742962255007,
+    "TOSSE": 0.017907360316570066,
+    "FADIGA": 0.03617036807927314
   },
   "referencia": {
     "idade": "0",
@@ -75,15 +77,15 @@
     "FADIGA": "2"
   },
   "teste": {
-    "sensibilidade": 0.5221238938053098,
-    "precisao": 0.06965761511216056,
-    "f2": 0.2270977675134719,
-    "ap": 0.0776708481771051,
-    "roc_auc": 0.6533423620875031,
-    "brier": 0.039823021759984596,
-    "vn": 1780,
-    "fp": 788,
-    "fn": 54,
-    "vp": 59
+    "sensibilidade": 0.9282828282828283,
+    "precisao": 0.3129043241402792,
+    "f2": 0.6662316949398289,
+    "ap": 0.43489766695582976,
+    "roc_auc": 0.6790514176028195,
+    "brier": 0.18475209349925537,
+    "vn": 550,
+    "fp": 2018,
+    "fn": 71,
+    "vp": 919
   }
 }

@@ -6,9 +6,9 @@
     "Alvo conhecido": 42984,
     "Admissão em 2025": 41408,
     "Sintomas e notificação até a admissão": 17961,
-    "Sem UTI ou com entrada posterior ao dia da admissão": 13451,
-    "Idade válida e unidade conhecida": 13451,
-    "Sinais válidos e ao menos um conhecido": 13405
+    "Sem UTI ou com entrada na UTI a partir do dia da admissão": 17847,
+    "Idade válida e unidade conhecida": 17846,
+    "Sinais válidos e ao menos um conhecido": 17786
   },
   "percentual_em_branco_antes_nordeste": {
     "NU_NOTIFIC": 0.0,
@@ -34,24 +34,24 @@
     "HOSPITAL": 0.0,
     "UTI": 0.0,
     "DT_INTERNA": 0.0,
-    "DT_ENTUTI": 95.778,
+    "DT_ENTUTI": 72.186,
     "DT_NOTIFIC": 0.0,
     "DT_SIN_PRI": 0.0,
     "NU_IDADE_N": 0.0,
     "TP_IDADE": 0.0,
-    "DISPNEIA": 5.946,
-    "DESC_RESP": 8.266,
-    "SATURACAO": 18.433,
-    "FEBRE": 9.914,
-    "TOSSE": 4.237,
-    "FADIGA": 26.729
+    "DISPNEIA": 5.561,
+    "DESC_RESP": 7.197,
+    "SATURACAO": 15.889,
+    "FEBRE": 9.294,
+    "TOSSE": 4.234,
+    "FADIGA": 24.199
   },
   "percentual_ignorado_ou_vazio_apos": {
-    "DISPNEIA": 6.035,
-    "DESC_RESP": 8.4,
-    "SATURACAO": 18.866,
-    "FEBRE": 10.063,
-    "TOSSE": 4.319,
-    "FADIGA": 28.87
+    "DISPNEIA": 5.667,
+    "DESC_RESP": 7.32,
+    "SATURACAO": 16.333,
+    "FEBRE": 9.519,
+    "TOSSE": 4.38,
+    "FADIGA": 26.74
   }
 }
