@@ -3,7 +3,6 @@ package br.edu.srag;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
-import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
 
 class ModeloTest {
@@ -25,12 +24,12 @@ class ModeloTest {
     }
 
     @Test void rejeitaEntradasInvalidas() {
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(null));
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(ficha(null, "1", "1")));
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(ficha(-1, "1", "1")));
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(ficha(99, "1", "1")));
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(ficha(4, "3", "1")));
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(ficha(4, "9", "9")));
-        assertThrows(ResponseStatusException.class, () -> modelo.validar(new Modelo.Entrada(4, Map.of("DISPNEIA", "1"))));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(null));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(null, "1", "1")));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(-1, "1", "1")));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(99, "1", "1")));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(4, "3", "1")));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(4, "9", "9")));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(new Modelo.Entrada(4, Map.of("DISPNEIA", "1"))));
     }
 }

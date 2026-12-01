@@ -4,8 +4,6 @@ import java.io.IOException;
 import java.util.*;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -45,9 +43,7 @@ class Modelo {
         if (e.sinais().values().stream().allMatch("9"::equals))
             throw invalido("Informe pelo menos um sinal conhecido.");
     }
-    private ResponseStatusException invalido(String mensagem) {
-        return new ResponseStatusException(HttpStatus.BAD_REQUEST, mensagem);
-    }
+    private Erros.Invalido invalido(String mensagem) { return new Erros.Invalido(mensagem); }
     Resultado avaliar(Entrada e) {
         validar(e);
         var chave = new StringBuilder(e.idade().toString());
