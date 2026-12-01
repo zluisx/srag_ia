@@ -1,31 +1,52 @@
 {
-  "versao": "uti-36737af7c12c",
-  "treino": "2026-11-26T19:33:09.769196+00:00",
-  "arquivo": "INFLUD25-23-11-2026.csv",
-  "sha256": "1c1acac956c5dc9a952baf99fc646b72cd3f6a3e8551d7ac973d6c333ae54648",
+  "versao": "uti-e1945bc691bd",
+  "treino": "2026-11-27T19:39:44.775677+00:00",
+  "arquivo": "INFLUD26-23-11-2026.csv",
+  "sha256": "83db65649520651dd42a241aec8666787f840894fc6083b52dde97c4971fa991",
+  "ano_admissao": 2026,
   "modelo": "Regressão logística",
   "coorte": {
-    "Notificações no Nordeste": 52932,
-    "Identificador único e presente": 52932,
-    "Hospitalização confirmada": 48894,
-    "Alvo conhecido": 42984,
-    "Admissão em 2025": 41408,
-    "Sintomas e notificação até a admissão": 17961,
-    "Sem UTI ou com entrada posterior ao dia da admissão": 13451,
-    "Idade válida e unidade conhecida": 13451,
-    "Sinais válidos e ao menos um conhecido": 13405
+    "Notificações no Nordeste": 42453,
+    "Identificador único e presente": 42453,
+    "Hospitalização confirmada": 39837,
+    "Alvo conhecido": 35406,
+    "Admissão em 2026": 34643,
+    "Sintomas e notificação até a admissão": 14086,
+    "Cronologia da UTI coerente": 14086,
+    "Idade válida e unidade conhecida": 14086,
+    "Sinais válidos e ao menos um conhecido": 14035,
+    "Comorbidades com código válido": 14035
   },
-  "n_treino": 10724,
-  "n_teste": 2681,
-  "positivos_treino": 453,
-  "positivos_teste": 113,
+  "n_treino": 11228,
+  "n_teste": 2807,
+  "positivos_treino": 3109,
+  "positivos_teste": 777,
   "ap_cv": {
-    "Referência": 0.04224167623421355,
-    "Regressão logística": 0.07077182981047055,
-    "Árvore de decisão": 0.06937083787591888
+    "Referência": 0.276897032487352,
+    "Regressão logística": 0.44790770822888215,
+    "Árvore de decisão": 0.4250184476707295,
+    "Gradient boosting": 0.4509226753073639,
+    "Regressão logística com pesos balanceados": 0.44800988130647096
   },
-  "limiar": 0.052671558100866225,
-  "alto": 0.09180858199059361,
+  "melhor_C": 3,
+  "ap_cv_C_padrao": 0.44777343620277704,
+  "arvore_hiperparametros": {
+    "classificador__max_depth": 7,
+    "classificador__min_samples_leaf": 60
+  },
+  "grade_logistica": {
+    "0.01": 0.4433703411201536,
+    "0.03": 0.44674426044563953,
+    "0.1": 0.4473872095735743,
+    "0.3": 0.4478382863434791,
+    "1": 0.44777343620277704,
+    "3": 0.4479073284319181,
+    "10": 0.44772794541519045
+  },
+  "limiar": 0.15729710333785712,
+  "alto": 0.44068906430611376,
+  "sensibilidade_alvo_treino": 0.9,
+  "precisao_alta_treino": 0.5,
   "idades": [
     "Menos de 1 ano",
     "1 a 4 anos",
@@ -43,6 +64,20 @@
     "TOSSE": "Tosse",
     "FADIGA": "Fadiga"
   },
+  "comorbidades": {
+    "PUERPERA": "Puérpera (até 45 dias após o parto)",
+    "CARDIOPATI": "Doença cardiovascular crônica",
+    "HEMATOLOGI": "Doença hematológica crônica",
+    "SIND_DOWN": "Síndrome de Down",
+    "HEPATICA": "Doença hepática crônica",
+    "ASMA": "Asma",
+    "DIABETES": "Diabetes mellitus",
+    "NEUROLOGIC": "Doença neurológica crônica",
+    "PNEUMOPATI": "Outra pneumopatia crônica",
+    "IMUNODEPRE": "Imunodeficiência ou imunodepressão",
+    "RENAL": "Doença renal crônica",
+    "OBESIDADE": "Obesidade"
+  },
   "ordem": [
     "DISPNEIA",
     "DESC_RESP",
@@ -51,19 +86,45 @@
     "TOSSE",
     "FADIGA"
   ],
+  "ordem_comorbidades": [
+    "PUERPERA",
+    "CARDIOPATI",
+    "HEMATOLOGI",
+    "SIND_DOWN",
+    "HEPATICA",
+    "ASMA",
+    "DIABETES",
+    "NEUROLOGIC",
+    "PNEUMOPATI",
+    "IMUNODEPRE",
+    "RENAL",
+    "OBESIDADE"
+  ],
   "dominio_sinais": {
     "1": "Sim",
     "2": "Não",
     "9": "Ignorado"
   },
   "importancia_ap": {
-    "idade": 0.012325717739948816,
-    "DISPNEIA": 0.0014022836948883843,
-    "DESC_RESP": 0.0022822128263885132,
-    "SATURACAO": 0.022182993007616288,
-    "FEBRE": 0.00025020126525004125,
-    "TOSSE": -0.00018222661585815257,
-    "FADIGA": 0.006615490549555142
+    "idade": 0.038213179742386263,
+    "DISPNEIA": 0.0041402539999135565,
+    "DESC_RESP": 0.006305594463063402,
+    "SATURACAO": 0.10095301732675539,
+    "FEBRE": -0.0005276641965879181,
+    "TOSSE": 0.0053240329343607175,
+    "FADIGA": 0.0032769105925815278,
+    "PUERPERA": 0.00014885271460789994,
+    "CARDIOPATI": 0.0023180486519293665,
+    "HEMATOLOGI": 0.0010697140264599003,
+    "SIND_DOWN": -0.001355642275625063,
+    "HEPATICA": -0.00021117400956865428,
+    "ASMA": -0.001216250080790765,
+    "DIABETES": -0.0013472323077713844,
+    "NEUROLOGIC": 0.0025320195866731566,
+    "PNEUMOPATI": 0.0008364634786442781,
+    "IMUNODEPRE": 0.0025741629456713542,
+    "RENAL": -0.0014965580861262928,
+    "OBESIDADE": -0.002146971277348919
   },
   "referencia": {
     "idade": "0",
@@ -72,18 +133,79 @@
     "SATURACAO": "1",
     "FEBRE": "1",
     "TOSSE": "1",
-    "FADIGA": "2"
+    "FADIGA": "2",
+    "PUERPERA": "2",
+    "CARDIOPATI": "2",
+    "HEMATOLOGI": "2",
+    "SIND_DOWN": "2",
+    "HEPATICA": "2",
+    "ASMA": "2",
+    "DIABETES": "2",
+    "NEUROLOGIC": "2",
+    "PNEUMOPATI": "2",
+    "IMUNODEPRE": "2",
+    "RENAL": "2",
+    "OBESIDADE": "2"
   },
+  "faixas_teste": {
+    "Baixo": {
+      "n": 662,
+      "uti": 74,
+      "taxa_uti": 0.1118
+    },
+    "Médio": {
+      "n": 1573,
+      "uti": 433,
+      "taxa_uti": 0.2753
+    },
+    "Alto": {
+      "n": 572,
+      "uti": 270,
+      "taxa_uti": 0.472
+    }
+  },
+  "calibracao_teste": [
+    {
+      "grupo": 1,
+      "n": 574,
+      "probabilidade_media": 0.1156,
+      "taxa_observada": 0.0958
+    },
+    {
+      "grupo": 2,
+      "n": 554,
+      "probabilidade_media": 0.1706,
+      "taxa_observada": 0.1715
+    },
+    {
+      "grupo": 3,
+      "n": 556,
+      "probabilidade_media": 0.2415,
+      "taxa_observada": 0.2446
+    },
+    {
+      "grupo": 4,
+      "n": 562,
+      "probabilidade_media": 0.3812,
+      "taxa_observada": 0.3968
+    },
+    {
+      "grupo": 5,
+      "n": 561,
+      "probabilidade_media": 0.4996,
+      "taxa_observada": 0.4777
+    }
+  ],
   "teste": {
-    "sensibilidade": 0.5221238938053098,
-    "precisao": 0.06965761511216056,
-    "f2": 0.2270977675134719,
-    "ap": 0.0776708481771051,
-    "roc_auc": 0.6533423620875031,
-    "brier": 0.039823021759984596,
-    "vn": 1780,
-    "fp": 788,
-    "fn": 54,
-    "vp": 59
+    "sensibilidade": 0.9047619047619048,
+    "precisao": 0.32773892773892777,
+    "ap": 0.43427810576130216,
+    "prevalencia": 0.27680798004987534,
+    "roc_auc": 0.6988955880581496,
+    "brier": 0.1814583511236544,
+    "vn": 588,
+    "fp": 1442,
+    "fn": 74,
+    "vp": 703
   }
 }
