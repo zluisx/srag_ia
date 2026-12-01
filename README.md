@@ -1,6 +1,6 @@
 # Regulação SRAG
 
-Projeto final integrado da UNIFSA · Variante A. Aplicação acadêmica para a central de regulação consultar a probabilidade de internação posterior em UTI entre casos hospitalizados por SRAG. A unidade de análise é uma notificação. O formulário usa faixa etária e seis sinais disponíveis na admissão.
+Projeto final integrado da UNIFSA · Variante A. Aplicação acadêmica para a central de regulação consultar a probabilidade de um paciente internado por SRAG precisar de UTI. A unidade de análise é uma notificação. O formulário usa faixa etária, seis sinais e doze doenças prévias; o estado não é usado.
 
 O [manual técnico e de operação](docs/manual-do-projeto.md) acompanha uma ficha fictícia desde a admissão até a auditoria e reúne a arquitetura, o contrato da API e as evidências para a apresentação.
 
@@ -12,7 +12,7 @@ Abra a pasta **projeto-srag**. No terminal PowerShell integrado, execute:
 powershell -ExecutionPolicy Bypass -File .\scripts\iniciar.ps1
 ```
 
-O inicializador usa o JDK 21 já preparado nesta máquina ou um JDK disponível em `JAVA_HOME` ou no PATH. O Maven Wrapper baixa o Maven e as dependências na primeira execução. Em outro computador, instale o JDK 21 antes desse passo. O ambiente Python e o CSV são necessários somente para reproduzir o treinamento.
+O inicializador usa o JDK 25 já preparado nesta máquina ou um JDK disponível em `JAVA_HOME` ou no PATH. O Maven Wrapper baixa o Maven e as dependências na primeira execução. Em outro computador, instale o JDK 25 antes desse passo. O ambiente Python e o CSV são necessários somente para reproduzir o treinamento.
 
 No primeiro uso do banco padrão, o terminal pede duas senhas de pelo menos 12 caracteres. As contas iniciais são `operador@demo.local` e `gestor@demo.local`. Abra [a aplicação](http://127.0.0.1:8080/) quando o terminal informar que o Spring iniciou. Interrompa o processo com Ctrl+C. Ao reiniciar, utilize as mesmas senhas. O H2 mantém os dados em `backend/data/`.
 
@@ -47,14 +47,14 @@ O operador consulta suas próprias análises. O gestor consulta também o histó
 
 ## Dados e reprodução
 
-A edição recebida contém **336.448 notificações e 194 colunas**. Usamos a UF de notificação para recortar o Nordeste, onde havia 52.932 notificações e 48.894 hospitalizações confirmadas. O Piauí, incluído no Nordeste, tinha 1.404 notificações e 1.392 hospitalizações confirmadas. O recorte regional aumentou o número disponível de positivos para treino. O dicionário usado foi `dicionario-de-dados-2019-a-2025.pdf`. [Extrato oficial de 23/11/2026](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026/resource/20c49de3-ddc3-4b76-a942-1518eaae9c91)
+A edição oficial de 2026 contém **252.989 notificações e 194 colunas**. Usamos a UF de notificação apenas para recortar o Nordeste, onde havia 42.453 notificações e 39.837 hospitalizações confirmadas. Após as regras de seleção, 14.035 notificações compõem a coorte. A UF não é atributo do modelo, porque funcionaria como proxy do serviço de saúde. O dicionário usado foi `dicionario-de-dados-2019-a-2025.pdf`. [Extrato oficial de 23/11/2026](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026/resource/20c49de3-ddc3-4b76-a942-1518eaae9c91)
 
 Para reproduzir com Python 3.12 a partir da raiz do projeto:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-$csv = Join-Path $env:USERPROFILE 'Downloads/INFLUD25-23-11-2026.csv'
+$csv = Join-Path $env:USERPROFILE 'Downloads/INFLUD26-23-11-2026.csv'
 .\.venv\Scripts\python.exe scripts/perfil_base.py $csv
 .\.venv\Scripts\python.exe -m scripts.treinar $csv
 ```
@@ -63,7 +63,7 @@ Se precisar do arquivo original, use `python scripts/baixar_base.py data` e pass
 
 ## Resultados e documentação
 
-A regressão logística alcançou AP média de **0,0708** na validação cruzada, frente a **0,0422** da referência e **0,0694** da árvore. No teste final, identificou **59 de 113** internações posteriores em UTI e produziu **788 falsos alertas**. Isso limita o projeto à demonstração acadêmica. O estudo cobre notificações selecionadas do Nordeste em 2025, com exclusão de UTI no mesmo dia da admissão. As estimativas dependem das práticas de notificação e da disponibilidade de leitos.
+A regressão logística alcançou AP média de **0,448** na validação cruzada, frente a **0,277** da referência e **0,425** da árvore. No teste final (2.807 notificações), identificou **703 de 777** pacientes que precisaram de UTI (sensibilidade 90,5%) com **1.442 falsos alertas** (precisão 32,8%; AUROC 0,70). As faixas Baixo, Médio e Alto tiveram 11,2%, 27,5% e 47,2% de UTI no teste. A discriminação é modesta: os sinais mais importantes são saturação e idade, e as doenças prévias acrescentam pouco. Isso limita o projeto à demonstração acadêmica e à priorização, não à decisão individual. O estudo cobre notificações do Nordeste em 2026. As estimativas dependem das práticas de notificação e da disponibilidade de leitos.
 
 - [Model card com coorte, limiares, limitações e explicabilidade](docs/model-card.md)
 - [Governança, catálogo, matriz de acesso e retenção](docs/governanca.md)
@@ -74,7 +74,7 @@ A regressão logística alcançou AP média de **0,0708** na validação cruzada
 
 ## Verificação
 
-Com JDK 21 configurado, execute `backend\mvnw.cmd -f backend/pom.xml test` a partir da raiz. O teste abre um servidor real em porta aleatória e usa H2 em memória. Ele cobre autenticação, validação de ficha, isolamento por perfil e proprietário, alteração, arquivamento, histórico e revisão.
+Com JDK 25 configurado, execute `backend\mvnw.cmd -f backend/pom.xml test` a partir da raiz. O teste abre um servidor real em porta aleatória e usa H2 em memória. Ele cobre autenticação, validação de ficha, isolamento por perfil e proprietário, alteração, arquivamento, histórico e revisão.
 
 As fontes técnicas incluem [Spring Boot](https://docs.spring.io/spring-boot/), [Spring Security](https://docs.spring.io/spring-security/reference/), [Springdoc OpenAPI](https://springdoc.org/), [H2](https://h2database.com/), [Apache Maven](https://maven.apache.org/), [scikit-learn](https://scikit-learn.org/stable/), [pandas](https://pandas.pydata.org/), [NumPy](https://numpy.org/), [SciPy](https://scipy.org/) e [joblib](https://joblib.readthedocs.io/). Documentação da base: [Ministério da Saúde](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026).
 

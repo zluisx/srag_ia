@@ -5,7 +5,8 @@
   "additionalProperties": false,
   "required": [
     "idade",
-    "sinais"
+    "sinais",
+    "comorbidades"
   ],
   "properties": {
     "idade": {
@@ -143,6 +144,134 @@
           }
         }
       ]
+    },
+    "comorbidades": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "PUERPERA",
+        "CARDIOPATI",
+        "HEMATOLOGI",
+        "SIND_DOWN",
+        "HEPATICA",
+        "ASMA",
+        "DIABETES",
+        "NEUROLOGIC",
+        "PNEUMOPATI",
+        "IMUNODEPRE",
+        "RENAL",
+        "OBESIDADE"
+      ],
+      "properties": {
+        "PUERPERA": {
+          "type": "string",
+          "description": "Puérpera (até 45 dias após o parto)",
+          "enum": [
+            "1",
+            "2",
+            "9"
+          ]
+        },
+        "CARDIOPATI": {
+          "type": "string",
+          "description": "Doença cardiovascular crônica",
+          "enum": [
+            "1",
+            "2",
+            "9"
+          ]
+        },
+        "HEMATOLOGI": {
+          "type": "string",
+          "description": "Doença hematológica crônica",
+          "enum": [
+            "1",
+            "2",
+            "9"
+          ]
+        },
+        "SIND_DOWN": {
+          "type": "string",
+          "description": "Síndrome de Down",
+          "enum": [
+            "1",
+            "2",
+            "9"
+          ]
+        },
+        "HEPATICA": {
+          "type": "string",
+          "description": "Doença hepática crônica",
+          "enum": [
+            "1",
+            "2",
+            "9"
+          ]
+        },
+        "ASMA": {
+          "type": "string",
+          "description": "Asma",
+          "enum": [
+            "1",
+            "2",
+            "9"
+          ]
+        },
+        "DIABETES": {
+          "type": "string",
+          "description": "Diabetes mellitus",
+          "enum": [
+            "1",
+            "2",
+            "9"
+          ]
+        },
+        "NEUROLOGIC": {
+          "type": "string",
+          "description": "Doença neurológica crônica",
+          "enum": [
+            "1",
+            "2",
+            "9"
+          ]
+        },
+        "PNEUMOPATI": {
+          "type": "string",
+          "description": "Outra pneumopatia crônica",
+          "enum": [
+            "1",
+            "2",
+            "9"
+          ]
+        },
+        "IMUNODEPRE": {
+          "type": "string",
+          "description": "Imunodeficiência ou imunodepressão",
+          "enum": [
+            "1",
+            "2",
+            "9"
+          ]
+        },
+        "RENAL": {
+          "type": "string",
+          "description": "Doença renal crônica",
+          "enum": [
+            "1",
+            "2",
+            "9"
+          ]
+        },
+        "OBESIDADE": {
+          "type": "string",
+          "description": "Obesidade",
+          "enum": [
+            "1",
+            "2",
+            "9"
+          ]
+        }
+      }
     }
   }
 }

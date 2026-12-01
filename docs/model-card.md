@@ -1,43 +1,51 @@
-# Model card · internação posterior em UTI
+# Model card · necessidade de UTI na internação por SRAG
 
-**Versão avaliada** `uti-36737af7c12c`. Regressão logística treinada em 26/11/2026. Usuário previsto para a demonstração: profissional da central de regulação. A pergunta é se uma notificação de SRAG hospitalizada, fora da UTI no dia da admissão, registrará entrada posterior em UTI durante essa internação.
+**Versão avaliada** `uti-e1945bc691bd`. Regressão logística treinada em 27/11/2026 com o extrato oficial de 2026 (SHA-256 nos metadados). Usuário previsto para a demonstração: profissional da central de regulação. A pergunta é se um paciente internado por SRAG precisará de UTI em algum momento da internação (`UTI = 1`).
 
-## População e momento da decisão
+## População e atributos
 
-Dos 52.932 registros de UF de notificação no Nordeste, 13.405 atenderam aos critérios do extrato. O treino contém 10.724 notificações, das quais 453 positivas. O teste contém 2.681, das quais 113 positivas. A data de internação deve pertencer a 2025. O início de sintomas precede ou coincide com a notificação, e a notificação precede ou coincide com a admissão. O SIVEP-Gripe registra dias, sem horário preciso, e permite atualizações retrospectivas. A disponibilidade exata de cada sinal à beira do leito é uma hipótese.
+Das 42.453 notificações do Nordeste, 14.035 atenderam aos critérios (contagem por etapa em [qualidade.json](qualidade.json)). O treino contém 11.228 notificações, 3.109 com UTI. O teste contém 2.807, 777 com UTI (prevalência 27,7%). Critérios: identificador único, hospitalização confirmada, alvo conhecido (1 ou 2), admissão em 2026, sintomas ≤ notificação ≤ admissão, cronologia de UTI coerente, idade válida, sinais válidos com ao menos um conhecido e códigos de doenças prévias válidos.
 
-O alvo positivo exige `UTI=1` e data conhecida de entrada posterior ao dia da admissão. O negativo exige `UTI=2` e data de entrada vazia. Casos com UTI no dia da admissão, códigos desconhecidos ou cronologia inconsistente saem antes da divisão. A taxa observada se refere a essa população selecionada.
+Atributos: faixa etária (7), seis sinais (dispneia, desconforto respiratório, saturação < 95%, febre, tosse, fadiga) e doze doenças prévias. **O estado não é atributo.** Testamos UF e ela elevava o desempenho por funcionar como proxy do serviço de saúde (por exemplo, a taxa de UTI varia muito entre estados), o que seria difícil de justificar. Nas doenças prévias, só o código "sim" conta como presença; "não" e "ignorado" são tratados como ausência, porque cerca de 78% dos registros vêm sem preenchimento.
 
 ## Treinamento e escolha
 
-Divisão estratificada 80/20 com semente 42, seguida de cinco dobras estratificadas apenas no treino. Cada candidato usa a transformação da idade e dos sinais, um ColumnTransformer com codificação one-hot e um classificador no mesmo Pipeline. Foram comparados pelo valor médio da precisão média (AP) por dobra. AP resume a relação entre precisão e sensibilidade em vários limiares e é informativa quando o evento é raro.
+Divisão estratificada 80/20 (semente 42) e cinco dobras estratificadas no treino. Cada candidato é um Pipeline (transformação, one-hot, classificador). Comparação pela precisão média (AP) por dobra; a regressão logística teve busca de hiperparâmetro (C) por GridSearchCV, e a grade é praticamente plana.
 
 | Candidato | AP média na validação |
 |---|---:|
-| DummyClassifier, prevalência do treino | 0,0422 |
-| Regressão logística | 0,0708 |
-| Árvore, profundidade máxima 5 e folha mínima de 60 | 0,0694 |
+| Referência (prevalência do treino) | 0,277 |
+| Regressão logística (C = 3) | 0,448 |
+| Regressão logística com pesos balanceados | 0,448 |
+| Árvore de decisão | 0,425 |
+| Gradient boosting | 0,451 |
 
-O atraso na identificação de uma futura internação em UTI motivou dar maior peso à sensibilidade. Alertas em excesso também ocupam a equipe. Para equilibrar esses custos no demonstrador, escolhemos o corte que maximiza **F2** nas probabilidades fora da dobra do modelo selecionado. A prevalência original foi preservada, com estratificação, avaliação por AP e ajuste de limiar para lidar com a classe minoritária. Baixo significa probabilidade abaixo de 0,0526715581. O alerta começa nesse limite. A faixa alta começa em 0,0918085820, o percentil 75 dos escores de alerta no treino fora da dobra. As faixas ordenam prioridade relativa dentro do protótipo.
+A regressão logística foi escolhida por ficar a menos de 0,02 de AP do melhor modelo e poder ser exportada exatamente para o Java (intercepto e peso por categoria). O limiar de alerta (0,1573) é o maior que mantém sensibilidade ≥ 90% nas probabilidades fora da dobra. A faixa alta começa em 0,4407, onde a precisão fora da dobra chega a 50%.
 
 ## Teste final
 
 | Indicador | Resultado |
 |---|---:|
-| Verdadeiros positivos / falsos negativos | 59 / 54 |
-| Falsos positivos / verdadeiros negativos | 788 / 1.780 |
-| Sensibilidade / precisão dos alertas | 52,21% / 6,97% |
-| F2 / AP / AUROC | 0,2271 / 0,0777 / 0,6533 |
-| Brier | 0,0398 |
+| Verdadeiros positivos / falsos negativos | 703 / 74 |
+| Falsos positivos / verdadeiros negativos | 1.442 / 588 |
+| Sensibilidade / precisão dos alertas | 90,5% / 32,8% |
+| AP / AUROC | 0,434 / 0,699 |
+| Brier | 0,181 |
 
-Entre 847 alertas, 59 corresponderam a uma internação posterior em UTI. O modelo perdeu 54 dos 113 eventos. A separação é modesta e o grupo de teste é interno, do mesmo período e região. Faltam validação externa, avaliação prospectiva e avaliação de calibração por hospital para sustentar uso clínico. O histórico de internações reflete também oferta de leitos e práticas locais. Usar o sistema para indicar, negar ou reservar um leito individualmente seria inadequado.
+| Faixa | Notificações | Com UTI | Taxa de UTI |
+|---|---:|---:|---:|
+| Baixo | 662 | 74 | 11,2% |
+| Médio | 1.573 | 433 | 27,5% |
+| Alto | 572 | 270 | 47,2% |
+
+A calibração por quintis é boa (probabilidade média próxima da taxa observada em todos). A discriminação, porém, é modesta (AUROC ≈ 0,70): o modelo ordena grupos de risco, mas não separa bem pacientes individuais. Ele serve como apoio à priorização, não à decisão de indicar, negar ou reservar um leito. O teste é interno, do mesmo período e região; faltam validação externa e prospectiva. O desfecho também reflete oferta de leitos e práticas locais. A [análise de erros](analise-erros.md) detalha desempenho por faixa etária, saturação e número de sinais conhecidos (por exemplo, a sensibilidade cai quando a saturação é ignorada e entre 80 anos ou mais).
 
 ## Explicações e integração
 
-No treino, a queda média de AP em cinco permutações foi maior para saturação abaixo de 95% (0,0222), faixa etária (0,0123) e fadiga (0,0066). A tabela completa está nos metadados. Importância por permutação mede associação para o modelo e pode variar com a correlação entre sinais.
+Importância por permutação no teste (queda de AP): saturação (0,101), faixa etária (0,038) e desconforto respiratório (0,006). Todas as doenças prévias ficaram abaixo de 0,003, isto é, acrescentam pouco ao modelo. A importância mede associação, não causa.
 
-Para explicar um caso, o Java substitui cada entrada, uma por vez, pela categoria mais frequente no treino e calcula a diferença na probabilidade. A interface mostra até três diferenças em pontos percentuais, ordenadas pelo valor absoluto. Os efeitos descrevem o comportamento do modelo e dependem da referência escolhida.
+Para explicar um caso, o Java troca cada entrada, uma por vez, pela categoria de referência (a mais frequente no treino) e mostra até cinco diferenças em pontos percentuais.
 
-Sete faixas etárias e seis sinais de três categorias geram 5.103 combinações. No treino, o Python executa o Pipeline em todas e exporta uma tabela JSON para o Spring. Assim, a aplicação Java executa inferência local e dispensa um segundo servidor. O formulário rejeita as sete combinações com todos os sinais ignorados. Cada nova versão do modelo deve regenerar tabela e metadados e preservar o histórico das versões anteriores.
+O Python exporta intercepto e pesos (`coeficientes.json`); o Java calcula sigmoide(intercepto + soma dos pesos) localmente, sem segundo servidor. Um teste confere que Java e Python coincidem (erro máximo da ordem de 1e-16). Cada nova versão regenera coeficientes e metadados.
 
-Artefatos: [pipeline serializado](../modelo/pipeline.joblib), [metadados e métricas](../backend/src/main/resources/modelo/metadados.json), [fluxo de seleção](qualidade.json) e [destino de todas as colunas](destino-colunas.tsv).
+Artefatos: [pipeline serializado](../modelo/pipeline.joblib), [metadados e métricas](../backend/src/main/resources/modelo/metadados.json), [coeficientes](../backend/src/main/resources/modelo/coeficientes.json), [fluxo de seleção](qualidade.json), [destino das colunas](destino-colunas.tsv) e [análise de erros](analise-erros.md).
