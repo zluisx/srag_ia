@@ -6,13 +6,13 @@ O [manual técnico e de operação](docs/manual-do-projeto.md) acompanha uma fic
 
 ## Executar no VS Code
 
-Abra a pasta **projeto-srag**. No terminal PowerShell integrado, execute:
+Abra a pasta do projeto (a raiz do repositório). No terminal PowerShell integrado, execute:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\iniciar.ps1
 ```
 
-O inicializador usa o JDK 25 já preparado nesta máquina ou um JDK disponível em `JAVA_HOME` ou no PATH. O Maven Wrapper baixa o Maven e as dependências na primeira execução. Em outro computador, instale o JDK 25 antes desse passo. O ambiente Python e o CSV são necessários somente para reproduzir o treinamento.
+O inicializador usa o JDK 25 indicado em `JAVA_HOME`, o que estiver no PATH ou, se existir, um JDK em `%USERPROFILE%\.jdk`. Instale o JDK 25 antes desse passo. O Maven Wrapper baixa o Maven e as dependências na primeira execução. O ambiente Python e o CSV são necessários somente para reproduzir o treinamento.
 
 No primeiro uso do banco padrão, o terminal pede duas senhas de pelo menos 12 caracteres. As contas iniciais são `operador@demo.local` e `gestor@demo.local`. Abra [a aplicação](http://127.0.0.1:8080/) quando o terminal informar que o Spring iniciou. Interrompa o processo com Ctrl+C. Ao reiniciar, utilize as mesmas senhas. O H2 mantém os dados em `backend/data/`.
 
@@ -20,7 +20,7 @@ No Linux ou macOS, configure `SRAG_OPERADOR_SENHA` e `SRAG_GESTOR_SENHA` no ambi
 
 ## Demonstrar o sistema
 
-1. Entre como operador e abra **Nova análise**. Escolha uma faixa etária e informe ao menos um dos seis sinais de um caso fictício.
+1. Entre como operador e abra **Nova análise**. Escolha uma faixa etária, informe ao menos um dos seis sinais e marque as doenças prévias de um caso fictício.
 2. Clique em **Salvar e analisar**. Confira probabilidade, faixa, fatores locais e versão. Use **Solicitar revisão humana**.
 3. Em **Meus registros**, edite a ficha e analise novamente. As duas execuções ficam disponíveis em **Histórico**, cada uma com a própria entrada.
 4. Saia e entre como gestor. Em **Auditoria**, filtre por e-mail, período ou faixa e confira o pedido de revisão. As páginas **Transparência** e **Privacidade** explicam o desempenho e o tratamento dos dados.
@@ -41,9 +41,9 @@ O scikit-learn faz o treino offline. O script salva o Pipeline completo e export
 | `SRAG_OPERADOR_SENHA`, `SRAG_GESTOR_SENHA` | Definem a senha ao criar cada conta. Contas existentes mantêm seu hash BCrypt. |
 | `SRAG_JWT_SECRET` | Segredo opcional de pelo menos 32 bytes. Na ausência, o processo gera uma chave aleatória e reiniciar encerra sessões. |
 
-Após 5 falhas de login seguidas para o mesmo e-mail a partir do mesmo IP (ou 30 para o e-mail, somando todos os IPs), a API responde 429 por 5 minutos (controle em memória, reiniciado com o processo). As respostas incluem `Referrer-Policy: no-referrer` e `X-Content-Type-Options: nosniff`, e as listagens sem paginação retornam até 500 registros. A interface pagina histórico e auditoria em blocos de 20.
+Após 5 falhas de login seguidas para o mesmo e-mail a partir do mesmo IP (ou 30 para o e-mail, somando todos os IPs), a API responde 429 por 5 minutos (controle em memória, reiniciado com o processo). As respostas incluem `Referrer-Policy: no-referrer` e `X-Content-Type-Options: nosniff`, a política `Content-Security-Policy` restringe scripts, estilos e fontes à própria origem (o Swagger UI fica de fora por precisar de recursos inline), e as listagens sem paginação retornam até 500 registros. A interface pagina histórico e auditoria em blocos de 20.
 
-O operador consulta suas próprias análises. O gestor consulta também o histórico geral. A interface mantém os tokens em memória, renova o acesso enquanto a sessão estiver válida e revoga o refresh token ao sair. O gestor também pode consultar o painel, exportar a auditoria em CSV e administrar contas. A documentação de governança descreve minimização, acesso, retenção e as medidas adicionais previstas para hospedagem.
+O operador consulta suas próprias análises. O gestor consulta também o histórico geral. A interface mantém os tokens em memória, renova o acesso enquanto a sessão estiver válida e revoga o refresh token ao sair. O gestor também pode consultar o painel, exportar a auditoria em CSV e administrar contas. O histórico de predições é preservado: entrada, resultado, faixa, versão e instante nunca são alterados, e o único campo que muda é o indicador `revisao`, que registra o pedido de revisão humana (LGPD, art. 20). O Swagger UI e a especificação OpenAPI ficam abertos na demonstração; em hospedagem, devem exigir autenticação. A documentação de governança descreve minimização, acesso, retenção e as medidas adicionais previstas para hospedagem.
 
 ## Dados e reprodução
 
@@ -56,19 +56,22 @@ Para reproduzir com Python 3.12 a partir da raiz do projeto:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-$csv = Join-Path $env:USERPROFILE 'Downloads/INFLUD26-23-11-2026.csv'
-.\.venv\Scripts\python.exe scripts/perfil_base.py $csv
-.\.venv\Scripts\python.exe -m scripts.treinar $csv
+.\.venv\Scripts\python.exe scripts/baixar_base.py data
+.\.venv\Scripts\python.exe -m scripts.treinar data/INFLUD26-23-11-2026.csv
+.\.venv\Scripts\python.exe -m scripts.gerar_catalogo
+.\.venv\Scripts\python.exe -m scripts.gerar_equivalencia
 ```
 
-Se precisar do arquivo original, use `python scripts/baixar_base.py data` e passe ao treino o CSV dessa pasta. O download verifica o SHA-256 da edição. O script de treino lê o CSV em blocos, gera os relatórios e atualiza os artefatos. O artefato canônico do modelo é o Pipeline do scikit-learn salvo em `modelo/pipeline.joblib`. O Java não carrega o joblib: ele lê `backend/src/main/resources/modelo/coeficientes.json` (intercepto e pesos da regressão logística) e calcula a probabilidade localmente. O teste `EquivalenciaPythonTest` confere o Java contra o Pipeline em 549 fichas (diferença máxima da ordem de 1e-16); depois de retreinar, regere a referência com `python -m scripts.gerar_equivalencia`. Reinicie o Spring depois de retreinar. Carregue o joblib somente de uma origem confiável e execute o Python a partir da raiz para resolver o módulo de transformação.
+O `baixar_base.py` confere o SHA-256 do arquivo. `gerar_catalogo` regera o dicionário, a classificação e a linhagem a partir de `qualidade.json` e `metadados.json`, e `gerar_equivalencia` regera a referência do teste Python x Java. As versões das bibliotecas estão fixadas em `requirements.txt`: o `pipeline.joblib` só carrega corretamente com o scikit-learn dessa versão.
+
+O script de treino lê o CSV em blocos, gera os relatórios e atualiza os artefatos. O artefato canônico do modelo é o Pipeline do scikit-learn salvo em `modelo/pipeline.joblib`. O Java não carrega o joblib: ele lê `backend/src/main/resources/modelo/coeficientes.json` (intercepto e pesos da regressão logística) e calcula a probabilidade localmente. O teste `EquivalenciaPythonTest` confere o Java contra o Pipeline em 549 fichas (diferença máxima da ordem de 1e-16); depois de retreinar, regere a referência com `python -m scripts.gerar_equivalencia`. Reinicie o Spring depois de retreinar. Carregue o joblib somente de uma origem confiável e execute o Python a partir da raiz para resolver o módulo de transformação.
 
 ## Conformidade com a LGPD
 
 Resumo. O detalhamento está em [docs/governanca.md](docs/governanca.md).
 
 - **Finalidade.** Estudo acadêmico da internação em UTI durante a hospitalização e demonstração de uma ferramenta de apoio à regulação. A ficha da demonstração recebe somente casos fictícios.
-- **Minimização.** A API recebe apenas faixa etária e seis sinais, sem nome, data de nascimento, número de notificação ou texto livre. A combinação de faixa e sinais ainda pode contribuir para identificação em unidades pequenas, por isso os arquivos de desenvolvimento e o histórico têm acesso controlado.
+- **Minimização.** A API recebe apenas faixa etária, seis sinais e doze doenças prévias (dado de saúde sensível, com ganho de desempenho pequeno e medido: ver a governança), sem nome, data de nascimento, número de notificação ou texto livre. A combinação dessas entradas ainda pode contribuir para identificação (22,3% das fichas da coorte estão em grupos com menos de cinco), por isso os arquivos de desenvolvimento e o histórico têm acesso controlado.
 - **Base legal.** Proposta, a confirmar pela equipe: execução de estudo por instituição de ensino, com a base pública do Ministério da Saúde. A governança não fixa uma base legal formal.
 - **Medidas.** Senhas com BCrypt, JWT com expiração de 30 minutos, escopo por usuário na consulta SQL, limite de tentativas de login e logs de acesso. Para hospedagem, TLS, criptografia de disco, backups e gestão de segredos são controles propostos para outro ambiente.
 - **Retenção.** Até 30 dias após a avaliação final, com eliminação manual da cópia local e dos backups, registrada pelo custodiante.
@@ -78,11 +81,12 @@ Resumo. O detalhamento está em [docs/governanca.md](docs/governanca.md).
 
 ## Resultados e documentação
 
-A regressão logística alcançou AP média de **0,448** na validação cruzada, frente a **0,277** da referência e **0,425** da árvore. No teste final (2.807 notificações), identificou **703 de 777** pacientes que precisaram de UTI (sensibilidade 90,5%) com **1.442 falsos alertas** (precisão 32,8%; AUROC 0,70). As faixas Baixo, Médio e Alto tiveram 11,2%, 27,5% e 47,2% de UTI no teste. A discriminação é modesta: os sinais mais importantes são saturação e idade, e as doenças prévias acrescentam pouco. Isso limita o projeto à demonstração acadêmica e à priorização, não à decisão individual. O estudo cobre notificações do Nordeste em 2026. As estimativas dependem das práticas de notificação e da disponibilidade de leitos.
+A regressão logística alcançou AP média de **0,448** na validação cruzada, frente a **0,277** da referência e **0,425** da árvore. No teste final (2.807 notificações), identificou **703 de 777** pacientes que precisaram de UTI (sensibilidade 90,5%) com **1.442 falsos alertas** (precisão 32,8%; AUROC 0,70). As faixas Baixo, Médio e Alto tiveram 11,2%, 27,5% e 47,2% de UTI no teste. O filtro que exige notificação até a admissão retira 59% dos registros do ano, e os retirados têm mais UTI (37,1% contra 27,7%): o model card descreve essa e as demais limitações. A discriminação é modesta: os sinais mais importantes são saturação e idade, e as doenças prévias acrescentam pouco. Isso limita o projeto à demonstração acadêmica e à priorização, não à decisão individual. O estudo cobre notificações do Nordeste em 2026. As estimativas dependem das práticas de notificação e da disponibilidade de leitos.
 
 - [Model card com coorte, limiares, limitações e explicabilidade](docs/model-card.md)
 - [Governança, catálogo, matriz de acesso e retenção](docs/governanca.md)
-- [Análise de erros por subgrupo](docs/analise-de-erros.md) · [Busca de hiperparâmetros](docs/busca-hiperparametros.md) · [Contagens de k-anonimato](docs/k-anonimato.json)
+- [Análise de erros por subgrupo](docs/analise-erros.md) · [Contagens de k-anonimato](docs/k-anonimato.json) · [Ganho das doenças prévias](docs/ganho-comorbidades.json) · [Viés da coorte e ano parcial](docs/vies-coorte.json)
+- [Dicionário de dados](docs/dicionario-de-dados.md) · [Linhagem dos dados](docs/linhagem.md)
 - [Relatório de qualidade antes e depois](docs/qualidade.json)
 - [Destino das 194 colunas](docs/destino-colunas.tsv)
 - [Esquema de entrada da API](docs/esquema-entrada.json)
@@ -90,9 +94,15 @@ A regressão logística alcançou AP média de **0,448** na validação cruzada,
 
 ## Verificação
 
-Com JDK 25 configurado, execute `backend\mvnw.cmd -f backend/pom.xml test` a partir da raiz. O teste abre um servidor real em porta aleatória e usa H2 em memória. Ele cobre autenticação, validação de ficha, isolamento por perfil e proprietário, alteração, arquivamento, histórico e revisão.
+Com JDK 25 configurado, execute `backend\mvnw.cmd -f backend/pom.xml test` a partir da raiz. Os testes de integração abrem um servidor real em porta aleatória e usam H2 em memória. Cobrem autenticação, validação de ficha, isolamento entre perfis e entre operadores, alteração, arquivamento, histórico, revisão, paginação, painel, exportação, refresh token, limites de requisição e gestão de usuários. O `EquivalenciaPythonTest` prova que o Java reproduz o pipeline do scikit-learn.
 
-As fontes técnicas incluem [Spring Boot](https://docs.spring.io/spring-boot/), [Spring Security](https://docs.spring.io/spring-security/reference/), [Springdoc OpenAPI](https://springdoc.org/), [H2](https://h2database.com/), [Apache Maven](https://maven.apache.org/), [scikit-learn](https://scikit-learn.org/stable/), [pandas](https://pandas.pydata.org/), [NumPy](https://numpy.org/), [SciPy](https://scipy.org/) e [joblib](https://joblib.readthedocs.io/). Documentação da base: [Ministério da Saúde](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026).
+Os scripts Python têm testes próprios, que conferem as regras de atributos, o k-anonimato, o download verificado, o catálogo de dados e a consistência dos documentos com os metadados:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -t .
+```
+
+As fontes técnicas incluem [Spring Boot](https://docs.spring.io/spring-boot/), [Spring Security](https://docs.spring.io/spring-security/reference/), [Springdoc OpenAPI](https://springdoc.org/), [H2](https://h2database.com/), [Apache Maven](https://maven.apache.org/), [scikit-learn](https://scikit-learn.org/stable/), [pandas](https://pandas.pydata.org/), [NumPy](https://numpy.org/), [SciPy](https://scipy.org/) e [joblib](https://joblib.readthedocs.io/). A fonte da interface é a [Figtree](https://fonts.google.com/specimen/Figtree) (SIL Open Font License 1.1), servida localmente. A auditoria de acessibilidade usou, fora do repositório e sem entrar no código entregue, o [axe-core](https://github.com/dequelabs/axe-core) (MPL-2.0) e o [puppeteer-core](https://pptr.dev/) (Apache-2.0). Guias de boas práticas consultados como referência, sem cópia de código: [Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines) (Vercel), [agent-skills](https://github.com/addyosmani/agent-skills) (Addy Osmani), [claude-skills](https://github.com/Jeffallan/claude-skills) (Jeffallan) e [ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill). Documentação da base: [Ministério da Saúde](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026).
 
 ## Entrega acadêmica e uso de IA
 
@@ -101,13 +111,15 @@ O enunciado prevê entrega em 03/12/2026 e entrevistas em 04/12/2026, com submis
 **Declaração de uso de IA generativa**, conforme a Resolução nº 005/2026 (CONSUP) da UNIFSA. Foram usadas duas ferramentas:
 
 - **Codex (OpenAI):** leitura do enunciado e do dicionário, diagnóstico da base, implementação e execução do treinamento, desenvolvimento da API e da interface, testes, documentação e demonstração.
-- **Claude Code (Anthropic):** redesenho da interface, revisão de acessibilidade e de experiência de uso, auditoria dos requisitos contra o enunciado e correções de documentação e de código desta etapa.
+- **Claude Code (Anthropic):** redesenho da interface e revisão de acessibilidade (auditoria automática com axe-core), endurecimento de segurança (política de conteúdo, limites de login e de requisições), testes de backend e de scripts, integração do trabalho de José Luis (modelo com doenças prévias), geração por código do catálogo, da linhagem e das medições citadas na governança, e auditoria dos requisitos contra o enunciado.
+
+Se algum integrante usou outra ferramenta de IA generativa, acrescente-a aqui, com a tarefa, antes da entrega.
 
 O grupo revisou todo o material produzido com apoio dessas ferramentas e é capaz de explicar e defender cada decisão técnica, os números e o código na entrevista.
 
 ### Integrantes e contribuições
 
-O git registra dois autores: Enzo Morais e José Luis Meneses (`git shortlog -sne HEAD`). Os demais integrantes e as contribuições de cada um serão preenchidos pela equipe.
+No momento desta revisão, o histórico mostra dois integrantes (Enzo Morais e José Luis Meneses, este com mais de uma identidade de e-mail), além de commits de ferramentas de IA (`git shortlog -sne HEAD`). A nota da entrevista é individual e considera o histórico de commits: os demais integrantes e a contribuição de cada um devem ser preenchidos pela equipe, com commits próprios.
 
 | Integrante | Contribuição |
 |---|---|
