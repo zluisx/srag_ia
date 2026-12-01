@@ -2,6 +2,7 @@
 const $ = (q, root = document) => root.querySelector(q);
 const main = $("#conteudo");
 let sessao, meta, pagina, registro, timer, navId = 0, salvando = false;
+const ALVO = "Paciente internado por SRAG que precisou de UTI em algum momento da internação.";
 const pct = (n) =>
   (n * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%";
 function limparAviso() {
@@ -406,7 +407,7 @@ function mostrarResultado(p, voltar) {
   medidor.append(svg, centro);
   const texto = el("div", undefined, "leitura");
   texto.append(
-    el("small", r.versao === meta.versao ? meta.alvo_descricao : "Internação em UTI · versão anterior do modelo"),
+    el("small", r.versao === meta.versao ? ALVO : "Internação em UTI · versão anterior do modelo"),
     el("span", "Risco " + r.faixa.toLowerCase(), classeFaixa(r.faixa)),
     el(
       "p",
@@ -790,7 +791,7 @@ function transparencia() {
       meta.n_teste +
       " para teste.",
     "Unidade de análise: uma notificação de SRAG com hospitalização.",
-    meta.alvo_descricao,
+    ALVO,
     "Modelo: " + meta.modelo + ", versão " + meta.versao + ".",
   ]);
   b = painel("Variáveis usadas");
