@@ -25,7 +25,7 @@ No Linux ou macOS, configure `SRAG_OPERADOR_SENHA` e `SRAG_GESTOR_SENHA` no ambi
 3. Em **Meus registros**, edite a ficha e analise novamente. As duas execuções ficam disponíveis em **Histórico**, cada uma com a própria entrada.
 4. Saia e entre como gestor. Em **Auditoria**, filtre por e-mail, período ou faixa e confira o pedido de revisão. As páginas **Transparência** e **Privacidade** explicam o desempenho e o tratamento dos dados.
 
-[Vídeo da demonstração de ponta a ponta](docs/demonstracao.mp4)
+[Vídeo da demonstração de ponta a ponta](https://drive.google.com/drive/folders/1MVIgIxZIxfwwz5fpalqz4_ZevwCsfbK3?usp=sharing)
 
 ## Arquitetura e segurança
 
