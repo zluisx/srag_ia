@@ -7,6 +7,7 @@ import br.edu.srag.util.Paginacao;
 import java.time.LocalDate;
 import java.util.*;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 
@@ -38,7 +39,8 @@ public class ConsultaService {
      * Painel gerencial. Só agregados em SQL (GROUP BY), sem dados de pessoas atendidas. O cache é
      * esvaziado quando surge uma predição ou um pedido de revisão. A chave inclui o período.
      */
-    @Cacheable(value = Caches.PAINEL, key = "#inicio + '|' + #fim")
+    @Cacheable(value = Caches.PAINEL, key = "#inicio + '|' + #fim + '|' + T(br.edu.srag.config.Caches).geracaoPainel()")
+    @Transactional(readOnly = true)
     public Painel painel(LocalDate inicio, LocalDate fim) {
         Paginacao.conferirPeriodo(inicio, fim);
         var totais = painelRepo.totais(inicio, fim);

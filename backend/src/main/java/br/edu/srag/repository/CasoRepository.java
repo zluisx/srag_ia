@@ -83,14 +83,15 @@ public class CasoRepository {
 
     @Transactional
     public void editar(long id, long usuario, Entrada entrada) {
-        var caso = casos.ativoDoUsuario(id, usuario);
+        // Com trava: edição e arquivamento simultâneos do mesmo caso não se sobrescrevem (o segundo recebe 409).
+        var caso = casos.ativoDoUsuarioComBloqueio(id, usuario);
         if (caso.isEmpty()) throw semAlteracao(id, usuario, "editado");
         caso.get().setEntrada(json.writeValueAsString(entrada));
     }
 
     @Transactional
     public void excluir(long id, long usuario) {
-        var caso = casos.ativoDoUsuario(id, usuario);
+        var caso = casos.ativoDoUsuarioComBloqueio(id, usuario);
         if (caso.isEmpty()) throw semAlteracao(id, usuario, "arquivado de novo");
         caso.get().arquivar(usuario);
     }

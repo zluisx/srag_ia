@@ -44,6 +44,17 @@ public class UsuarioRepository {
     @Transactional
     public long gestoresAtivosTravados() { return jpa.gestoresAtivosComBloqueio().size(); }
 
+    /** Usuário alvo (se existir) e total de gestores ativos, com as linhas travadas até o fim da transação. */
+    public record Travados(Optional<UsuarioResumo> alvo, long gestoresAtivos) {}
+
+    @Transactional
+    public Travados travar(long id) {
+        var linhas = jpa.alvoEGestoresAtivosComBloqueio(id);
+        var alvo = linhas.stream().filter(u -> u.getId() == id).findFirst().map(UsuarioRepository::resumo);
+        long gestores = linhas.stream().filter(u -> u.isAtivo() && "GESTOR".equals(u.getPerfil())).count();
+        return new Travados(alvo, gestores);
+    }
+
     /** Regra de senha para contas criadas pela gestão: 12 caracteres ou mais e até 72 bytes (limite do BCrypt). */
     public static void exigirSenhaValida(String senha) {
         if (senha == null || senha.length() < 12

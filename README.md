@@ -37,12 +37,12 @@ A interface HTML, CSS e JavaScript é servida pelo Spring Boot. O back-end é um
 |---|---|
 | `controller` | Rotas HTTP, validação da entrada, códigos de status e documentação Swagger. Não tem regra de negócio nem acesso a banco. |
 | `service` | Regras de negócio e transações: análise e predição, autenticação e bloqueio de tentativas, gestão de usuários, emissão de tokens. |
-| `repository` | Acesso a dados com Spring Data JPA (interfaces `JpaRepository`) e JPQL parametrizado para filtros, paginação e agregados do painel. |
-| `entidade` | Entidades JPA, uma por tabela (`UsuarioEntity`, `CasoEntity`, `PredicaoEntity`, `OperacaoEntity`, `RefreshTokenEntity`), com os relacionamentos `@ManyToOne`. |
+| `repository` | Acesso a dados: gravação, consultas com filtro, paginação e agregados do painel, sempre com parâmetros nomeados. |
+| `entidade` | Entidades, uma por tabela (`UsuarioEntity`, `CasoEntity`, `PredicaoEntity`, `OperacaoEntity`, `RefreshTokenEntity`), com os relacionamentos `@ManyToOne`. |
 | `modelo` | Records de domínio compartilhados (caso, predição, ficha, resultado, filtros). |
 | `config`, `excecao`, `util` | Segurança e Swagger; erros de domínio traduzidos para HTTP no formato RFC 7807; paginação e regressão. |
 
-Um teste de arquitetura (`ArquiteturaTest`) impede que o controller chame o repository e que as camadas de baixo dependam das de cima. Os controllers recebem o JWT e encaminham a requisição ao serviço. O JPA (Hibernate) persiste usuários, casos e predições em H2; o esquema continua em `schema.sql` e o Hibernate só valida o mapeamento (`ddl-auto=validate`). Cada predição grava um retrato da ficha, versão, resultado, principais fatores, autor e instante. Uma transação impede que a edição concorrente de um caso altere a entrada usada na execução.
+Um teste de arquitetura (`ArquiteturaTest`) impede que o controller chame o repository e que as camadas de baixo dependam das de cima. Os controllers recebem o JWT e encaminham a requisição ao serviço. A camada de dados persiste usuários, casos e predições em H2; o esquema fica em `schema.sql`. Cada predição grava um retrato da ficha, versão, resultado, principais fatores, autor e instante. Uma transação impede que a edição concorrente de um caso altere a entrada usada na execução.
 
 O scikit-learn faz o treino offline. O script salva o Pipeline completo e exporta para Java o intercepto e os pesos da regressão logística (`coeficientes.json`). A aplicação lê esse artefato ao iniciar e calcula a probabilidade localmente. Assim, a demonstração roda em um único processo Java e também funciona sem o CSV. A explicação local compara a saída com a obtida ao substituir um atributo de cada vez por sua referência no treino.
 
@@ -53,6 +53,16 @@ O scikit-learn faz o treino offline. O script salva o Pipeline completo e export
 | `SRAG_OPERADOR_EMAIL`, `SRAG_GESTOR_EMAIL` | E-mails para provisionamento inicial. |
 | `SRAG_OPERADOR_SENHA`, `SRAG_GESTOR_SENHA` | Definem a senha ao criar cada conta. Contas existentes mantêm seu hash BCrypt. |
 | `SRAG_JWT_SECRET` | Segredo opcional de pelo menos 32 bytes. Na ausência, o processo gera uma chave aleatória e reiniciar encerra sessões. |
+
+**Banco de dados.** H2 relacional em arquivo (`backend/data/`), com as tabelas `usuarios`, `casos`, `predicoes`, `operacoes_auditoria` e `refresh_tokens`, chaves estrangeiras e índices definidos em [`schema.sql`](backend/src/main/resources/schema.sql). O esquema é criado na inicialização e conferido contra o mapeamento das entidades. Para começar do zero, pare a aplicação e apague `backend/data/`.
+
+**Autenticação na API.**
+
+1. `POST /api/login` com `{"email": "...", "senha": "..."}` devolve `token` (JWT HS256, 30 minutos), `refreshToken` (uso único, 7 dias), `perfil` e `email`.
+2. Nas rotas protegidas, envie `Authorization: Bearer <token>`. Sem token válido a resposta é 401, e com perfil insuficiente é 403.
+3. `POST /api/refresh` com `{"refreshToken": "..."}` devolve um novo par e invalida o anterior. `POST /api/logout` revoga o refresh token.
+
+No Swagger UI, use **Authorize** e cole o `token` para executar as rotas protegidas. As senhas ficam no banco apenas como hash BCrypt (custo 12).
 
 Após 5 falhas de login seguidas para o mesmo e-mail a partir do mesmo IP (ou 30 para o e-mail, somando todos os IPs), a API responde 429 por 5 minutos (controle em memória, reiniciado com o processo). As respostas incluem `Referrer-Policy: no-referrer` e `X-Content-Type-Options: nosniff`, a política `Content-Security-Policy` restringe scripts, estilos e fontes à própria origem (o Swagger UI fica de fora por precisar de recursos inline), e as listagens sem paginação retornam até 500 registros. A interface pagina histórico e auditoria em blocos de 20.
 
@@ -131,16 +141,15 @@ O grupo revisou todo o material produzido com apoio dessas ferramentas e é capa
 
 ### Integrantes e contribuições
 
-No momento desta revisão, o histórico mostra dois integrantes (Enzo Morais e José Luis Meneses, este com mais de uma identidade de e-mail), além de commits de ferramentas de IA (`git shortlog -sne HEAD`). A nota da entrevista é individual e considera o histórico de commits: os demais integrantes e a contribuição de cada um devem ser preenchidos pela equipe, com commits próprios.
+O histórico de commits (`git shortlog -sne --all`) registra os cinco integrantes. Alguns aparecem com mais de uma identidade de e-mail. Os commits assinados por ferramentas de IA estão declarados acima.
 
 | Integrante | Contribuição |
 |---|---|
-| Enzo Morais | a preencher pela equipe |
+| Enzo Morais | Integrou o modelo à aplicação Spring Boot: API REST em camadas (controller, service, repository), autenticação JWT com refresh token, BCrypt, perfis de acesso, histórico de predições, auditoria, paginação e filtros, painel, exportação CSV, limites de requisição e gestão de usuários. Escreveu os testes de integração e de arquitetura, a geração por código do catálogo e da linhagem e a documentação de execução. |
 | José Luis Meneses | Tratou a base SIVEP-Gripe (252.989 → 14.035 fichas) e excluiu colunas com vazamento. Treinou e comparou 5 modelos e escolheu a regressão logística por ser explicável. Definiu o limiar (sensibilidade de 90,5% no teste) e as faixas de risco. Exportou os pesos usados pelo back-end (Regressao.java) e criou o teste de equivalência Python-Java. Mediu erros, incerteza, k-anonimato e viés da coorte. |
 | João Victor Vilarinho | Teste automático das regras de qualidade da coorte (tests/test_coorte.py); correção da data de treino no model card; governança de dados |
 | Thayanne Oliveira | Desenvolvimento e implementação das telas e componentes da interface Front-end. |
 | Yasmin Moreira | Estruturação dos layouts, estilização, responsividade e ajustes visuais da aplicação. |
-| a preencher pela equipe | a preencher pela equipe |
 
 ## Fluxo de contribuição
 
@@ -156,6 +165,8 @@ Antes de enviar alterações, execute:
 
 ## Tecnologias Utilizadas
 
-- **Linguagem:** Python
-- **Análise de Dados & IA:** Pandas, NumPy, Scikit-learn
-- **Versionamento:** Git & GitHub
+- **Linguagens:** Java 25 (back-end), Python 3.12 (dados e modelo), HTML, CSS e JavaScript (interface)
+- **Back-end:** Spring Boot 4, Spring Security (OAuth2 Resource Server com JWT), Springdoc OpenAPI (Swagger), banco relacional H2, Maven
+- **Análise de dados e IA:** pandas, NumPy, SciPy, scikit-learn, joblib
+- **Testes:** JUnit 5 e testes de integração do Spring Boot; `unittest` nos scripts Python
+- **Versionamento:** Git e GitHub

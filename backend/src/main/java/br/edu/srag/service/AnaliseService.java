@@ -102,7 +102,7 @@ public class AnaliseService {
     }
 
     private void invalidarPainel() {
-        Runnable limpar = () -> { var cache = caches.getCache(Caches.PAINEL); if (cache != null) cache.clear(); };
+        Runnable limpar = () -> { Caches.novaGeracaoPainel(); var cache = caches.getCache(Caches.PAINEL); if (cache != null) cache.clear(); };
         if (TransactionSynchronizationManager.isSynchronizationActive())
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override public void afterCommit() { limpar.run(); }

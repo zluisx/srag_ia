@@ -841,7 +841,7 @@ function privacidade() {
     "Os registros ficam durante a avaliação acadêmica. A equipe responsável deve eliminar o banco e suas cópias até 30 dias após a avaliação final.",
   ]);
   bloco("Revisão humana", [
-    "Para pedir revisão, abra o resultado e use o botão de revisão humana. O pedido aparece na auditoria do gestor, que o encaminha à equipe responsável. O parecer é comunicado fora do sistema (procedimento proposto, a confirmar pela equipe).",
+    "Para pedir revisão, abra o resultado e use o botão de revisão humana. O pedido aparece na auditoria do gestor, que o encaminha à equipe responsável. O parecer é comunicado fora do sistema (procedimento proposto pela equipe para uso real).",
   ]);
   bloco("Base legal e direitos (LGPD)", [
     "O tratamento segue a Lei Geral de Proteção de Dados (Lei 13.709/2018), com finalidade, necessidade e minimização: sem nome, data de nascimento ou número de notificação. O titular pode pedir confirmação do tratamento, acesso, correção, eliminação e revisão de decisão automatizada.",
