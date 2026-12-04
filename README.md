@@ -49,7 +49,7 @@ O scikit-learn faz o treino offline. O script salva o Pipeline completo e export
 | Configuração | Comportamento |
 |---|---|
 | `SRAG_BIND`, `SERVER_PORT` | Endereço e porta HTTP. Padrão local em 127.0.0.1 e 8080. |
-| `SRAG_DB`, `SRAG_DB_PASSWORD` | URL JDBC H2 e senha. Para demonstração descartável, pode-se usar `jdbc:h2:mem:srag` e fornecer as senhas iniciais por ambiente. |
+| `SRAG_DB`, `SRAG_DB_PASSWORD` | URL JDBC H2 e senha. Para demonstração descartável, pode-se usar `jdbc:h2:mem:srag;DB_CLOSE_DELAY=-1` (sem esse parâmetro o H2 apaga o banco em memória quando a última conexão fecha) e fornecer as senhas iniciais por ambiente. |
 | `SRAG_OPERADOR_EMAIL`, `SRAG_GESTOR_EMAIL` | E-mails para provisionamento inicial. |
 | `SRAG_OPERADOR_SENHA`, `SRAG_GESTOR_SENHA` | Definem a senha ao criar cada conta. Contas existentes mantêm seu hash BCrypt. |
 | `SRAG_JWT_SECRET` | Segredo opcional de pelo menos 32 bytes. Na ausência, o processo gera uma chave aleatória e reiniciar encerra sessões. |
