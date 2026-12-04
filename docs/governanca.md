@@ -109,7 +109,7 @@ As regras abaixo estão no código. O relatório antes e depois está em [qualid
 - **Consistência.** Conferir unicidade por notificação e concordância entre UTI e a data de entrada. Uma pessoa pode gerar mais de uma notificação. A base aberta não permite demonstrar independência por pessoa.
 - **Tempestividade.** Aceitar ficha notificada até o dia da admissão e sintomas iniciados até a notificação. O alvo é UTI em qualquer momento da internação; a cronologia confere apenas se a data de entrada em UTI é coerente. A aplicação coleta a faixa, os sinais e as doenças prévias no momento de preencher a ficha fictícia; não coleta datas individuais.
 
-Não há teste automático das regras do script Python. Os testes de Java cobrem as entradas inválidas da API.
+As regras do funil da coorte têm teste automático em `tests/test_coorte.py`: cada regra recebe uma ficha fictícia que a quebra e o teste confere que só a ficha válida chega ao fim. Os testes de Java cobrem as entradas inválidas da API.
 
 ## Linhagem
 
