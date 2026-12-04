@@ -35,6 +35,24 @@ class ArquiteturaTest {
     }
 
     @Test
+    void soORepositoryFalaComOBanco() throws IOException {
+        for (var camada : new String[]{"controller", "service"}) {
+            var c = codigo(camada);
+            assertFalse(c.contains("JdbcClient"), camada + " não deve usar JDBC");
+            assertFalse(c.contains("EntityManager"), camada + " não deve usar EntityManager");
+        }
+    }
+
+    @Test
+    void entidadesJpaEstaoNoPacoteEntidade() throws IOException {
+        try (Stream<Path> a = Files.list(RAIZ.resolve("entidade"))) {
+            var arquivos = a.toList();
+            assertEquals(5, arquivos.size(), "uma entidade por tabela");
+            arquivos.forEach(p -> assertTrue(read(p).contains("@Entity"), p + " sem @Entity"));
+        }
+    }
+
+    @Test
     void modeloSoDependeDeUtilEExcecao() throws IOException {
         var m = codigo("modelo");
         for (var camada : new String[]{"controller", "service", "repository", "config"})
@@ -52,7 +70,7 @@ class ArquiteturaTest {
             a.forEach(p -> assertTrue(read(p).contains("@RestController"), p + " sem @RestController"));
         }
         try (Stream<Path> a = Files.list(RAIZ.resolve("repository"))) {
-            a.forEach(p -> assertTrue(read(p).contains("@Repository"), p + " sem @Repository"));
+            a.forEach(p -> assertTrue(read(p).contains("@Repository") || read(p).contains("extends JpaRepository<"), p + " não é repositório"));
         }
         try (Stream<Path> a = Files.list(RAIZ.resolve("service"))) {
             a.forEach(p -> assertTrue(read(p).contains("@Service"), p + " sem @Service"));

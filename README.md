@@ -27,6 +27,8 @@ No Linux ou macOS, configure `SRAG_OPERADOR_SENHA` e `SRAG_GESTOR_SENHA` no ambi
 
 [Vídeo da demonstração de ponta a ponta](https://drive.google.com/drive/folders/1MVIgIxZIxfwwz5fpalqz4_ZevwCsfbK3?usp=sharing)
 
+Apresentação rápida do sistema (1 min 20 s, sem áudio): [docs/demonstracao-sistema.mp4](docs/demonstracao-sistema.mp4). Apresentação completa em PDF: [docs/apresentacao-sistema.pdf](docs/apresentacao-sistema.pdf).
+
 ## Arquitetura e segurança
 
 A interface HTML, CSS e JavaScript é servida pelo Spring Boot. O back-end é uma API REST em camadas, cada uma em seu pacote de `br.edu.srag`:
@@ -35,11 +37,12 @@ A interface HTML, CSS e JavaScript é servida pelo Spring Boot. O back-end é um
 |---|---|
 | `controller` | Rotas HTTP, validação da entrada, códigos de status e documentação Swagger. Não tem regra de negócio nem acesso a banco. |
 | `service` | Regras de negócio e transações: análise e predição, autenticação e bloqueio de tentativas, gestão de usuários, emissão de tokens. |
-| `repository` | Acesso a dados com SQL parametrizado (JDBC, sem JPA), para o SQL ficar visível e auditável. |
+| `repository` | Acesso a dados com Spring Data JPA (interfaces `JpaRepository`) e JPQL parametrizado para filtros, paginação e agregados do painel. |
+| `entidade` | Entidades JPA, uma por tabela (`UsuarioEntity`, `CasoEntity`, `PredicaoEntity`, `OperacaoEntity`, `RefreshTokenEntity`), com os relacionamentos `@ManyToOne`. |
 | `modelo` | Records de domínio compartilhados (caso, predição, ficha, resultado, filtros). |
 | `config`, `excecao`, `util` | Segurança e Swagger; erros de domínio traduzidos para HTTP no formato RFC 7807; paginação e regressão. |
 
-Um teste de arquitetura (`ArquiteturaTest`) impede que o controller chame o repository e que as camadas de baixo dependam das de cima. Os controllers recebem o JWT e encaminham a requisição ao serviço. O repositório JDBC persiste usuários, casos e predições em H2. Cada predição grava um retrato da ficha, versão, resultado, principais fatores, autor e instante. Uma transação impede que a edição concorrente de um caso altere a entrada usada na execução.
+Um teste de arquitetura (`ArquiteturaTest`) impede que o controller chame o repository e que as camadas de baixo dependam das de cima. Os controllers recebem o JWT e encaminham a requisição ao serviço. O JPA (Hibernate) persiste usuários, casos e predições em H2; o esquema continua em `schema.sql` e o Hibernate só valida o mapeamento (`ddl-auto=validate`). Cada predição grava um retrato da ficha, versão, resultado, principais fatores, autor e instante. Uma transação impede que a edição concorrente de um caso altere a entrada usada na execução.
 
 O scikit-learn faz o treino offline. O script salva o Pipeline completo e exporta para Java o intercepto e os pesos da regressão logística (`coeficientes.json`). A aplicação lê esse artefato ao iniciar e calcula a probabilidade localmente. Assim, a demonstração roda em um único processo Java e também funciona sem o CSV. A explicação local compara a saída com a obtida ao substituir um atributo de cada vez por sua referência no treino.
 
@@ -59,7 +62,7 @@ O operador consulta suas próprias análises. O gestor consulta também o histó
 
 A edição oficial de 2026 contém **252.989 notificações e 194 colunas**. Usamos a UF de notificação apenas para recortar o Nordeste, onde havia 42.453 notificações e 39.837 hospitalizações confirmadas. Após as regras de seleção, 14.035 notificações compõem a coorte. A UF não é atributo do modelo, porque funcionaria como proxy do serviço de saúde. O dicionário usado foi `dicionario-de-dados-2019-a-2025.pdf`. [Extrato oficial de 23/11/2026](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026/resource/20c49de3-ddc3-4b76-a942-1518eaae9c91)
 
-**Fontes da base.** SIVEP-Gripe (SRAG 2019 a 2026), Ministério da Saúde, portal de dados abertos: [conjunto de dados](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026), extrato de 23/11/2026 (arquivo `INFLUD26-23-11-2026.csv`), com o dicionário `dicionario-de-dados-2019-a-2025.pdf`. Quanto à licença, consultar os termos de uso na página do conjunto de dados. As bibliotecas e frameworks estão listados em Verificação.
+**Fontes da base.** SIVEP-Gripe (SRAG 2019 a 2026), Ministério da Saúde, portal de dados abertos: [conjunto de dados](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026), extrato de 23/11/2026 (arquivo `INFLUD26-23-11-2026.csv`), com o dicionário `dicionario-de-dados-2019-a-2025.pdf`. O uso da base INFLUD26 foi confirmado como aceito pela professora. Quanto à licença, consultar os termos de uso na página do conjunto de dados. As bibliotecas e frameworks estão listados em Verificação.
 
 Para reproduzir com Python 3.12 a partir da raiz do projeto:
 
