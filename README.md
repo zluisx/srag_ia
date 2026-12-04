@@ -112,8 +112,7 @@ O enunciado prevê entrega em 03/12/2026 e entrevistas em 04/12/2026, com submis
 
 - **Codex (OpenAI):** leitura do enunciado e do dicionário, diagnóstico da base, implementação e execução do treinamento, desenvolvimento da API e da interface, testes, documentação e demonstração.
 - **Claude Code (Anthropic):** redesenho da interface e revisão de acessibilidade (auditoria automática com axe-core), endurecimento de segurança (política de conteúdo, limites de login e de requisições), testes de backend e de scripts, integração do trabalho de José Luis (modelo com doenças prévias), geração por código do catálogo, da linhagem e das medições citadas na governança, e auditoria dos requisitos contra o enunciado.
-
-Se algum integrante usou outra ferramenta de IA generativa, acrescente-a aqui, com a tarefa, antes da entrega.
+- **Claude (Anthropic, claude.ai), usado por João Victor Vilarinho:** escrita do teste das regras do funil da coorte (`tests/test_coorte.py`), conferência dos documentos contra o repositório e orientação para registrar as decisões de governança. O teste foi lido, executado e revisado pelo integrante.
 
 O grupo revisou todo o material produzido com apoio dessas ferramentas e é capaz de explicar e defender cada decisão técnica, os números e o código na entrevista.
 
