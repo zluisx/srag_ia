@@ -1,7 +1,12 @@
 package br.edu.srag.repository;
 
+import br.edu.srag.modelo.Caso;
+import br.edu.srag.modelo.Entrada;
+import br.edu.srag.modelo.FiltroPredicoes;
+import br.edu.srag.modelo.Predicao;
+import br.edu.srag.modelo.Resultado;
+
 import br.edu.srag.excecao.Erros;
-import br.edu.srag.service.ModeloService;
 import br.edu.srag.util.Paginacao;
 
 import java.sql.ResultSet;
@@ -15,9 +20,6 @@ import tools.jackson.databind.ObjectMapper;
 
 @Repository
 public class CasoRepository {
-    public record Caso(long id, ModeloService.Entrada entrada) {}
-    public record Predicao(long id, long caso, String usuario, OffsetDateTime instante, ModeloService.Entrada entrada,
-                    ModeloService.Resultado resultado, boolean revisao) {}
     private final JdbcClient db;
     private final ObjectMapper json;
     public CasoRepository(JdbcClient db, ObjectMapper json) { this.db=db; this.json=json; }
@@ -28,9 +30,9 @@ public class CasoRepository {
         return Objects.requireNonNull(chaves.getKey()).longValue();
     }
     private Caso lerCaso(ResultSet rs, int i) throws SQLException {
-        return new Caso(rs.getLong("id"),json.readValue(rs.getString("entrada"),ModeloService.Entrada.class));
+        return new Caso(rs.getLong("id"),json.readValue(rs.getString("entrada"),Entrada.class));
     }
-    public Caso criar(long usuario, ModeloService.Entrada entrada) {
+    public Caso criar(long usuario, Entrada entrada) {
         return new Caso(inserir("INSERT INTO casos(usuario_id,entrada) VALUES(?,?)", usuario,
                      json.writeValueAsString(entrada)), entrada);
     }
@@ -56,7 +58,7 @@ public class CasoRepository {
         return db.sql("SELECT COUNT(*) FROM casos WHERE id=? AND usuario_id=? AND excluido")
                  .params(id,usuario).query(Long.class).single() > 0;
     }
-    public void editar(long id, long usuario, ModeloService.Entrada entrada) {
+    public void editar(long id, long usuario, Entrada entrada) {
         conferirCaso(db.sql("UPDATE casos SET entrada=? WHERE id=? AND usuario_id=? AND NOT excluido")
                    .params(json.writeValueAsString(entrada),id,usuario).update(),id,usuario,"editado");
     }
@@ -64,7 +66,7 @@ public class CasoRepository {
         conferirCaso(db.sql("UPDATE casos SET excluido=TRUE, excluido_em=CURRENT_TIMESTAMP, excluido_por=? WHERE id=? AND usuario_id=? AND NOT excluido")
                    .params(usuario,id,usuario).update(),id,usuario,"arquivado de novo");
     }
-    public long salvarPredicao(Caso caso, long usuario, ModeloService.Resultado resultado) {
+    public long salvarPredicao(Caso caso, long usuario, Resultado resultado) {
         return inserir("""
             INSERT INTO predicoes(caso_id,usuario_id,entrada,resultado,faixa,versao,instante)
             VALUES(?,?,?,?,?,?,CURRENT_TIMESTAMP)
@@ -77,23 +79,15 @@ public class CasoRepository {
         """;
     private Predicao lerPredicao(ResultSet rs, int i) throws SQLException {
         return new Predicao(rs.getLong("id"),rs.getLong("caso_id"),rs.getString("email"),
-            rs.getObject("instante",OffsetDateTime.class),json.readValue(rs.getString("entrada"),ModeloService.Entrada.class),
-            json.readValue(rs.getString("resultado"),ModeloService.Resultado.class),rs.getBoolean("revisao"));
+            rs.getObject("instante",OffsetDateTime.class),json.readValue(rs.getString("entrada"),Entrada.class),
+            json.readValue(rs.getString("resultado"),Resultado.class),rs.getBoolean("revisao"));
     }
     public Predicao predicao(long id, long usuario) {
         return db.sql(HISTORICO + " AND p.id=? AND p.usuario_id=?").params(id,usuario)
                  .query(this::lerPredicao).optional().orElseThrow(CasoRepository::ausente);
     }
-    /** Filtros do histórico. dono limita às predições do próprio usuário; os demais são opcionais. */
-    public record Filtro(Long dono, Long caso, String email, String faixa, LocalDate inicio, LocalDate fim) {
-        public Filtro {
-            Paginacao.conferirPeriodo(inicio, fim);
-            if (faixa != null && !List.of("Baixo","Médio","Alto").contains(faixa))
-                throw new Erros.Invalido("Faixa de risco inválida.");
-        }
-    }
     private record Onde(String sql, List<Object> args) {}
-    private static Onde onde(Filtro f) {
+    private static Onde onde(FiltroPredicoes f) {
         var sql = new StringBuilder();
         var args = new ArrayList<Object>();
         if (f.dono()!=null) { sql.append(" AND p.usuario_id=?"); args.add(f.dono()); }
@@ -104,7 +98,7 @@ public class CasoRepository {
         if (f.fim()!=null) { sql.append(" AND p.instante<?"); args.add(Paginacao.fimExclusivo(f.fim())); }
         return new Onde(sql.toString(),args);
     }
-    public Paginacao.Pagina<Predicao> historico(Filtro f, Paginacao.Pedido pedido) {
+    public Paginacao.Pagina<Predicao> historico(FiltroPredicoes f, Paginacao.Pedido pedido) {
         var o = onde(f);
         var args = new ArrayList<>(o.args());
         args.add(pedido.limite());
@@ -118,7 +112,7 @@ public class CasoRepository {
         return new Paginacao.Pagina<>(itens,total,pedido);
     }
     /** Predições para exportação, mais recentes primeiro, até {@link #TETO_EXPORTACAO} linhas. */
-    public List<Predicao> exportar(Filtro f) {
+    public List<Predicao> exportar(FiltroPredicoes f) {
         var o = onde(f);
         var args = new ArrayList<>(o.args());
         args.add(TETO_EXPORTACAO);

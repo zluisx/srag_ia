@@ -68,7 +68,7 @@ class NumerosTest(unittest.TestCase):
             self.assertIn("194", ler(RAIZ / doc), doc)
 
     def test_validade_do_jwt_e_a_dos_documentos(self):
-        codigo = ler(RAIZ / "backend/src/main/java/br/edu/srag/Renovacoes.java")
+        codigo = ler(RAIZ / "backend/src/main/java/br/edu/srag/service/TokenService.java")
         self.assertIn("validade-segundos:1800", codigo)
         for doc in ("README.md", "docs/governanca.md"):
             self.assertIn("30 minutos", ler(RAIZ / doc), doc)

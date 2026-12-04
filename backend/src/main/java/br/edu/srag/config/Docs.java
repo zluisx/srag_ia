@@ -42,7 +42,7 @@ import org.springframework.http.ProblemDetail;
     tags={
         @Tag(name="Sessão", description="Autenticação por e-mail e senha, renovação por refresh token com rotação e encerramento de sessão."),
         @Tag(name="Modelo", description="Metadados públicos do modelo: versão, limiares, esquema e métricas."),
-        @Tag(name="Casos", description="CasoRepository de admissão do solicitante, com exclusão lógica (arquivamento)."),
+        @Tag(name="Casos", description="Registros de admissão do solicitante, com exclusão lógica (arquivamento)."),
         @Tag(name="Predições", description="Execuções do modelo sobre um caso. Cada execução gera um novo registro no histórico."),
         @Tag(name="Auditoria", description="Consulta geral de predições, trilha de auditoria das operações e exportação CSV. Exclusiva do perfil GESTOR."),
         @Tag(name="Painel", description="Indicadores gerenciais agregados. Exclusivo do perfil GESTOR."),

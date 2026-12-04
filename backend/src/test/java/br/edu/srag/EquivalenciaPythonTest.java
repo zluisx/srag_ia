@@ -1,5 +1,7 @@
 package br.edu.srag;
 
+import br.edu.srag.modelo.Entrada;
+
 import br.edu.srag.service.ModeloService;
 
 import java.util.Map;
@@ -37,7 +39,7 @@ class EquivalenciaPythonTest {
         assertTrue(fichas.size() >= 500, "esperado ao menos 500 fichas, veio " + fichas.size());
         double maior = 0;
         for (JsonNode f : fichas) {
-            var entrada = new ModeloService.Entrada(f.get("idade").asInt(), mapa(f.get("sinais")), mapa(f.get("comorbidades")));
+            var entrada = new Entrada(f.get("idade").asInt(), mapa(f.get("sinais")), mapa(f.get("comorbidades")));
             double esperado = f.get("probabilidade").asDouble();
             double obtido = modelo.avaliar(entrada).probabilidade();
             maior = Math.max(maior, Math.abs(esperado - obtido));

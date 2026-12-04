@@ -1,11 +1,13 @@
 package br.edu.srag.controller;
 
+import br.edu.srag.modelo.Caso;
+import br.edu.srag.modelo.Entrada;
+import br.edu.srag.modelo.FiltroPredicoes;
+import br.edu.srag.modelo.Predicao;
+
 import br.edu.srag.config.Docs;
-import br.edu.srag.repository.CasoRepository;
 import br.edu.srag.service.AnaliseService;
 import br.edu.srag.service.ConsultaService;
-import br.edu.srag.service.ModeloService;
-import br.edu.srag.util.Paginacao;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -56,52 +58,52 @@ public class CasosController {
         headers={@Header(name="X-Total-Count", description="Total de itens que atendem à consulta (só com paginação)."),
                  @Header(name="X-Page", description="Página devolvida (só com paginação)."),
                  @Header(name="X-Size", description="Tamanho da página (só com paginação).")},
-        content=@Content(mediaType=JSON, array=@ArraySchema(schema=@Schema(implementation=CasoRepository.Caso.class)),
+        content=@Content(mediaType=JSON, array=@ArraySchema(schema=@Schema(implementation=Caso.class)),
             examples=@ExampleObject(name="Lista", value=Docs.CASOS)))
     @Docs.Erro400 @Docs.Erro401 @Docs.Erro429
-    public ResponseEntity<List<CasoRepository.Caso>> casos(@AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt,
+    public ResponseEntity<List<Caso>> casos(@AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt,
             @RequestParam(required=false) @Parameter(description=P_PAGE, example="0") Integer page,
             @RequestParam(required=false) @Parameter(description=P_SIZE, example="20") Integer size,
             @RequestParam(required=false) @Parameter(description=P_SORT, example="id,desc") String sort) {
-        return analises.casos(autor(jwt),Paginacao.pedido(page,size,sort,CasoRepository.CAMPOS_CASO,"id")).resposta();
+        return analises.casos(autor(jwt),page,size,sort).resposta();
     }
 
     @PostMapping("/casos") @ResponseStatus(HttpStatus.CREATED) @Tag(name="Casos")
     @Operation(summary="Criar registro de admissão",
         description="Cria um registro com a faixa etária e os seis sinais da ficha. Códigos dos sinais: 1 sim, 2 não, 9 ignorado. Ao menos um sinal deve ser conhecido.",
         requestBody=@io.swagger.v3.oas.annotations.parameters.RequestBody(required=true, description="Ficha de admissão.",
-            content=@Content(mediaType=JSON, schema=@Schema(implementation=ModeloService.Entrada.class),
+            content=@Content(mediaType=JSON, schema=@Schema(implementation=Entrada.class),
                 examples=@ExampleObject(name="Ficha", value=Docs.ENTRADA))))
     @ApiResponse(responseCode="201", description="Registro criado.",
-        content=@Content(mediaType=JSON, schema=@Schema(implementation=CasoRepository.Caso.class),
+        content=@Content(mediaType=JSON, schema=@Schema(implementation=Caso.class),
             examples=@ExampleObject(name="Caso criado", value=Docs.CASO)))
     @Docs.Erro400 @Docs.Erro401
-    public CasoRepository.Caso criar(@AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt,@RequestBody ModeloService.Entrada entrada) {
+    public Caso criar(@AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt,@RequestBody Entrada entrada) {
         return analises.criar(autor(jwt),entrada);
     }
 
     @GetMapping("/casos/{id}") @Tag(name="Casos")
     @Operation(summary="Consultar um registro ativo do solicitante",
-        description="Devolve um registro ativo do próprio solicitante. CasoRepository arquivados ou de outros solicitantes respondem 404.")
+        description="Devolve um registro ativo do próprio solicitante. Registros arquivados ou de outros solicitantes respondem 404.")
     @ApiResponse(responseCode="200", description="Registro encontrado.",
-        content=@Content(mediaType=JSON, schema=@Schema(implementation=CasoRepository.Caso.class),
+        content=@Content(mediaType=JSON, schema=@Schema(implementation=Caso.class),
             examples=@ExampleObject(name="Caso", value=Docs.CASO)))
     @Docs.Erro401 @Docs.Erro404
-    public CasoRepository.Caso caso(@PathVariable @Parameter(description=ID_CASO, example="12") long id,
+    public Caso caso(@PathVariable @Parameter(description=ID_CASO, example="12") long id,
             @AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt) { return analises.caso(id,autor(jwt)); }
 
     @PutMapping("/casos/{id}") @Tag(name="Casos")
     @Operation(summary="Atualizar os atributos da admissão",
         description="Substitui a ficha do registro. Predições anteriores mantêm o instantâneo da entrada original. Registro arquivado responde 409.",
         requestBody=@io.swagger.v3.oas.annotations.parameters.RequestBody(required=true, description="Nova ficha de admissão.",
-            content=@Content(mediaType=JSON, schema=@Schema(implementation=ModeloService.Entrada.class),
+            content=@Content(mediaType=JSON, schema=@Schema(implementation=Entrada.class),
                 examples=@ExampleObject(name="Ficha", value=Docs.ENTRADA))))
     @ApiResponse(responseCode="200", description="Registro atualizado.",
-        content=@Content(mediaType=JSON, schema=@Schema(implementation=CasoRepository.Caso.class),
+        content=@Content(mediaType=JSON, schema=@Schema(implementation=Caso.class),
             examples=@ExampleObject(name="Caso atualizado", value=Docs.CASO)))
     @Docs.Erro400 @Docs.Erro401 @Docs.Erro404 @Docs.Erro409
-    public CasoRepository.Caso editar(@PathVariable @Parameter(description=ID_CASO, example="12") long id,
-            @AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt,@RequestBody ModeloService.Entrada entrada) {
+    public Caso editar(@PathVariable @Parameter(description=ID_CASO, example="12") long id,
+            @AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt,@RequestBody Entrada entrada) {
         return analises.editar(id,autor(jwt),entrada);
     }
 
@@ -117,10 +119,10 @@ public class CasosController {
     @Operation(summary="Executar modelo e gravar nova predição",
         description="Roda o modelo sobre a ficha atual do registro e grava uma nova predição, sem apagar as anteriores. Registro arquivado responde 409.")
     @ApiResponse(responseCode="201", description="Predição gravada, com probabilidade, faixa, versão do modelo e até três fatores.",
-        content=@Content(mediaType=JSON, schema=@Schema(implementation=CasoRepository.Predicao.class),
+        content=@Content(mediaType=JSON, schema=@Schema(implementation=Predicao.class),
             examples=@ExampleObject(name="Predição", value=Docs.PREDICAO)))
     @Docs.Erro401 @Docs.Erro404 @Docs.Erro409
-    public CasoRepository.Predicao prever(@PathVariable @Parameter(description=ID_CASO, example="12") long id,
+    public Predicao prever(@PathVariable @Parameter(description=ID_CASO, example="12") long id,
             @AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt) { return analises.executar(id,autor(jwt)); }
 
     @GetMapping("/predicoes") @Tag(name="Predições")
@@ -130,10 +132,10 @@ public class CasosController {
         headers={@Header(name="X-Total-Count", description="Total de itens que atendem à consulta (só com paginação)."),
                  @Header(name="X-Page", description="Página devolvida (só com paginação)."),
                  @Header(name="X-Size", description="Tamanho da página (só com paginação).")},
-        content=@Content(mediaType=JSON, array=@ArraySchema(schema=@Schema(implementation=CasoRepository.Predicao.class)),
+        content=@Content(mediaType=JSON, array=@ArraySchema(schema=@Schema(implementation=Predicao.class)),
             examples=@ExampleObject(name="Histórico", value=Docs.PREDICOES)))
     @Docs.Erro400 @Docs.Erro401 @Docs.Erro429
-    public ResponseEntity<List<CasoRepository.Predicao>> historico(
+    public ResponseEntity<List<Predicao>> historico(
             @RequestParam(required=false) @Parameter(description="Filtra o histórico por um caso.", example="12") Long caso,
             @RequestParam(required=false) @Parameter(description="E-mail do autor. Só tem efeito para o próprio e-mail.", example="operador@demo.local") String email,
             @RequestParam(required=false) @Parameter(description="Faixa de risco.", schema=@Schema(allowableValues={"Baixo","Médio","Alto"}), example="Alto") String faixa,
@@ -143,8 +145,8 @@ public class CasosController {
             @RequestParam(required=false) @Parameter(description=P_SIZE, example="20") Integer size,
             @RequestParam(required=false) @Parameter(description=P_SORT, example="instante,desc") String sort,
             @AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt) {
-        var filtro = new CasoRepository.Filtro(autor(jwt),caso,email,faixa,inicio,fim);
-        return analises.historico(filtro,Paginacao.pedido(page,size,sort,CasoRepository.CAMPOS_PREDICAO,"id")).resposta();
+        var filtro = new FiltroPredicoes(autor(jwt),caso,email,faixa,inicio,fim);
+        return analises.historico(filtro,page,size,sort).resposta();
     }
 
     @PutMapping("/predicoes/{id}/revisao") @ResponseStatus(HttpStatus.NO_CONTENT) @Tag(name="Predições")
@@ -162,10 +164,10 @@ public class CasosController {
         headers={@Header(name="X-Total-Count", description="Total de itens que atendem à consulta (só com paginação)."),
                  @Header(name="X-Page", description="Página devolvida (só com paginação)."),
                  @Header(name="X-Size", description="Tamanho da página (só com paginação).")},
-        content=@Content(mediaType=JSON, array=@ArraySchema(schema=@Schema(implementation=CasoRepository.Predicao.class)),
+        content=@Content(mediaType=JSON, array=@ArraySchema(schema=@Schema(implementation=Predicao.class)),
             examples=@ExampleObject(name="Auditoria", value=Docs.PREDICOES)))
     @Docs.Erro400 @Docs.Erro401 @Docs.Erro403 @Docs.Erro429
-    public ResponseEntity<List<CasoRepository.Predicao>> auditoria(
+    public ResponseEntity<List<Predicao>> auditoria(
             @RequestParam(required=false) @Parameter(description="E-mail do usuário autor das predições.", example="operador@demo.local") String email,
             @RequestParam(required=false) @Parameter(description="Faixa de risco.", schema=@Schema(allowableValues={"Baixo","Médio","Alto"}), example="Alto") String faixa,
             @RequestParam(required=false) @Parameter(description="Data inicial inclusiva, no formato AAAA-MM-DD.", example="2026-11-01") LocalDate inicio,
@@ -173,7 +175,7 @@ public class CasosController {
             @RequestParam(required=false) @Parameter(description=P_PAGE, example="0") Integer page,
             @RequestParam(required=false) @Parameter(description=P_SIZE, example="20") Integer size,
             @RequestParam(required=false) @Parameter(description=P_SORT, example="instante,desc") String sort) {
-        var filtro = new CasoRepository.Filtro(null,null,email,faixa,inicio,fim);
-        return analises.historico(filtro,Paginacao.pedido(page,size,sort,CasoRepository.CAMPOS_PREDICAO,"id")).resposta();
+        var filtro = new FiltroPredicoes(null,null,email,faixa,inicio,fim);
+        return analises.historico(filtro,page,size,sort).resposta();
     }
 }

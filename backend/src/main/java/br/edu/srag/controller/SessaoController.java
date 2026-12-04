@@ -5,14 +5,9 @@ import br.edu.srag.config.Limites;
 import br.edu.srag.excecao.Erros;
 import br.edu.srag.service.SessaoService;
 
-import java.util.Locale;
 import com.nimbusds.jose.JOSEException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import org.springframework.boot.ApplicationRunner;
-import org.springframework.context.annotation.Bean;
-import org.springframework.core.env.Environment;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;

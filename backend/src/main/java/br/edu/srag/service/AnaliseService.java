@@ -1,5 +1,12 @@
 package br.edu.srag.service;
 
+import br.edu.srag.modelo.Caso;
+import br.edu.srag.modelo.Entrada;
+import br.edu.srag.modelo.FiltroOperacoes;
+import br.edu.srag.modelo.FiltroPredicoes;
+import br.edu.srag.modelo.Operacao;
+import br.edu.srag.modelo.Predicao;
+
 import br.edu.srag.config.Caches;
 import br.edu.srag.excecao.Erros;
 import br.edu.srag.repository.CasoRepository;
@@ -31,18 +38,18 @@ public class AnaliseService {
     }
 
     @Transactional
-    public CasoRepository.Caso criar(long autor,ModeloService.Entrada entrada) {
+    public Caso criar(long autor,Entrada entrada) {
         modelo.validar(entrada);
         var caso = registros.criar(autor,entrada);
         operacoes.registrar("CASO_CRIAR","CASO",caso.id(),autor,null);
         return caso;
     }
     @Transactional
-    public CasoRepository.Caso editar(long id,long autor,ModeloService.Entrada entrada) {
+    public Caso editar(long id,long autor,Entrada entrada) {
         modelo.validar(entrada);
         registros.editar(id,autor,entrada);
         operacoes.registrar("CASO_EDITAR","CASO",id,autor,null);
-        return new CasoRepository.Caso(id,entrada);
+        return new Caso(id,entrada);
     }
     @Transactional
     public void arquivar(long id,long autor) {
@@ -50,7 +57,7 @@ public class AnaliseService {
         operacoes.registrar("CASO_ARQUIVAR","CASO",id,autor,"exclusão lógica");
     }
     @Transactional
-    public CasoRepository.Predicao executar(long id,long autor) {
+    public Predicao executar(long id,long autor) {
         if (registros.arquivado(id,autor))
             throw new Erros.Conflito("O registro está arquivado e não pode gerar nova predição.");
         var caso = registros.caso(id,autor,true);
@@ -68,15 +75,17 @@ public class AnaliseService {
         invalidarPainel();
     }
 
-    public CasoRepository.Caso caso(long id, long autor) { return registros.caso(id, autor, false); }
-    public Paginacao.Pagina<CasoRepository.Caso> casos(long autor, Paginacao.Pedido pedido) { return registros.casos(autor, pedido); }
-    public Paginacao.Pagina<CasoRepository.Predicao> historico(CasoRepository.Filtro filtro, Paginacao.Pedido pedido) {
-        return registros.historico(filtro, pedido);
+    public Caso caso(long id, long autor) { return registros.caso(id, autor, false); }
+    public Paginacao.Pagina<Caso> casos(long autor, Integer page, Integer size, String sort) {
+        return registros.casos(autor, Paginacao.pedido(page, size, sort, CasoRepository.CAMPOS_CASO, "id"));
+    }
+    public Paginacao.Pagina<Predicao> historico(FiltroPredicoes filtro, Integer page, Integer size, String sort) {
+        return registros.historico(filtro, Paginacao.pedido(page, size, sort, CasoRepository.CAMPOS_PREDICAO, "id"));
     }
 
     /** Exporta a auditoria e registra a exportação na trilha, sem guardar dados clínicos. */
     @Transactional
-    public List<CasoRepository.Predicao> exportarAuditoria(CasoRepository.Filtro filtro, long autor) {
+    public List<Predicao> exportarAuditoria(FiltroPredicoes filtro, long autor) {
         var linhas = registros.exportar(filtro);
         var usados = new ArrayList<String>();
         if (filtro.email() != null) usados.add("usuário");
@@ -88,8 +97,8 @@ public class AnaliseService {
         return linhas;
     }
 
-    public Paginacao.Pagina<OperacaoRepository.Operacao> trilha(OperacaoRepository.Filtro filtro, Paginacao.Pedido pedido) {
-        return operacoes.listar(filtro, pedido);
+    public Paginacao.Pagina<Operacao> trilha(FiltroOperacoes filtro, Integer page, Integer size, String sort) {
+        return operacoes.listar(filtro, Paginacao.pedido(page, size, sort, OperacaoRepository.CAMPOS, "id"));
     }
 
     private void invalidarPainel() {

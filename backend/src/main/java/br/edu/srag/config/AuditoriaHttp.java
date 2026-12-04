@@ -1,7 +1,5 @@
 package br.edu.srag.config;
 
-
-
 import jakarta.servlet.http.*;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Configuration;

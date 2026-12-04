@@ -1,5 +1,7 @@
 package br.edu.srag;
 
+import br.edu.srag.modelo.Entrada;
+
 import br.edu.srag.excecao.Erros;
 import br.edu.srag.service.ModeloService;
 
@@ -25,8 +27,8 @@ class ModeloTest {
         for (int i = 0; i < campos.size(); i++) m.put(campos.get(i), String.valueOf(codigos.charAt(i)));
         return m;
     }
-    static ModeloService.Entrada ficha(Integer idade, String sinais, String comorbidades) {
-        return new ModeloService.Entrada(idade, mapa(SINAIS, sinais), mapa(COMORBIDADES, comorbidades));
+    static Entrada ficha(Integer idade, String sinais, String comorbidades) {
+        return new Entrada(idade, mapa(SINAIS, sinais), mapa(COMORBIDADES, comorbidades));
     }
 
     /** Probabilidades calculadas pelo Pipeline do scikit-learn (modelo/pipeline.joblib) para as mesmas fichas. */
@@ -72,8 +74,8 @@ class ModeloTest {
         assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(4, "312129", tudoNao)));
         assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(4, ok, "322222222222")));
         assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(4, "999999", tudoNao)));
-        assertThrows(Erros.Invalido.class, () -> modelo.validar(new ModeloService.Entrada(4, mapa(SINAIS, ok), null)));
-        assertThrows(Erros.Invalido.class, () -> modelo.validar(new ModeloService.Entrada(4, Map.of("DISPNEIA", "1"), mapa(COMORBIDADES, tudoNao))));
-        assertThrows(Erros.Invalido.class, () -> modelo.validar(new ModeloService.Entrada(4, mapa(SINAIS, ok), Map.of("ASMA", "1"))));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(new Entrada(4, mapa(SINAIS, ok), null)));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(new Entrada(4, Map.of("DISPNEIA", "1"), mapa(COMORBIDADES, tudoNao))));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(new Entrada(4, mapa(SINAIS, ok), Map.of("ASMA", "1"))));
     }
 }

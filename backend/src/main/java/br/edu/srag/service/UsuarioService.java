@@ -1,5 +1,7 @@
 package br.edu.srag.service;
 
+import br.edu.srag.modelo.UsuarioResumo;
+
 import br.edu.srag.excecao.Erros;
 import br.edu.srag.repository.OperacaoRepository;
 import br.edu.srag.repository.UsuarioRepository;
@@ -25,14 +27,14 @@ public class UsuarioService {
         this.usuarios = usuarios; this.operacoes = operacoes; this.bcrypt = bcrypt;
     }
 
-    public List<UsuarioRepository.Resumo> listar() { return usuarios.listar(); }
+    public List<UsuarioResumo> listar() { return usuarios.listar(); }
 
-    public UsuarioRepository.Resumo consultar(long id) {
+    public UsuarioResumo consultar(long id) {
         return usuarios.resumo(id).orElseThrow(() -> new Erros.NaoEncontrado("Usuário não encontrado."));
     }
 
     @Transactional
-    public UsuarioRepository.Resumo criar(String emailInformado, String senha, String perfil, long autor) {
+    public UsuarioResumo criar(String emailInformado, String senha, String perfil, long autor) {
         UsuarioRepository.exigirSenhaValida(senha);
         String email = emailInformado.trim().toLowerCase(Locale.ROOT);
         if (usuarios.buscar(email).isPresent()) throw new Erros.Conflito("Já existe um usuário com este e-mail.");
@@ -42,7 +44,7 @@ public class UsuarioService {
     }
 
     @Transactional
-    public UsuarioRepository.Resumo alterarPerfil(long id, String perfil, long autor) {
+    public UsuarioResumo alterarPerfil(long id, String perfil, long autor) {
         var atual = consultar(id);
         if (atual.perfil().equals(perfil)) return atual;
         if (atual.perfil().equals("GESTOR") && atual.ativo() && usuarios.gestoresAtivosTravados() <= 1)
@@ -53,7 +55,7 @@ public class UsuarioService {
     }
 
     @Transactional
-    public UsuarioRepository.Resumo ativar(long id, long autor) {
+    public UsuarioResumo ativar(long id, long autor) {
         var atual = consultar(id);
         if (atual.ativo()) return atual;
         usuarios.definirAtivo(id, true);
@@ -62,7 +64,7 @@ public class UsuarioService {
     }
 
     @Transactional
-    public UsuarioRepository.Resumo desativar(long id, long autor) {
+    public UsuarioResumo desativar(long id, long autor) {
         var atual = consultar(id);
         if (id == autor) throw new Erros.Conflito("Você não pode desativar a própria conta.");
         if (!atual.ativo()) return atual;

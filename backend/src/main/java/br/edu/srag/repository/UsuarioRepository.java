@@ -1,5 +1,8 @@
 package br.edu.srag.repository;
 
+import br.edu.srag.modelo.Usuario;
+import br.edu.srag.modelo.UsuarioResumo;
+
 import br.edu.srag.excecao.Erros;
 
 import java.util.List;
@@ -11,10 +14,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class UsuarioRepository {
-    /** Uso interno (login e validação do token). Contém o hash da senha e nunca sai em respostas. */
-    public record Usuario(long id, String email, String senha, String perfil, boolean ativo) {}
-    /** Visão pública de um usuário, sem hash de senha. */
-    public record Resumo(long id, String email, String perfil, boolean ativo) {}
     private final JdbcClient db;
     public UsuarioRepository(JdbcClient db) { this.db = db; }
 
@@ -26,11 +25,11 @@ public class UsuarioRepository {
         return db.sql("SELECT id,email,senha,perfil,ativo FROM usuarios WHERE id=?")
             .param(id).query(Usuario.class).optional();
     }
-    public List<Resumo> listar() {
-        return db.sql("SELECT id,email,perfil,ativo FROM usuarios ORDER BY id").query(Resumo.class).list();
+    public List<UsuarioResumo> listar() {
+        return db.sql("SELECT id,email,perfil,ativo FROM usuarios ORDER BY id").query(UsuarioResumo.class).list();
     }
-    public Optional<Resumo> resumo(long id) {
-        return db.sql("SELECT id,email,perfil,ativo FROM usuarios WHERE id=?").param(id).query(Resumo.class).optional();
+    public Optional<UsuarioResumo> resumo(long id) {
+        return db.sql("SELECT id,email,perfil,ativo FROM usuarios WHERE id=?").param(id).query(UsuarioResumo.class).optional();
     }
 
     public long adicionar(String email,String senha,String perfil) {

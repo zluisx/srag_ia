@@ -1,5 +1,7 @@
 package br.edu.srag.service;
 
+import br.edu.srag.modelo.Usuario;
+
 import br.edu.srag.excecao.Erros;
 import br.edu.srag.repository.CasoRepository;
 import br.edu.srag.repository.OperacaoRepository;
@@ -98,11 +100,11 @@ public class SessaoService {
         var encontrado = usuarios.buscar(email);
         boolean valido = senha.getBytes(StandardCharsets.UTF_8).length <= 72
             && bcrypt.matches(senha, encontrado.map(u -> u.senha()).orElse(hashFicticio));
-        boolean ativo = encontrado.map(UsuarioRepository.Usuario::ativo).orElse(false);
+        boolean ativo = encontrado.map(Usuario::ativo).orElse(false);
         if (!valido || !ativo) {
             // A trilha guarda o motivo, mas a resposta é sempre a mesma, para não revelar quais contas existem.
-            operacoes.registrar("LOGIN_FALHA","SESSAO",encontrado.map(UsuarioRepository.Usuario::id).orElse(null),
-                encontrado.map(UsuarioRepository.Usuario::id).orElse(null),
+            operacoes.registrar("LOGIN_FALHA","SESSAO",encontrado.map(Usuario::id).orElse(null),
+                encontrado.map(Usuario::id).orElse(null),
                 encontrado.isEmpty() ? "e-mail desconhecido" : !ativo && valido ? "usuário desativado" : "senha incorreta");
             registrarFalha(falhasOrigem, origem, agora);
             registrarFalha(falhasConta, email, agora);

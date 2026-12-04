@@ -1,5 +1,7 @@
 package br.edu.srag.service;
 
+import br.edu.srag.modelo.Usuario;
+
 import br.edu.srag.excecao.Erros;
 import br.edu.srag.repository.OperacaoRepository;
 import br.edu.srag.repository.UsuarioRepository;
@@ -43,9 +45,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class TokenService {
     /** Par emitido ao cliente. expiraEm é a validade do token de acesso, em segundos. */
-    public record Par(String token, String refreshToken, long expiraEm, UsuarioRepository.Usuario usuario) {}
+    public record Par(String token, String refreshToken, long expiraEm, Usuario usuario) {}
     private record Linha(long id, long usuarioId, OffsetDateTime expiraEm, OffsetDateTime revogadoEm, Long substituidoPor) {}
-    private record Saida(String erro, UsuarioRepository.Usuario usuario, String refresh) {}
+    private record Saida(String erro, Usuario usuario, String refresh) {}
     private record Criado(long id, String valor) {}
 
     public static final String INVALIDO = "Sessão inválida ou expirada. Entre novamente.";
@@ -69,7 +71,7 @@ public class TokenService {
     }
 
     /** Emite um novo par para o usuário (login). */
-    public Par emitir(UsuarioRepository.Usuario u) throws JOSEException {
+    public Par emitir(Usuario u) throws JOSEException {
         String refresh = transacao.execute(s -> criarRefresh(u.id()).valor());
         return new Par(jwt(u), refresh, acessoSegundos, u);
     }
@@ -105,7 +107,7 @@ public class TokenService {
             return new Saida(INVALIDO, null, null);
         }
         if (t.expiraEm().isBefore(OffsetDateTime.now())) return new Saida(INVALIDO, null, null);
-        Optional<UsuarioRepository.Usuario> u = usuarios.porId(t.usuarioId());
+        Optional<Usuario> u = usuarios.porId(t.usuarioId());
         if (u.isEmpty() || !u.get().ativo()) {
             revogarTodos(t.usuarioId());
             return new Saida(INVALIDO, null, null);
@@ -144,7 +146,7 @@ public class TokenService {
           .param(usuarioId).update();
     }
 
-    private String jwt(UsuarioRepository.Usuario u) throws JOSEException {
+    private String jwt(Usuario u) throws JOSEException {
         var agora = Instant.now();
         var claims = new JWTClaimsSet.Builder().issuer("regulacao-srag").subject(Long.toString(u.id()))
             .claim("scope", u.perfil()).issueTime(Date.from(agora))

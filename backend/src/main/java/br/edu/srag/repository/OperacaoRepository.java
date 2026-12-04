@@ -1,6 +1,8 @@
 package br.edu.srag.repository;
 
-import br.edu.srag.excecao.Erros;
+import br.edu.srag.modelo.FiltroOperacoes;
+import br.edu.srag.modelo.Operacao;
+
 import br.edu.srag.util.Paginacao;
 
 import java.sql.ResultSet;
@@ -16,21 +18,6 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public class OperacaoRepository {
-    public record Operacao(long id, String acao, String entidade, Long entidadeId, String usuario,
-                    OffsetDateTime instante, String detalhe) {}
-    public record Filtro(String acao, String entidade, String email, LocalDate inicio, LocalDate fim) {
-        public Filtro {
-            Paginacao.conferirPeriodo(inicio, fim);
-            if (acao != null && !ACOES.contains(acao)) throw new Erros.Invalido("Ação inválida. Use uma de: " + ACOES + ".");
-            if (entidade != null && !ENTIDADES.contains(entidade))
-                throw new Erros.Invalido("Entidade inválida. Use uma de: " + ENTIDADES + ".");
-        }
-    }
-    public static final Set<String> ACOES = new TreeSet<>(List.of("LOGIN_OK", "LOGIN_FALHA", "CASO_CRIAR", "CASO_EDITAR",
-        "CASO_ARQUIVAR", "PREDICAO_CRIAR", "REVISAO_SOLICITAR", "USUARIO_CRIAR", "USUARIO_PERFIL",
-        "USUARIO_ATIVAR", "USUARIO_DESATIVAR", "AUDITORIA_EXPORTAR", "TOKEN_RENOVAR",
-        "TOKEN_REUSO_DETECTADO", "LOGOUT"));
-    public static final Set<String> ENTIDADES = new TreeSet<>(List.of("SESSAO", "CASO", "PREDICAO", "USUARIO", "AUDITORIA"));
     public static final Map<String, String> CAMPOS = Map.of("id", "o.id", "instante", "o.instante",
         "acao", "o.acao", "entidade", "o.entidade");
     private static final int MAX_DETALHE = 300;
@@ -54,7 +41,7 @@ public class OperacaoRepository {
             rs.getObject("entidade_id", Long.class), rs.getString("email"),
             rs.getObject("instante", OffsetDateTime.class), rs.getString("detalhe"));
     }
-    public Paginacao.Pagina<Operacao> listar(Filtro f, Paginacao.Pedido pedido) {
+    public Paginacao.Pagina<Operacao> listar(FiltroOperacoes f, Paginacao.Pedido pedido) {
         var onde = new StringBuilder();
         var args = new ArrayList<Object>();
         if (f.acao() != null) { onde.append(" AND o.acao=?"); args.add(f.acao()); }

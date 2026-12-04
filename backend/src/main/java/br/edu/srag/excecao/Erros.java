@@ -1,7 +1,5 @@
 package br.edu.srag.excecao;
 
-
-
 /** Exceções de domínio. A tradução para HTTP fica toda em {@link Tratamento}. */
 public final class Erros {
     private Erros() {}

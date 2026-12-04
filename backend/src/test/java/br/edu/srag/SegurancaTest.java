@@ -1,7 +1,5 @@
 package br.edu.srag;
 
-
-
 import java.net.URI;
 import java.net.http.*;
 import org.junit.jupiter.api.Test;

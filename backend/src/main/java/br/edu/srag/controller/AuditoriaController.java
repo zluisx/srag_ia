@@ -1,9 +1,12 @@
 package br.edu.srag.controller;
 
+import br.edu.srag.modelo.FiltroOperacoes;
+import br.edu.srag.modelo.FiltroPredicoes;
+import br.edu.srag.modelo.Operacao;
+import br.edu.srag.modelo.Predicao;
+
 import br.edu.srag.config.Docs;
 import br.edu.srag.config.Seguranca;
-import br.edu.srag.repository.CasoRepository;
-import br.edu.srag.repository.OperacaoRepository;
 import br.edu.srag.service.AnaliseService;
 import br.edu.srag.service.ConsultaService;
 import br.edu.srag.util.Paginacao;
@@ -51,10 +54,10 @@ public class AuditoriaController {
         headers={@Header(name="X-Total-Count", description="Total de itens que atendem aos filtros (só com paginação)."),
                  @Header(name="X-Page", description="Página devolvida (só com paginação)."),
                  @Header(name="X-Size", description="Tamanho da página (só com paginação).")},
-        content=@Content(mediaType=JSON, array=@ArraySchema(schema=@Schema(implementation=OperacaoRepository.Operacao.class)),
+        content=@Content(mediaType=JSON, array=@ArraySchema(schema=@Schema(implementation=Operacao.class)),
             examples=@ExampleObject(name="Operações", value=Docs.OPERACOES)))
     @Docs.Erro400 @Docs.Erro401 @Docs.Erro403 @Docs.Erro429
-    public ResponseEntity<List<OperacaoRepository.Operacao>> operacoes(
+    public ResponseEntity<List<Operacao>> operacoes(
             @RequestParam(required=false) @Parameter(description="Ação registrada.", example="CASO_CRIAR") String acao,
             @RequestParam(required=false) @Parameter(description="Entidade afetada: SESSAO, CASO, PREDICAO, USUARIO ou AUDITORIA.", example="CASO") String entidade,
             @RequestParam(required=false) @Parameter(description="E-mail do usuário que executou a operação.", example="operador@demo.local") String usuario,
@@ -63,8 +66,8 @@ public class AuditoriaController {
             @RequestParam(required=false) @Parameter(description="Número da página, começando em 0. Se page ou size forem enviados, a resposta é a página e os totais vão nos cabeçalhos X-Total-Count, X-Page e X-Size.", example="0") Integer page,
             @RequestParam(required=false) @Parameter(description="Itens por página, de 1 a 200 (padrão 20 quando só page é enviado).", example="20") Integer size,
             @RequestParam(required=false) @Parameter(description="Ordenação no formato campo ou campo,asc|desc. Sem sort, do mais recente ao mais antigo.", example="instante,desc") String sort) {
-        var filtro = new OperacaoRepository.Filtro(acao, entidade, usuario, inicio, fim);
-        return analises.trilha(filtro, Paginacao.pedido(page, size, sort, OperacaoRepository.CAMPOS, "id")).resposta();
+        var filtro = new FiltroOperacoes(acao, entidade, usuario, inicio, fim);
+        return analises.trilha(filtro, page, size, sort).resposta();
     }
 
     @GetMapping("/auditoria/export.csv") @Tag(name="Auditoria")
@@ -80,7 +83,7 @@ public class AuditoriaController {
             @RequestParam(required=false) @Parameter(description="Data inicial inclusiva, no formato AAAA-MM-DD.", example="2026-11-01") LocalDate inicio,
             @RequestParam(required=false) @Parameter(description="Data final inclusiva, no formato AAAA-MM-DD.", example="2026-11-30") LocalDate fim,
             @AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt) {
-        var linhas = analises.exportarAuditoria(new CasoRepository.Filtro(null, null, email, faixa, inicio, fim), autor(jwt));
+        var linhas = analises.exportarAuditoria(new FiltroPredicoes(null, null, email, faixa, inicio, fim), autor(jwt));
         var nome = "auditoria-" + LocalDate.now(Paginacao.ZONA).format(DateTimeFormatter.BASIC_ISO_DATE) + ".csv";
         return ResponseEntity.ok()
             .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
@@ -92,7 +95,7 @@ public class AuditoriaController {
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     /** Monta o CSV: BOM, cabeçalho em português e uma linha por predição, sem a ficha clínica. */
-    public static byte[] csv(List<CasoRepository.Predicao> linhas) {
+    public static byte[] csv(List<Predicao> linhas) {
         var sb = new StringBuilder("﻿");
         sb.append(String.join(";", "Id da predição", "Id do caso", "Usuário", "Data e hora", "Faixa de risco",
             "Probabilidade", "Versão do modelo", "Revisão solicitada")).append("\r\n");
