@@ -23,10 +23,9 @@ import tools.jackson.databind.JsonNode;
 @RequestMapping("/api")
 @SecurityRequirement(name="jwt")
 class Api {
-    private final Registros db;
     private final Analises analises;
     private final Consultas consultas;
-    Api(Registros db, Analises analises, Consultas consultas) { this.db=db; this.analises=analises; this.consultas=consultas; }
+    Api(Analises analises, Consultas consultas) { this.analises=analises; this.consultas=consultas; }
     private long autor(Jwt jwt) { return Long.parseLong(jwt.getSubject()); }
 
     private static final String JSON = "application/json";
@@ -57,7 +56,7 @@ class Api {
             @RequestParam(required=false) @Parameter(description=P_PAGE, example="0") Integer page,
             @RequestParam(required=false) @Parameter(description=P_SIZE, example="20") Integer size,
             @RequestParam(required=false) @Parameter(description=P_SORT, example="id,desc") String sort) {
-        return db.casos(autor(jwt),Paginacao.pedido(page,size,sort,Registros.CAMPOS_CASO,"id")).resposta();
+        return analises.casos(autor(jwt),Paginacao.pedido(page,size,sort,Registros.CAMPOS_CASO,"id")).resposta();
     }
 
     @PostMapping("/casos") @ResponseStatus(HttpStatus.CREATED) @Tag(name="Casos")
@@ -82,7 +81,7 @@ class Api {
             examples=@ExampleObject(name="Caso", value=Docs.CASO)))
     @Docs.Erro401 @Docs.Erro404
     Registros.Caso caso(@PathVariable @Parameter(description=ID_CASO, example="12") long id,
-            @AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt) { return db.caso(id,autor(jwt),false); }
+            @AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt) { return analises.caso(id,autor(jwt)); }
 
     @PutMapping("/casos/{id}") @Tag(name="Casos")
     @Operation(summary="Atualizar os atributos da admissão",
@@ -138,7 +137,7 @@ class Api {
             @RequestParam(required=false) @Parameter(description=P_SORT, example="instante,desc") String sort,
             @AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt) {
         var filtro = new Registros.Filtro(autor(jwt),caso,email,faixa,inicio,fim);
-        return db.historico(filtro,Paginacao.pedido(page,size,sort,Registros.CAMPOS_PREDICAO,"id")).resposta();
+        return analises.historico(filtro,Paginacao.pedido(page,size,sort,Registros.CAMPOS_PREDICAO,"id")).resposta();
     }
 
     @PutMapping("/predicoes/{id}/revisao") @ResponseStatus(HttpStatus.NO_CONTENT) @Tag(name="Predições")
@@ -168,6 +167,6 @@ class Api {
             @RequestParam(required=false) @Parameter(description=P_SIZE, example="20") Integer size,
             @RequestParam(required=false) @Parameter(description=P_SORT, example="instante,desc") String sort) {
         var filtro = new Registros.Filtro(null,null,email,faixa,inicio,fim);
-        return db.historico(filtro,Paginacao.pedido(page,size,sort,Registros.CAMPOS_PREDICAO,"id")).resposta();
+        return analises.historico(filtro,Paginacao.pedido(page,size,sort,Registros.CAMPOS_PREDICAO,"id")).resposta();
     }
 }

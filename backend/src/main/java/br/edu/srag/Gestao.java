@@ -29,11 +29,10 @@ import org.springframework.web.bind.annotation.*;
 class Gestao {
     private static final String JSON = "application/json";
     private static final String CSV = "text/csv";
-    private final Operacoes operacoes;
-    private final Registros registros;
+    private final Analises analises;
     private final Consultas consultas;
-    Gestao(Operacoes operacoes, Registros registros, Consultas consultas) {
-        this.operacoes = operacoes; this.registros = registros; this.consultas = consultas;
+    Gestao(Analises analises, Consultas consultas) {
+        this.analises = analises; this.consultas = consultas;
     }
     private static long autor(Jwt jwt) { return Long.parseLong(jwt.getSubject()); }
 
@@ -57,7 +56,7 @@ class Gestao {
             @RequestParam(required=false) @Parameter(description="Itens por página, de 1 a 200 (padrão 20 quando só page é enviado).", example="20") Integer size,
             @RequestParam(required=false) @Parameter(description="Ordenação no formato campo ou campo,asc|desc. Sem sort, do mais recente ao mais antigo.", example="instante,desc") String sort) {
         var filtro = new Operacoes.Filtro(acao, entidade, usuario, inicio, fim);
-        return operacoes.listar(filtro, Paginacao.pedido(page, size, sort, Operacoes.CAMPOS, "id")).resposta();
+        return analises.trilha(filtro, Paginacao.pedido(page, size, sort, Operacoes.CAMPOS, "id")).resposta();
     }
 
     @GetMapping("/auditoria/export.csv") @Tag(name="Auditoria")
@@ -73,14 +72,7 @@ class Gestao {
             @RequestParam(required=false) @Parameter(description="Data inicial inclusiva, no formato AAAA-MM-DD.", example="2026-11-01") LocalDate inicio,
             @RequestParam(required=false) @Parameter(description="Data final inclusiva, no formato AAAA-MM-DD.", example="2026-11-30") LocalDate fim,
             @AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt) {
-        var linhas = registros.exportar(new Registros.Filtro(null, null, email, faixa, inicio, fim));
-        var usados = new ArrayList<String>();
-        if (email != null) usados.add("usuário");
-        if (faixa != null) usados.add("faixa");
-        if (inicio != null) usados.add("início");
-        if (fim != null) usados.add("fim");
-        operacoes.registrar("AUDITORIA_EXPORTAR", "AUDITORIA", null, autor(jwt),
-            "linhas=" + linhas.size() + "; filtros=" + (usados.isEmpty() ? "nenhum" : String.join(",", usados)));
+        var linhas = analises.exportarAuditoria(new Registros.Filtro(null, null, email, faixa, inicio, fim), autor(jwt));
         var nome = "auditoria-" + LocalDate.now(Paginacao.ZONA).format(DateTimeFormatter.BASIC_ISO_DATE) + ".csv";
         return ResponseEntity.ok()
             .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))

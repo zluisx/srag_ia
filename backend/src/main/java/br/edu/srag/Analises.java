@@ -1,5 +1,8 @@
 package br.edu.srag;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.cache.CacheManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,6 +60,30 @@ class Analises {
         registros.revisar(id,autor);
         operacoes.registrar("REVISAO_SOLICITAR","PREDICAO",id,autor,null);
         invalidarPainel();
+    }
+
+    public Registros.Caso caso(long id, long autor) { return registros.caso(id, autor, false); }
+    public Paginacao.Pagina<Registros.Caso> casos(long autor, Paginacao.Pedido pedido) { return registros.casos(autor, pedido); }
+    public Paginacao.Pagina<Registros.Predicao> historico(Registros.Filtro filtro, Paginacao.Pedido pedido) {
+        return registros.historico(filtro, pedido);
+    }
+
+    /** Exporta a auditoria e registra a exportação na trilha, sem guardar dados clínicos. */
+    @Transactional
+    public List<Registros.Predicao> exportarAuditoria(Registros.Filtro filtro, long autor) {
+        var linhas = registros.exportar(filtro);
+        var usados = new ArrayList<String>();
+        if (filtro.email() != null) usados.add("usuário");
+        if (filtro.faixa() != null) usados.add("faixa");
+        if (filtro.inicio() != null) usados.add("início");
+        if (filtro.fim() != null) usados.add("fim");
+        operacoes.registrar("AUDITORIA_EXPORTAR", "AUDITORIA", null, autor,
+            "linhas=" + linhas.size() + "; filtros=" + (usados.isEmpty() ? "nenhum" : String.join(",", usados)));
+        return linhas;
+    }
+
+    public Paginacao.Pagina<Operacoes.Operacao> trilha(Operacoes.Filtro filtro, Paginacao.Pedido pedido) {
+        return operacoes.listar(filtro, pedido);
     }
 
     private void invalidarPainel() {

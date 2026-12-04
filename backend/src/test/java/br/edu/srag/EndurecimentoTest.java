@@ -25,7 +25,7 @@ class EndurecimentoTest {
     @Test void podaDoMapaDeFalhasRespeitaOTetoEPreservaOsRegistrosRecentes() {
         var mapa = new ConcurrentHashMap<String, long[]>();
         for (int i = 0; i < 100; i++) mapa.put("e" + i, new long[]{1, 1_000 + i});
-        Sessao.podarFalhas(mapa, 1_200, 100);
+        SessaoService.podarFalhas(mapa, 1_200, 100);
         assertTrue(mapa.size() <= 90, "deve liberar espaço quando o teto é atingido: " + mapa.size());
         assertTrue(mapa.containsKey("e99"), "o registro mais recente deve permanecer");
         assertFalse(mapa.containsKey("e0"), "o mais antigo deve sair");
@@ -35,7 +35,7 @@ class EndurecimentoTest {
         var mapa = new ConcurrentHashMap<String, long[]>();
         for (int i = 0; i < 10; i++) mapa.put("velho" + i, new long[]{5, 0});
         mapa.put("ativo", new long[]{5, 10 * 60_000L});
-        Sessao.podarFalhas(mapa, 11 * 60_000L, 11);
+        SessaoService.podarFalhas(mapa, 11 * 60_000L, 11);
         assertEquals(1, mapa.size());
         assertTrue(mapa.containsKey("ativo"), "um bloqueio ainda vigente não pode ser perdido");
     }
@@ -45,33 +45,33 @@ class EndurecimentoTest {
         var conta = new ConcurrentHashMap<String, long[]>();
         long t = 1_000;
         for (int i = 0; i < 5; i++) {
-            Sessao.registrarFalha(origem, "gestor@x|1.1.1.1", t + i);
-            Sessao.registrarFalha(conta, "gestor@x", t + i);
+            SessaoService.registrarFalha(origem, "gestor@x|1.1.1.1", t + i);
+            SessaoService.registrarFalha(conta, "gestor@x", t + i);
         }
-        assertTrue(Sessao.bloqueado(origem, "gestor@x|1.1.1.1", 5, t + 10), "o endereço que errou fica bloqueado");
-        assertFalse(Sessao.bloqueado(origem, "gestor@x|2.2.2.2", 5, t + 10), "outro endereço continua entrando");
-        assertFalse(Sessao.bloqueado(conta, "gestor@x", 30, t + 10), "5 falhas não bloqueiam a conta inteira");
+        assertTrue(SessaoService.bloqueado(origem, "gestor@x|1.1.1.1", 5, t + 10), "o endereço que errou fica bloqueado");
+        assertFalse(SessaoService.bloqueado(origem, "gestor@x|2.2.2.2", 5, t + 10), "outro endereço continua entrando");
+        assertFalse(SessaoService.bloqueado(conta, "gestor@x", 30, t + 10), "5 falhas não bloqueiam a conta inteira");
     }
 
     @Test void muitasFalhasDeEnderecosDiferentesBloqueiamAConta() {
         var conta = new ConcurrentHashMap<String, long[]>();
         long t = 1_000;
-        for (int i = 0; i < 30; i++) Sessao.registrarFalha(conta, "gestor@x", t + i);
-        assertTrue(Sessao.bloqueado(conta, "gestor@x", 30, t + 100));
-        assertFalse(Sessao.bloqueado(conta, "gestor@x", 30, t + 6 * 60_000L), "o bloqueio expira depois de 5 minutos");
+        for (int i = 0; i < 30; i++) SessaoService.registrarFalha(conta, "gestor@x", t + i);
+        assertTrue(SessaoService.bloqueado(conta, "gestor@x", 30, t + 100));
+        assertFalse(SessaoService.bloqueado(conta, "gestor@x", 30, t + 6 * 60_000L), "o bloqueio expira depois de 5 minutos");
     }
 
     @Test void contagemRecomecaDepoisDoTempoDeBloqueio() {
         var mapa = new ConcurrentHashMap<String, long[]>();
-        for (int i = 0; i < 4; i++) Sessao.registrarFalha(mapa, "a|ip", 1_000 + i);
-        Sessao.registrarFalha(mapa, "a|ip", 1_000 + 6 * 60_000L);
-        assertFalse(Sessao.bloqueado(mapa, "a|ip", 5, 1_000 + 6 * 60_000L), "falhas antigas não somam com a nova");
+        for (int i = 0; i < 4; i++) SessaoService.registrarFalha(mapa, "a|ip", 1_000 + i);
+        SessaoService.registrarFalha(mapa, "a|ip", 1_000 + 6 * 60_000L);
+        assertFalse(SessaoService.bloqueado(mapa, "a|ip", 5, 1_000 + 6 * 60_000L), "falhas antigas não somam com a nova");
     }
 
     @Test void podaNaoFazNadaAbaixoDoTeto() {
         var mapa = new ConcurrentHashMap<String, long[]>();
         mapa.put("a", new long[]{1, 0});
-        Sessao.podarFalhas(mapa, 99_999_999L, 10);
+        SessaoService.podarFalhas(mapa, 99_999_999L, 10);
         assertEquals(1, mapa.size());
     }
 
