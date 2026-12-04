@@ -27,7 +27,7 @@ No Linux ou macOS, configure `SRAG_OPERADOR_SENHA` e `SRAG_GESTOR_SENHA` no ambi
 
 [Vídeo da demonstração de ponta a ponta](https://drive.google.com/drive/folders/1MVIgIxZIxfwwz5fpalqz4_ZevwCsfbK3?usp=sharing)
 
-Apresentação rápida do sistema (1 min 20 s, sem áudio): [docs/demonstracao-sistema.mp4](docs/demonstracao-sistema.mp4). Apresentação completa em PDF: [docs/apresentacao-sistema.pdf](docs/apresentacao-sistema.pdf).
+Demonstração rápida do sistema (1 min 20 s, sem áudio): [docs/demonstracao-sistema.mp4](docs/demonstracao-sistema.mp4).
 
 ## Arquitetura e segurança
 

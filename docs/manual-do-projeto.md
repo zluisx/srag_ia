@@ -119,13 +119,11 @@ Use o `id` devolvido em `POST /api/casos/{id}/predicoes`, com corpo vazio. Para 
 
 A partir da raiz, com JDK 25 configurado, execute `.\backend\mvnw.cmd -f backend/pom.xml test`. O teste usa HTTP e H2 em memória. Ele verifica acesso por perfil, entradas inválidas, propriedade da ficha e preservação do histórico depois da edição e do arquivamento. [Teste de integração](../backend/src/test/java/br/edu/srag/FluxoTest.java)
 
-Para apresentar, mostre a ficha acima, solicite a revisão como operador e localize o pedido como gestor. Termine na tela **Transparência**, explicando a diferença entre sensibilidade e precisão com os números do teste. O vídeo registra esse percurso. [Demonstração](demonstracao.mp4)
+O percurso de ponta a ponta (ficha, resultado, pedido de revisão como operador e localização do pedido como gestor) está registrado em vídeo. [Demonstração](demonstracao-sistema.mp4)
 
-| Frente do trabalho | Evidência para a equipe e a banca |
+| Frente do trabalho | Evidência |
 |---|---|
 | IA e explicabilidade | [Model card](model-card.md), [pipeline treinado](../modelo/pipeline.joblib) e [importância global](../backend/src/main/resources/modelo/metadados.json) |
 | Governança e qualidade | [Catálogo, papéis, controles e retenção](governanca.md), [destino das 194 colunas](destino-colunas.tsv) e [relatório de qualidade](qualidade.json) |
 | Back-end e integração | [Rotas REST](../backend/src/main/java/br/edu/srag/controller/CasosController.java), [controle de acesso](../backend/src/main/java/br/edu/srag/config/Seguranca.java) e [persistência](../backend/src/main/java/br/edu/srag/repository/CasoRepository.java) |
 | Execução e reprodução | [README com configuração, treinamento, fontes e declaração de uso de IA](../README.md) |
-
-Para a entrega formal, cabe ao grupo conferir os nomes e as contribuições dos integrantes, identificar a branch ou o commit entregue e realizar a submissão na Plataforma A.
