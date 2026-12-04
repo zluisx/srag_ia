@@ -59,7 +59,7 @@ O operador consulta suas próprias análises. O gestor consulta também o histó
 
 A edição oficial de 2026 contém **252.989 notificações e 194 colunas**. Usamos a UF de notificação apenas para recortar o Nordeste, onde havia 42.453 notificações e 39.837 hospitalizações confirmadas. Após as regras de seleção, 14.035 notificações compõem a coorte. A UF não é atributo do modelo, porque funcionaria como proxy do serviço de saúde. O dicionário usado foi `dicionario-de-dados-2019-a-2025.pdf`. [Extrato oficial de 23/11/2026](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026/resource/20c49de3-ddc3-4b76-a942-1518eaae9c91)
 
-**Fontes da base.** SIVEP-Gripe (SRAG 2019 a 2026), Ministério da Saúde, portal de dados abertos: [conjunto de dados](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026), extrato de 23/11/2026 (arquivo `INFLUD26-23-11-2026.csv`), com o dicionário `dicionario-de-dados-2019-a-2025.pdf`. Quanto à licença, consultar os termos de uso na página do conjunto de dados. As bibliotecas e frameworks estão listados em Verificação.
+**Fontes da base.** SIVEP-Gripe (SRAG 2019 a 2026), Ministério da Saúde, portal de dados abertos: [conjunto de dados](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026), extrato de 23/11/2026 (arquivo `INFLUD26-23-11-2026.csv`), com o dicionário `dicionario-de-dados-2019-a-2025.pdf`. O uso da base INFLUD26 foi confirmado como aceito pela professora. Quanto à licença, consultar os termos de uso na página do conjunto de dados. As bibliotecas e frameworks estão listados em Verificação.
 
 Para reproduzir com Python 3.12 a partir da raiz do projeto:
 

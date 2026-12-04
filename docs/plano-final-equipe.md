@@ -5,7 +5,7 @@ Cada integrante precisa de **commits próprios** antes da entrega (enunciado, se
 | # | Tarefa | Arquivos | Quem | Pronto? |
 |---|---|---|---|---|
 | 1 | Preencher a tabela de integrantes e contribuições no README (todos, com nome real) | `README.md` | todos | ☐ |
-| 2 | Confirmar com a professora que a base INFLUD26 é aceita e anotar a resposta no README | `README.md` | ______ | ☐ |
+| 2 | Confirmar com a professora que a base INFLUD26 é aceita e anotar a resposta no README | `README.md` | Enzo | ☑ |
 | 3 | Decidir, com o grupo, se as 12 doenças prévias ficam (ganho pequeno, dado sensível). Se saírem, avisar antes de mexer no modelo | `docs/governanca.md` | ______ | ☐ |
 | 4 | Regravar o vídeo de até 10 minutos seguindo a seção 7 do roteiro e conferir a duração | `docs/demonstracao.mp4` | ______ | ☐ |
 | 5 | Ler o model card e a governança e corrigir qualquer frase que não consiga defender | `docs/model-card.md`, `docs/governanca.md` | ______ | ☐ |
