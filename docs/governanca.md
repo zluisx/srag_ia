@@ -154,9 +154,9 @@ Para uso real, o prazo é **proposta, a confirmar pela equipe**: o Data Owner de
 
 **Limite importante.** A ficha da aplicação não guarda nome nem identificador do paciente. Localizar os dados de um titular depende de quem cadastrou o caso e de um identificador mantido fora do sistema. Por isso o atendimento passa pelo encarregado e pelo responsável do caso.
 
-Prazos abaixo são **proposta, a confirmar pela equipe**. A lei prevê resposta imediata em formato simplificado ou declaração completa em até 15 dias para confirmação e acesso (art. 19 da Lei 13.709/2018). A proposta adota 15 dias para todos os pedidos.
+Prazos abaixo foram **adotados pela equipe** em 03/12/2026. A lei prevê resposta imediata em formato simplificado ou declaração completa em até 15 dias para confirmação e acesso (art. 19 da Lei 13.709/2018). A equipe adotou 15 dias para todos os pedidos.
 
-| Direito do titular | Como o sistema atende hoje | Canal (proposta) | Responsável (proposta) | Prazo (proposta) |
+| Direito do titular | Como o sistema atende hoje | Canal (proposta) | Responsável (proposta) | Prazo (adotado) |
 |---|---|---|---|---|
 | Confirmação e acesso | O operador consulta as próprias predições e fichas. Não há rota para o titular | Encarregado, contato a definir pela equipe | Encarregado, com apoio da vigilância | 15 dias |
 | Correção | O operador edita a ficha (`PUT /api/casos/{id}`) e executa nova predição. As predições antigas ficam preservadas | Encarregado | Operador do caso | 15 dias |
@@ -171,7 +171,7 @@ O modelo apoia a decisão e não decide sozinho. Mesmo assim, o sistema oferece 
 
 - **Como funciona hoje (implementado).** O operador dono da predição clica em "Solicitar revisão humana". A API (`PUT /api/predicoes/{id}/revisao`) marca a coluna `revisao` da tabela `predicoes` como verdadeira. O gestor vê as predições marcadas na auditoria. **A predição guarda o indicador.** A trilha registra o instante, a predição e o solicitante. O parecer e a identificação do revisor ficam fora do sistema. O pedido parte do operador, não do titular.
 - **Quem analisa (proposta).** Um profissional da vigilância epidemiológica (Data Steward), designado pela instituição. O gestor da aplicação encaminha o pedido, e o encarregado acompanha o prazo e informa o titular.
-- **Prazo (proposta).** Parecer em até 2 dias úteis.
+- **Prazo (adotado pela equipe).** Parecer em até 2 dias úteis.
 - **Como registrar (proposta, não implementada).** Criar uma tabela de revisões com a predição, o solicitante, a data e hora do pedido, o analista, o parecer, o resultado (mantida ou alterada) e a data da decisão. Até lá, o parecer é registrado em protocolo institucional externo à aplicação.
 
 Referência normativa do trabalho: [Lei Geral de Proteção de Dados Pessoais](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm).
