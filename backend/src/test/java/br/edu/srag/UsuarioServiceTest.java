@@ -9,6 +9,7 @@ import br.edu.srag.modelo.Usuario;
 import br.edu.srag.modelo.UsuarioResumo;
 import br.edu.srag.repository.OperacaoRepository;
 import br.edu.srag.repository.UsuarioRepository;
+import br.edu.srag.service.TokenService;
 import br.edu.srag.service.UsuarioService;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,17 +20,22 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 class UsuarioServiceTest {
     private UsuarioRepository usuarios;
     private OperacaoRepository operacoes;
+    private TokenService tokens;
     private UsuarioService service;
 
     @BeforeEach
     void preparar() {
         usuarios = mock(UsuarioRepository.class);
         operacoes = mock(OperacaoRepository.class);
-        service = new UsuarioService(usuarios, operacoes, new BCryptPasswordEncoder(4));
+        tokens = mock(TokenService.class);
+        service = new UsuarioService(usuarios, operacoes, new BCryptPasswordEncoder(4), tokens);
     }
 
-    private void existe(long id, String perfil, boolean ativo) {
-        when(usuarios.resumo(id)).thenReturn(Optional.of(new UsuarioResumo(id, "u" + id + "@x.com", perfil, ativo)));
+    private void existe(long id, String perfil, boolean ativo) { existe(id, perfil, ativo, 2); }
+    private void existe(long id, String perfil, boolean ativo, long gestoresAtivos) {
+        var r = new UsuarioResumo(id, "u" + id + "@x.com", perfil, ativo);
+        when(usuarios.resumo(id)).thenReturn(Optional.of(r));
+        when(usuarios.travar(id)).thenReturn(new UsuarioRepository.Travados(Optional.of(r), gestoresAtivos));
     }
 
     @Test
@@ -64,15 +70,14 @@ class UsuarioServiceTest {
 
     @Test
     void naoDesativaOUltimoGestorAtivo() {
-        existe(2, "GESTOR", true);
-        when(usuarios.gestoresAtivosTravados()).thenReturn(1L);
+        existe(2, "GESTOR", true, 1);
         assertThrows(Erros.Conflito.class, () -> service.desativar(2, 9));
+        verifyNoInteractions(tokens);
     }
 
     @Test
     void naoRebaixaOUltimoGestorAtivo() {
-        existe(2, "GESTOR", true);
-        when(usuarios.gestoresAtivosTravados()).thenReturn(1L);
+        existe(2, "GESTOR", true, 1);
         assertThrows(Erros.Conflito.class, () -> service.alterarPerfil(2, "OPERADOR", 9));
         verify(usuarios, never()).alterarPerfil(anyLong(), any());
     }
@@ -83,6 +88,23 @@ class UsuarioServiceTest {
         service.desativar(3, 9);
         verify(usuarios, never()).definirAtivo(anyLong(), anyBoolean());
         verifyNoInteractions(operacoes);
+    }
+
+    @Test
+    void desativarTravaAContaERevogaTodasAsSessoes() {
+        existe(4, "OPERADOR", true);
+        service.desativar(4, 9);
+        verify(usuarios).travar(4);
+        verify(usuarios).definirAtivo(4, false);
+        verify(tokens).revogarTodos(4);
+        verify(operacoes).registrar("USUARIO_DESATIVAR", "USUARIO", 4L, 9L, null);
+    }
+
+    @Test
+    void alterarPerfilDeContaInexistenteDaNaoEncontrado() {
+        when(usuarios.travar(77)).thenReturn(new UsuarioRepository.Travados(Optional.empty(), 1));
+        assertThrows(Erros.NaoEncontrado.class, () -> service.alterarPerfil(77, "GESTOR", 9));
+        verify(usuarios, never()).alterarPerfil(anyLong(), any());
     }
 
     @Test

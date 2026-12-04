@@ -137,7 +137,8 @@ class ExtrasTest {
         assertEquals(0, ok(enviar("GET", "/api/casos?page=999999&size=2", null, op), 200).size());
         assertTrue(ok(enviar("GET", "/api/casos?size=1", null, op), 200).size() == 1);
 
-        for (var invalido : new String[]{"page=-1", "size=0", "size=201", "size=abc", "page=1.5", "sort=entrada", "sort=id;DROP", "sort=id,up", "sort=id,asc,x"})
+        for (var invalido : new String[]{"page=-1", "size=0", "size=201", "size=abc", "page=1.5", "sort=entrada", "sort=id;DROP", "sort=id,up", "sort=id,asc,x",
+                                                "page=10737419&size=200", "page=21474837&size=200", "page=2147483647&size=200"})
             problema(enviar("GET", "/api/casos?" + invalido, null, op), 400);
         problema(enviar("GET", "/api/casos?page=0", null, null), 401);
     }
@@ -162,6 +163,12 @@ class ExtrasTest {
         problema(enviar("GET", "/api/predicoes?faixa=Enorme", null, op), 400);
         problema(enviar("GET", "/api/predicoes?inicio=2026-12-01&fim=2026-11-01", null, op), 400);
         problema(enviar("GET", "/api/predicoes?sort=resultado", null, op), 400);
+        // datas fora do intervalo aceito dão 400, e não 500
+        for (var extremo : new String[]{"fim=%2B999999999-12-31", "inicio=-999999999-01-01", "inicio=1899-12-31", "fim=2101-01-01"}) {
+            problema(enviar("GET", "/api/predicoes?" + extremo, null, op), 400);
+            problema(enviar("GET", "/api/auditoria?" + extremo, null, gestor), 400);
+            problema(enviar("GET", "/api/dashboard?" + extremo, null, gestor), 400);
+        }
         // auditoria do gestor: todas as predições, paginadas
         var todas = enviar("GET", "/api/auditoria?page=0&size=2", null, gestor);
         assertEquals(2, ok(todas, 200).size());
@@ -181,7 +188,8 @@ class ExtrasTest {
         novaPredicao(op);
         var antes = chamar("GET", "/api/dashboard", null, gestor, 200);
         assertNotNull(caches.getCache(Caches.PAINEL));
-        assertNotNull(caches.getCache(Caches.PAINEL).get("null|null"), "o painel deveria estar em cache");
+        long geracao = Caches.geracaoPainel();
+        assertNotNull(caches.getCache(Caches.PAINEL).get("null|null|" + geracao), "o painel deveria estar em cache");
         long total = antes.get("totalPredicoes").asLong();
         assertTrue(total >= 1);
         assertTrue(antes.get("totalRegistrosAnalisados").asLong() >= 1);
@@ -200,7 +208,8 @@ class ExtrasTest {
 
         long revisoesAntes = antes.get("pedidosRevisao").asLong();
         long p = novaPredicao(op);
-        assertNull(caches.getCache(Caches.PAINEL).get("null|null"), "nova predição deve esvaziar o cache");
+        assertTrue(Caches.geracaoPainel() > geracao, "nova predição deve mudar a geração do painel");
+        assertNull(caches.getCache(Caches.PAINEL).get("null|null|" + geracao), "nova predição deve esvaziar o cache");
         assertEquals(total + 1, chamar("GET", "/api/dashboard", null, gestor, 200).get("totalPredicoes").asLong());
         chamar("PUT", "/api/predicoes/" + p + "/revisao", null, op, 204);
         assertEquals(revisoesAntes + 1, chamar("GET", "/api/dashboard", null, gestor, 200).get("pedidosRevisao").asLong());
@@ -306,6 +315,8 @@ class ExtrasTest {
         long id = criarUsuario(gestor, "temporario@teste.local", "OPERADOR");
         String token = entrar("temporario@teste.local", SENHA_NOVA);
         chamar("GET", "/api/casos", null, token, 200);
+        String refresh = chamar("POST", "/api/login", "{\"email\":\"temporario@teste.local\",\"senha\":\"" + SENHA_NOVA + "\"}",
+            null, 200).get("refreshToken").asString();
 
         assertFalse(chamar("PUT", "/api/usuarios/" + id + "/desativar", null, gestor, 200).get("ativo").asBoolean());
         assertFalse(chamar("PUT", "/api/usuarios/" + id + "/desativar", null, gestor, 200).get("ativo").asBoolean());
@@ -314,6 +325,8 @@ class ExtrasTest {
 
         assertTrue(chamar("PUT", "/api/usuarios/" + id + "/ativar", null, gestor, 200).get("ativo").asBoolean());
         chamar("GET", "/api/casos", null, token, 200);
+        // a desativação revogou os refresh tokens na hora: reativar não ressuscita a sessão antiga
+        problema(enviar("POST", "/api/refresh", "{\"refreshToken\":\"" + refresh + "\"}", null), 401);
         assertNotNull(entrar("temporario@teste.local", SENHA_NOVA));
 
         problema(enviar("PUT", "/api/usuarios/999999/desativar", null, gestor), 404);

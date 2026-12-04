@@ -32,6 +32,14 @@ public class Caches {
     public static final String PAINEL = "painel";
     public static final int LIMITE = 100;
 
+    /**
+     * Geração do painel, parte da chave do cache. Cada invalidação a incrementa: um cálculo que começou
+     * antes do commit de uma predição grava o resultado numa geração antiga, que ninguém mais lê.
+     */
+    private static final java.util.concurrent.atomic.AtomicLong GERACAO_PAINEL = new java.util.concurrent.atomic.AtomicLong();
+    public static long geracaoPainel() { return GERACAO_PAINEL.get(); }
+    public static void novaGeracaoPainel() { GERACAO_PAINEL.incrementAndGet(); }
+
     /** Mapa com teto de tamanho: ao encher, esvazia antes de gravar. */
     public static final class Limitado extends ConcurrentHashMap<Object, Object> {
         private void abrirEspaco() { if (size() >= LIMITE) clear(); }

@@ -22,9 +22,17 @@ public class UsuarioService {
     private final UsuarioRepository usuarios;
     private final OperacaoRepository operacoes;
     private final BCryptPasswordEncoder bcrypt;
+    private final TokenService tokens;
 
-    public UsuarioService(UsuarioRepository usuarios, OperacaoRepository operacoes, BCryptPasswordEncoder bcrypt) {
-        this.usuarios = usuarios; this.operacoes = operacoes; this.bcrypt = bcrypt;
+    public UsuarioService(UsuarioRepository usuarios, OperacaoRepository operacoes, BCryptPasswordEncoder bcrypt, TokenService tokens) {
+        this.usuarios = usuarios; this.operacoes = operacoes; this.bcrypt = bcrypt; this.tokens = tokens;
+    }
+
+    /** Trava a conta alvo e os gestores ativos até o fim da transação: alterações simultâneas não se sobrescrevem. */
+    private UsuarioRepository.Travados travar(long id) {
+        var t = usuarios.travar(id);
+        if (t.alvo().isEmpty()) throw new Erros.NaoEncontrado("Usuário não encontrado.");
+        return t;
     }
 
     public List<UsuarioResumo> listar() { return usuarios.listar(); }
@@ -45,9 +53,10 @@ public class UsuarioService {
 
     @Transactional
     public UsuarioResumo alterarPerfil(long id, String perfil, long autor) {
-        var atual = consultar(id);
+        var t = travar(id);
+        var atual = t.alvo().get();
         if (atual.perfil().equals(perfil)) return atual;
-        if (atual.perfil().equals("GESTOR") && atual.ativo() && usuarios.gestoresAtivosTravados() <= 1)
+        if (atual.perfil().equals("GESTOR") && atual.ativo() && t.gestoresAtivos() <= 1)
             throw new Erros.Conflito("Não é possível remover o último gestor ativo.");
         usuarios.alterarPerfil(id, perfil);
         operacoes.registrar("USUARIO_PERFIL", "USUARIO", id, autor, atual.perfil() + " para " + perfil);
@@ -56,7 +65,7 @@ public class UsuarioService {
 
     @Transactional
     public UsuarioResumo ativar(long id, long autor) {
-        var atual = consultar(id);
+        var atual = travar(id).alvo().get();
         if (atual.ativo()) return atual;
         usuarios.definirAtivo(id, true);
         operacoes.registrar("USUARIO_ATIVAR", "USUARIO", id, autor, null);
@@ -65,12 +74,18 @@ public class UsuarioService {
 
     @Transactional
     public UsuarioResumo desativar(long id, long autor) {
-        var atual = consultar(id);
-        if (id == autor) throw new Erros.Conflito("Você não pode desativar a própria conta.");
+        if (id == autor) {
+            consultar(id);
+            throw new Erros.Conflito("Você não pode desativar a própria conta.");
+        }
+        var t = travar(id);
+        var atual = t.alvo().get();
         if (!atual.ativo()) return atual;
-        if (atual.perfil().equals("GESTOR") && usuarios.gestoresAtivosTravados() <= 1)
+        if (atual.perfil().equals("GESTOR") && t.gestoresAtivos() <= 1)
             throw new Erros.Conflito("Não é possível desativar o último gestor ativo.");
         usuarios.definirAtivo(id, false);
+        // Desativar encerra todas as sessões já: reativar a conta não ressuscita refresh tokens antigos.
+        tokens.revogarTodos(id);
         operacoes.registrar("USUARIO_DESATIVAR", "USUARIO", id, autor, null);
         return consultar(id);
     }

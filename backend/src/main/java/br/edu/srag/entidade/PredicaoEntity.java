@@ -31,7 +31,7 @@ public class PredicaoEntity {
     protected PredicaoEntity() {}
     public PredicaoEntity(CasoEntity caso, UsuarioEntity usuario, String entrada, String resultado, String faixa, String versao) {
         this.caso = caso; this.usuario = usuario; this.entrada = entrada; this.resultado = resultado;
-        this.faixa = faixa; this.versao = versao; this.instante = OffsetDateTime.now();
+        this.faixa = faixa; this.versao = versao; this.instante = OffsetDateTime.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
     }
 
     public Long getId() { return id; }

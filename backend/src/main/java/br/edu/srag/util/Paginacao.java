@@ -50,6 +50,7 @@ public final class Paginacao {
         if (p < 0) throw new Erros.Invalido("O parâmetro 'page' deve ser maior ou igual a zero.");
         if (s < 1 || s > TAMANHO_MAXIMO)
             throw new Erros.Invalido("O parâmetro 'size' deve estar entre 1 e " + TAMANHO_MAXIMO + ".");
+        if ((long) p * s > Integer.MAX_VALUE) throw new Erros.Invalido("O parâmetro 'page' é grande demais.");
         String campo = padrao;
         boolean desc = true;
         if (sort != null && !sort.isBlank()) {
@@ -72,7 +73,13 @@ public final class Paginacao {
             + String.join(", ", new TreeSet<>(campos.keySet())) + ".");
     }
 
+    public static final LocalDate DATA_MINIMA = LocalDate.of(1900, 1, 1);
+    public static final LocalDate DATA_MAXIMA = LocalDate.of(2100, 12, 31);
+
     public static void conferirPeriodo(LocalDate inicio, LocalDate fim) {
+        for (var d : new LocalDate[] {inicio, fim})
+            if (d != null && (d.isBefore(DATA_MINIMA) || d.isAfter(DATA_MAXIMA)))
+                throw new Erros.Invalido("As datas devem estar entre 1900-01-01 e 2100-12-31.");
         if (inicio != null && fim != null && inicio.isAfter(fim))
             throw new Erros.Invalido("A data final deve ser igual ou posterior à inicial.");
     }
