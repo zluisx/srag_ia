@@ -80,7 +80,7 @@ Material de estudo para a entrevista de 04/12/2026. **Todos os integrantes devem
 32. **O que impede o operador de abrir a auditoria?** O back-end responde 403, não só o menu. A matriz foi testada em 68 combinações.
 33. **O histórico pode ser alterado?** O resultado, a entrada, a faixa e a versão nunca. Só muda o indicador de revisão.
 34. **E injeção de SQL?** Todos os filtros usam parâmetros; a ordenação só aceita colunas de uma lista fixa.
-35. **Como vocês sabem que nada quebrou na integração?** 61 testes de backend, 31 de scripts, auditoria de acessibilidade e uma comparação das respostas da API antes e depois (mesmos códigos HTTP nas 27 chamadas).
+35. **Como vocês sabem que nada quebrou na integração?** 79 testes de backend (inclui testes de arquitetura e dos services isolados), 36 de scripts, auditoria de acessibilidade e uma comparação das respostas da API antes e depois (mesmos códigos HTTP nas 27 chamadas).
 
 ## 3. Os 10 pontos mais vulneráveis
 
