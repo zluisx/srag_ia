@@ -186,7 +186,7 @@ flowchart LR
     A -->|"baixar_base.py confere o SHA-256"| B
     B -->|"qualidade.json e destino-colunas.tsv"| C
     C --> D
-    D -->|"Modelo.java aplica os coeficientes"| E
+    D -->|"ModeloService.java aplica os coeficientes"| E
     B -.->|"proposto: commit do script e hash do tratado"| D
 ```
 
@@ -200,7 +200,7 @@ Legenda: linha cheia é fluxo que existe. A linha tracejada é um vínculo propo
 | 2. Tratado | Tabela em memória com as {len(CONTROLE)} colunas de controle e as {len(campos_na_ordem()) - len(CONTROLE)} de entrada, após {len(fluxo) - 1} regras | `scripts/treinar.py`, função `selecionar_coorte` | Contagens por regra em `docs/qualidade.json` e em `metadados.json` (campo `coorte`); inventário das colunas em `docs/destino-colunas.tsv` | Gravar o tratado em arquivo com hash (hoje ele não é persistido e não tem hash) |
 | 3. Treino | Divisão 80/20 estratificada, validação cruzada em 5 partes, busca de `C` e da árvore por `GridSearchCV`, limiar por sensibilidade-alvo | `scripts/treinar.py`, função `treinar` | Semente 42 (constante `SEMENTE`) e data e hora do treino em `metadados.json` (campo `treino`) | Registrar commit do script e versões das bibliotecas em `metadados.json` |
 | 4. Modelo | `coeficientes.json`, `metadados.json`, `modelo/pipeline.joblib` | `scripts/treinar.py` | Versão `uti-` mais 12 caracteres do SHA-256 de origem, coeficientes, limiar e limiar de risco alto. Valor atual: `{versao}` | Incluir o commit do script na composição da versão |
-| 5. Predição | Linha em `predicoes` | `Analises.java`, `Registros.salvarPredicao` | Coluna `versao` (versão do modelo), `entrada`, `resultado`, `instante`, `usuario_id` e `caso_id` | Registrar também o SHA-256 do `coeficientes.json` carregado |
+| 5. Predição | Linha em `predicoes` | `AnaliseService.java`, `CasoRepository.salvarPredicao` | Coluna `versao` (versão do modelo), `entrada`, `resultado`, `instante`, `usuario_id` e `caso_id` | Registrar também o SHA-256 do `coeficientes.json` carregado |
 
 ## Pontos de atenção
 

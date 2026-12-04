@@ -1,5 +1,10 @@
 package br.edu.srag;
 
+import br.edu.srag.config.Limites;
+import br.edu.srag.controller.AuditoriaController;
+import br.edu.srag.excecao.Erros;
+import br.edu.srag.util.Paginacao;
+
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -8,17 +13,17 @@ import tools.jackson.databind.ObjectMapper;
 /** Testes rápidos, sem subir o servidor: células do CSV, parâmetros de paginação e balde de fichas. */
 class UnidadesTest {
     @Test void celulaNeutralizaFormulasEEscapaAspas() {
-        assertEquals("'=1+1", Gestao.celula("=1+1"));
-        assertEquals("'+55", Gestao.celula("+55"));
-        assertEquals("'-2", Gestao.celula("-2"));
-        assertEquals("'@soma", Gestao.celula("@soma"));
-        assertEquals("'\tcmd", Gestao.celula("\tcmd").replace("\"", ""));
-        assertEquals("\"diz \"\"oi\"\"\"", Gestao.celula("diz \"oi\""));
-        assertEquals("\"a;b\"", Gestao.celula("a;b"));
-        assertEquals("\"=x;y\"".replace("\"=", "\"'="), Gestao.celula("=x;y"));
-        assertEquals("normal", Gestao.celula("normal"));
-        assertEquals("", Gestao.celula(null));
-        assertEquals("", Gestao.celula(""));
+        assertEquals("'=1+1", AuditoriaController.celula("=1+1"));
+        assertEquals("'+55", AuditoriaController.celula("+55"));
+        assertEquals("'-2", AuditoriaController.celula("-2"));
+        assertEquals("'@soma", AuditoriaController.celula("@soma"));
+        assertEquals("'\tcmd", AuditoriaController.celula("\tcmd").replace("\"", ""));
+        assertEquals("\"diz \"\"oi\"\"\"", AuditoriaController.celula("diz \"oi\""));
+        assertEquals("\"a;b\"", AuditoriaController.celula("a;b"));
+        assertEquals("\"=x;y\"".replace("\"=", "\"'="), AuditoriaController.celula("=x;y"));
+        assertEquals("normal", AuditoriaController.celula("normal"));
+        assertEquals("", AuditoriaController.celula(null));
+        assertEquals("", AuditoriaController.celula(""));
     }
 
     static final Map<String, String> CAMPOS = Map.of("id", "p.id", "instante", "p.instante");

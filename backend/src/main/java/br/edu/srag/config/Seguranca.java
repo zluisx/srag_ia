@@ -1,4 +1,7 @@
-package br.edu.srag;
+package br.edu.srag.config;
+
+import br.edu.srag.excecao.Tratamento;
+import br.edu.srag.repository.UsuarioRepository;
 
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
@@ -40,7 +43,7 @@ public class Seguranca {
      * tiver o mesmo perfil do token. Assim, desativar uma conta ou trocar o perfil vale na hora, sem
      * esperar os 30 minutos do token. A conferência é uma consulta por chave primária por requisição.
      */
-    @Bean JwtDecoder decoder(SecretKey chave, Usuarios usuarios) {
+    @Bean JwtDecoder decoder(SecretKey chave, UsuarioRepository usuarios) {
         var decoder = NimbusJwtDecoder.withSecretKey(chave).build();
         OAuth2TokenValidator<Jwt> usuarioVigente = jwt -> {
             try {

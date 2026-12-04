@@ -1,4 +1,12 @@
-package br.edu.srag;
+package br.edu.srag.service;
+
+import br.edu.srag.modelo.Coeficientes;
+import br.edu.srag.modelo.Entrada;
+import br.edu.srag.modelo.Fator;
+import br.edu.srag.modelo.Resultado;
+
+import br.edu.srag.excecao.Erros;
+import br.edu.srag.util.Regressao;
 
 import java.io.IOException;
 import java.util.*;
@@ -6,29 +14,18 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 @Service
-class Modelo {
+public class ModeloService {
     private static final List<String> CODIGOS = List.of("1", "2", "9");
-    record Entrada(@Schema(description="Índice da faixa etária, de 0 a 6", example="4") Integer idade,
-                   @Schema(description="Seis sinais. Use 1 para sim, 2 para não ou 9 para ignorado. Ao menos um deve ser 1 ou 2.",
-                     example="{\"DISPNEIA\":\"1\",\"DESC_RESP\":\"1\",\"SATURACAO\":\"2\",\"FEBRE\":\"1\",\"TOSSE\":\"1\",\"FADIGA\":\"9\"}")
-                   Map<String,String> sinais,
-                   @Schema(description="Doze comorbidades. Use 1 para sim, 2 para não ou 9 para ignorado. Só \"sim\" aumenta a estimativa.",
-                     example="{\"PUERPERA\":\"2\",\"CARDIOPATI\":\"1\",\"HEMATOLOGI\":\"2\",\"SIND_DOWN\":\"2\",\"HEPATICA\":\"2\",\"ASMA\":\"2\",\"DIABETES\":\"1\",\"NEUROLOGIC\":\"2\",\"PNEUMOPATI\":\"2\",\"IMUNODEPRE\":\"2\",\"RENAL\":\"2\",\"OBESIDADE\":\"9\"}")
-                   Map<String,String> comorbidades) {}
-    record Fator(String campo, String referencia, double diferenca) {}
-    record Resultado(double probabilidade, boolean alerta, String faixa, String versao, List<Fator> fatores) {}
-    record Coeficientes(double intercepto, Map<String, Map<String, Double>> pesos) {}
     private static final int MAX_FATORES = 5;
-    final JsonNode meta;
+    public final JsonNode meta;
     private final Regressao regressao;
     private final List<String> ordem;
     private final List<String> ordemComorbidades;
     private final Map<String, String> referencia = new LinkedHashMap<>();
 
-    Modelo(ObjectMapper json) throws IOException {
+    public ModeloService(ObjectMapper json) throws IOException {
         try (var metadados = new ClassPathResource("modelo/metadados.json").getInputStream();
              var coeficientes = new ClassPathResource("modelo/coeficientes.json").getInputStream()) {
             meta = json.readTree(metadados);
@@ -42,7 +39,7 @@ class Modelo {
         ordem.forEach(c -> referencia.put(c, ref.get(c).asString()));
         ordemComorbidades.forEach(c -> referencia.put(c, ref.get(c).asString()));
     }
-    void validar(Entrada e) {
+    public void validar(Entrada e) {
         if (e == null || e.idade() == null || e.idade() < 0 || e.idade() >= meta.get("idades").size())
             throw invalido("Escolha uma faixa etária válida.");
         if (e.sinais() == null || !e.sinais().keySet().equals(Set.copyOf(ordem)))
@@ -66,7 +63,7 @@ class Modelo {
         ordemComorbidades.forEach(c -> valores.put(c, "1".equals(e.comorbidades().get(c)) ? "1" : "2"));
         return valores;
     }
-    Resultado avaliar(Entrada e) {
+    public Resultado avaliar(Entrada e) {
         validar(e);
         var valores = valores(e);
         double p = regressao.probabilidade(valores);

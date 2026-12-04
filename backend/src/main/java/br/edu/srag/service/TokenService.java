@@ -1,4 +1,10 @@
-package br.edu.srag;
+package br.edu.srag.service;
+
+import br.edu.srag.modelo.Usuario;
+
+import br.edu.srag.excecao.Erros;
+import br.edu.srag.repository.OperacaoRepository;
+import br.edu.srag.repository.UsuarioRepository;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -37,26 +43,26 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Propriedades: srag.jwt.validade-segundos (padrão 1800, acesso) e srag.refresh.validade-dias (padrão 7).
  */
 @Service
-class Renovacoes {
+public class TokenService {
     /** Par emitido ao cliente. expiraEm é a validade do token de acesso, em segundos. */
-    record Par(String token, String refreshToken, long expiraEm, Usuarios.Usuario usuario) {}
+    public record Par(String token, String refreshToken, long expiraEm, Usuario usuario) {}
     private record Linha(long id, long usuarioId, OffsetDateTime expiraEm, OffsetDateTime revogadoEm, Long substituidoPor) {}
-    private record Saida(String erro, Usuarios.Usuario usuario, String refresh) {}
+    private record Saida(String erro, Usuario usuario, String refresh) {}
     private record Criado(long id, String valor) {}
 
-    static final String INVALIDO = "Sessão inválida ou expirada. Entre novamente.";
+    public static final String INVALIDO = "Sessão inválida ou expirada. Entre novamente.";
     private static final SecureRandom ALEATORIO = new SecureRandom();
     private static final int RETENCAO_DIAS = 30;
 
     private final JdbcClient db;
-    private final Usuarios usuarios;
-    private final Operacoes operacoes;
+    private final UsuarioRepository usuarios;
+    private final OperacaoRepository operacoes;
     private final SecretKey chave;
     private final TransactionTemplate transacao;
     private final long acessoSegundos;
     private final Duration validadeRefresh;
 
-    Renovacoes(JdbcClient db, Usuarios usuarios, Operacoes operacoes, SecretKey chave, TransactionTemplate transacao,
+    public TokenService(JdbcClient db, UsuarioRepository usuarios, OperacaoRepository operacoes, SecretKey chave, TransactionTemplate transacao,
                @Value("${srag.jwt.validade-segundos:1800}") long acessoSegundos,
                @Value("${srag.refresh.validade-dias:7}") long refreshDias) {
         this.db = db; this.usuarios = usuarios; this.operacoes = operacoes; this.chave = chave; this.transacao = transacao;
@@ -65,20 +71,20 @@ class Renovacoes {
     }
 
     /** Emite um novo par para o usuário (login). */
-    Par emitir(Usuarios.Usuario u) throws JOSEException {
+    public Par emitir(Usuario u) throws JOSEException {
         String refresh = transacao.execute(s -> criarRefresh(u.id()).valor());
         return new Par(jwt(u), refresh, acessoSegundos, u);
     }
 
     /** Troca um refresh token válido por um novo par, revogando o antigo. Falhas viram 401 sem detalhar o motivo. */
-    Par renovar(String bruto) throws JOSEException {
+    public Par renovar(String bruto) throws JOSEException {
         var saida = Objects.requireNonNull(transacao.execute(s -> rotacionar(bruto)));
         if (saida.erro() != null) throw new Erros.NaoAutenticado(saida.erro());
         return new Par(jwt(saida.usuario()), saida.refresh(), acessoSegundos, saida.usuario());
     }
 
     /** Revoga o refresh token informado. Idempotente: valor desconhecido ou já revogado não é erro. */
-    void encerrar(String bruto) {
+    public void encerrar(String bruto) {
         transacao.executeWithoutResult(s -> {
             var achado = buscarTravado(bruto);
             if (achado.isEmpty() || achado.get().revogadoEm() != null) return;
@@ -101,7 +107,7 @@ class Renovacoes {
             return new Saida(INVALIDO, null, null);
         }
         if (t.expiraEm().isBefore(OffsetDateTime.now())) return new Saida(INVALIDO, null, null);
-        Optional<Usuarios.Usuario> u = usuarios.porId(t.usuarioId());
+        Optional<Usuario> u = usuarios.porId(t.usuarioId());
         if (u.isEmpty() || !u.get().ativo()) {
             revogarTodos(t.usuarioId());
             return new Saida(INVALIDO, null, null);
@@ -135,12 +141,12 @@ class Renovacoes {
     }
 
     /** Revoga todos os refresh tokens ativos do usuário (reuso detectado ou conta desativada). */
-    void revogarTodos(long usuarioId) {
+    public void revogarTodos(long usuarioId) {
         db.sql("UPDATE refresh_tokens SET revogado_em=CURRENT_TIMESTAMP WHERE usuario_id=? AND revogado_em IS NULL")
           .param(usuarioId).update();
     }
 
-    private String jwt(Usuarios.Usuario u) throws JOSEException {
+    private String jwt(Usuario u) throws JOSEException {
         var agora = Instant.now();
         var claims = new JWTClaimsSet.Builder().issuer("regulacao-srag").subject(Long.toString(u.id()))
             .claim("scope", u.perfil()).issueTime(Date.from(agora))
@@ -150,7 +156,7 @@ class Renovacoes {
         return jwt.serialize();
     }
 
-    static String hash(String valor) {
+    public static String hash(String valor) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(valor.getBytes(StandardCharsets.UTF_8)));
         } catch (java.security.NoSuchAlgorithmException e) {

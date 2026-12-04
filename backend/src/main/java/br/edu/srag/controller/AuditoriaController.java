@@ -1,4 +1,15 @@
-package br.edu.srag;
+package br.edu.srag.controller;
+
+import br.edu.srag.modelo.FiltroOperacoes;
+import br.edu.srag.modelo.FiltroPredicoes;
+import br.edu.srag.modelo.Operacao;
+import br.edu.srag.modelo.Predicao;
+
+import br.edu.srag.config.Docs;
+import br.edu.srag.config.Seguranca;
+import br.edu.srag.service.AnaliseService;
+import br.edu.srag.service.ConsultaService;
+import br.edu.srag.util.Paginacao;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -26,14 +37,13 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api")
 @SecurityRequirement(name="jwt")
-class Gestao {
+public class AuditoriaController {
     private static final String JSON = "application/json";
     private static final String CSV = "text/csv";
-    private final Operacoes operacoes;
-    private final Registros registros;
-    private final Consultas consultas;
-    Gestao(Operacoes operacoes, Registros registros, Consultas consultas) {
-        this.operacoes = operacoes; this.registros = registros; this.consultas = consultas;
+    private final AnaliseService analises;
+    private final ConsultaService consultas;
+    public AuditoriaController(AnaliseService analises, ConsultaService consultas) {
+        this.analises = analises; this.consultas = consultas;
     }
     private static long autor(Jwt jwt) { return Long.parseLong(jwt.getSubject()); }
 
@@ -44,10 +54,10 @@ class Gestao {
         headers={@Header(name="X-Total-Count", description="Total de itens que atendem aos filtros (só com paginação)."),
                  @Header(name="X-Page", description="Página devolvida (só com paginação)."),
                  @Header(name="X-Size", description="Tamanho da página (só com paginação).")},
-        content=@Content(mediaType=JSON, array=@ArraySchema(schema=@Schema(implementation=Operacoes.Operacao.class)),
+        content=@Content(mediaType=JSON, array=@ArraySchema(schema=@Schema(implementation=Operacao.class)),
             examples=@ExampleObject(name="Operações", value=Docs.OPERACOES)))
     @Docs.Erro400 @Docs.Erro401 @Docs.Erro403 @Docs.Erro429
-    ResponseEntity<List<Operacoes.Operacao>> operacoes(
+    public ResponseEntity<List<Operacao>> operacoes(
             @RequestParam(required=false) @Parameter(description="Ação registrada.", example="CASO_CRIAR") String acao,
             @RequestParam(required=false) @Parameter(description="Entidade afetada: SESSAO, CASO, PREDICAO, USUARIO ou AUDITORIA.", example="CASO") String entidade,
             @RequestParam(required=false) @Parameter(description="E-mail do usuário que executou a operação.", example="operador@demo.local") String usuario,
@@ -56,8 +66,8 @@ class Gestao {
             @RequestParam(required=false) @Parameter(description="Número da página, começando em 0. Se page ou size forem enviados, a resposta é a página e os totais vão nos cabeçalhos X-Total-Count, X-Page e X-Size.", example="0") Integer page,
             @RequestParam(required=false) @Parameter(description="Itens por página, de 1 a 200 (padrão 20 quando só page é enviado).", example="20") Integer size,
             @RequestParam(required=false) @Parameter(description="Ordenação no formato campo ou campo,asc|desc. Sem sort, do mais recente ao mais antigo.", example="instante,desc") String sort) {
-        var filtro = new Operacoes.Filtro(acao, entidade, usuario, inicio, fim);
-        return operacoes.listar(filtro, Paginacao.pedido(page, size, sort, Operacoes.CAMPOS, "id")).resposta();
+        var filtro = new FiltroOperacoes(acao, entidade, usuario, inicio, fim);
+        return analises.trilha(filtro, page, size, sort).resposta();
     }
 
     @GetMapping("/auditoria/export.csv") @Tag(name="Auditoria")
@@ -67,20 +77,13 @@ class Gestao {
         headers=@Header(name="Content-Disposition", description="attachment; filename=\"auditoria-AAAAMMDD.csv\""),
         content=@Content(mediaType=CSV, schema=@Schema(type="string"), examples=@ExampleObject(name="CSV", value=Docs.CSV)))
     @Docs.Erro400 @Docs.Erro401 @Docs.Erro403 @Docs.Erro429
-    ResponseEntity<byte[]> exportar(
+    public ResponseEntity<byte[]> exportar(
             @RequestParam(required=false) @Parameter(description="E-mail do usuário autor das predições.", example="operador@demo.local") String email,
             @RequestParam(required=false) @Parameter(description="Faixa de risco.", schema=@Schema(allowableValues={"Baixo","Médio","Alto"}), example="Alto") String faixa,
             @RequestParam(required=false) @Parameter(description="Data inicial inclusiva, no formato AAAA-MM-DD.", example="2026-11-01") LocalDate inicio,
             @RequestParam(required=false) @Parameter(description="Data final inclusiva, no formato AAAA-MM-DD.", example="2026-11-30") LocalDate fim,
             @AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt) {
-        var linhas = registros.exportar(new Registros.Filtro(null, null, email, faixa, inicio, fim));
-        var usados = new ArrayList<String>();
-        if (email != null) usados.add("usuário");
-        if (faixa != null) usados.add("faixa");
-        if (inicio != null) usados.add("início");
-        if (fim != null) usados.add("fim");
-        operacoes.registrar("AUDITORIA_EXPORTAR", "AUDITORIA", null, autor(jwt),
-            "linhas=" + linhas.size() + "; filtros=" + (usados.isEmpty() ? "nenhum" : String.join(",", usados)));
+        var linhas = analises.exportarAuditoria(new FiltroPredicoes(null, null, email, faixa, inicio, fim), autor(jwt));
         var nome = "auditoria-" + LocalDate.now(Paginacao.ZONA).format(DateTimeFormatter.BASIC_ISO_DATE) + ".csv";
         return ResponseEntity.ok()
             .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
@@ -92,7 +95,7 @@ class Gestao {
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     /** Monta o CSV: BOM, cabeçalho em português e uma linha por predição, sem a ficha clínica. */
-    static byte[] csv(List<Registros.Predicao> linhas) {
+    public static byte[] csv(List<Predicao> linhas) {
         var sb = new StringBuilder("﻿");
         sb.append(String.join(";", "Id da predição", "Id do caso", "Usuário", "Data e hora", "Faixa de risco",
             "Probabilidade", "Versão do modelo", "Revisão solicitada")).append("\r\n");
@@ -110,7 +113,7 @@ class Gestao {
      * Célula de texto segura: neutraliza injeção de fórmula (valores que começam com = + - @, tabulação ou
      * retorno de carro ganham uma aspa simples inicial) e, se preciso, coloca entre aspas duplicando as aspas.
      */
-    static String celula(String valor) {
+    public static String celula(String valor) {
         if (valor == null) return "";
         var v = valor;
         if (!v.isEmpty() && "=+-@\t\r".indexOf(v.charAt(0)) >= 0) v = "'" + v;
@@ -123,10 +126,10 @@ class Gestao {
     @Operation(summary="Painel gerencial com agregados por faixa, usuário e dia",
         description="Exclusivo do perfil GESTOR. Devolve o total de registros analisados (casos distintos com ao menos uma predição), o total de predições, os pedidos de revisão, a contagem e o percentual por faixa de risco, as análises por usuário e a evolução diária (dias sem predição aparecem com zero, em intervalos de até 366 dias). Os períodos usam o fuso de São Paulo. Os agregados vêm de consultas SQL com GROUP BY e ficam em cache de memória até surgir uma nova predição ou pedido de revisão.")
     @ApiResponse(responseCode="200", description="Agregados do período.",
-        content=@Content(mediaType=JSON, schema=@Schema(implementation=Consultas.Painel.class),
+        content=@Content(mediaType=JSON, schema=@Schema(implementation=ConsultaService.Painel.class),
             examples=@ExampleObject(name="Painel", value=Docs.PAINEL)))
     @Docs.Erro400 @Docs.Erro401 @Docs.Erro403 @Docs.Erro429
-    Consultas.Painel dashboard(
+    public ConsultaService.Painel dashboard(
             @RequestParam(required=false) @Parameter(description="Data inicial inclusiva, no formato AAAA-MM-DD.", example="2026-11-01") LocalDate inicio,
             @RequestParam(required=false) @Parameter(description="Data final inclusiva, no formato AAAA-MM-DD.", example="2026-11-30") LocalDate fim) {
         return consultas.painel(inicio, fim);

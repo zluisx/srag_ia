@@ -41,7 +41,7 @@ flowchart LR
     R --> BD[(H2)]
 ```
 
-O Python executa o treino offline. O Python exporta o intercepto e o peso de cada categoria da regressão logística. O Java carrega esses coeficientes e os metadados da mesma versão ao iniciar e calcula a probabilidade como sigmoide da soma dos pesos. O operador precisa conhecer pelo menos um sinal para submeter a ficha. [Treinamento](../scripts/treinar.py) · [Inferência Java](../backend/src/main/java/br/edu/srag/Modelo.java)
+O Python executa o treino offline. O Python exporta o intercepto e o peso de cada categoria da regressão logística. O Java carrega esses coeficientes e os metadados da mesma versão ao iniciar e calcula a probabilidade como sigmoide da soma dos pesos. O operador precisa conhecer pelo menos um sinal para submeter a ficha. [Treinamento](../scripts/treinar.py) · [Inferência Java](../backend/src/main/java/br/edu/srag/service/ModeloService.java)
 
 | Tabela | O que representa | Relação e comportamento |
 |---|---|---|
@@ -49,7 +49,7 @@ O Python executa o treino offline. O Python exporta o intercepto e o peso de cad
 | `casos` | Ficha de admissão editável, proprietário e indicador de arquivamento | Cada caso pertence a um usuário. Arquivar retira a ficha da listagem ativa. |
 | `predicoes` | Uma execução do modelo, com entrada, resultado, versão, instante e pedido de revisão | Cada execução referencia o caso e o solicitante. Uma segunda análise acrescenta outra linha. |
 
-Ao analisar, o serviço abre uma transação e bloqueia a linha do caso durante a leitura e a gravação da predição. Por isso, é possível editar a ficha depois e ainda recuperar a entrada que produziu cada resultado antigo. O pedido de revisão atualiza o indicador da predição correspondente. O parecer humano segue o procedimento descrito na governança. [Esquema SQL](../backend/src/main/resources/schema.sql) · [Serviço de análises](../backend/src/main/java/br/edu/srag/Analises.java) · [Governança](governanca.md)
+Ao analisar, o serviço abre uma transação e bloqueia a linha do caso durante a leitura e a gravação da predição. Por isso, é possível editar a ficha depois e ainda recuperar a entrada que produziu cada resultado antigo. O pedido de revisão atualiza o indicador da predição correspondente. O parecer humano segue o procedimento descrito na governança. [Esquema SQL](../backend/src/main/resources/schema.sql) · [Serviço de análises](../backend/src/main/java/br/edu/srag/service/AnaliseService.java) · [Governança](governanca.md)
 
 ## Contrato da API
 
@@ -125,7 +125,7 @@ Para apresentar, mostre a ficha acima, solicite a revisão como operador e local
 |---|---|
 | IA e explicabilidade | [Model card](model-card.md), [pipeline treinado](../modelo/pipeline.joblib) e [importância global](../backend/src/main/resources/modelo/metadados.json) |
 | Governança e qualidade | [Catálogo, papéis, controles e retenção](governanca.md), [destino das 194 colunas](destino-colunas.tsv) e [relatório de qualidade](qualidade.json) |
-| Back-end e integração | [Rotas REST](../backend/src/main/java/br/edu/srag/Api.java), [controle de acesso](../backend/src/main/java/br/edu/srag/Seguranca.java) e [persistência](../backend/src/main/java/br/edu/srag/Registros.java) |
+| Back-end e integração | [Rotas REST](../backend/src/main/java/br/edu/srag/controller/CasosController.java), [controle de acesso](../backend/src/main/java/br/edu/srag/config/Seguranca.java) e [persistência](../backend/src/main/java/br/edu/srag/repository/CasoRepository.java) |
 | Execução e reprodução | [README com configuração, treinamento, fontes e declaração de uso de IA](../README.md) |
 
 Para a entrega formal, cabe ao grupo conferir os nomes e as contribuições dos integrantes, identificar a branch ou o commit entregue e realizar a submissão na Plataforma A.

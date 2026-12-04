@@ -1,4 +1,7 @@
-package br.edu.srag;
+package br.edu.srag.config;
+
+import br.edu.srag.controller.SessaoController;
+import br.edu.srag.excecao.Tratamento;
 
 import java.io.IOException;
 import java.util.concurrent.ConcurrentHashMap;
@@ -22,7 +25,7 @@ import tools.jackson.databind.ObjectMapper;
  * Limite geral de requisições para /api/**, em memória e sem biblioteca externa. Usa balde de fichas:
  * cada chave (IP e, depois da autenticação, o usuário) tem capacidade srag.rate.limit e se reabastece
  * de forma contínua ao longo de srag.rate.janela-segundos. Sem ficha, a resposta é 429 com Retry-After
- * e corpo no formato padrão de erro. O limite de tentativas de login por e-mail continua em {@link Sessao}.
+ * e corpo no formato padrão de erro. O limite de tentativas de login por e-mail continua em {@link SessaoController}.
  * <p>
  * Propriedades: srag.rate.limit (padrão 600, 0 desliga), srag.rate.janela-segundos (padrão 60) e
  * srag.rate.confiar-x-forwarded-for (padrão false). O cabeçalho X-Forwarded-For só é lido quando essa
@@ -30,7 +33,7 @@ import tools.jackson.databind.ObjectMapper;
  * o último endereço da lista, o que o proxy confiável acrescentou, e não o primeiro, que o cliente controla.
  */
 @Component
-class Limites {
+public class Limites {
     private static final int MAX_CHAVES = 100_000;
 
     private static final class Balde {
@@ -46,7 +49,7 @@ class Limites {
     private final ConcurrentHashMap<String, Balde> baldes = new ConcurrentHashMap<>();
     private long chamadas;
 
-    Limites(@Value("${srag.rate.limit:600}") int limite,
+    public Limites(@Value("${srag.rate.limit:600}") int limite,
             @Value("${srag.rate.janela-segundos:60}") int janelaSegundos,
             @Value("${srag.rate.confiar-x-forwarded-for:false}") boolean confiarProxy,
             ObjectMapper json) {
@@ -57,12 +60,12 @@ class Limites {
     }
 
     /** Consome uma ficha da chave. Devolve 0 se liberado, ou os segundos até haver uma ficha. */
-    long consumir(String chave) { return consumir(chave, System.currentTimeMillis()); }
+    public long consumir(String chave) { return consumir(chave, System.currentTimeMillis()); }
 
-    long consumir(String chave, long agora) { return consumir(chave, agora, limite); }
+    public long consumir(String chave, long agora) { return consumir(chave, agora, limite); }
 
     /** Limite mais estrito para uma chave específica (por exemplo, a renovação de token). 0 ou menos desliga. */
-    long consumir(String chave, int capacidade) { return consumir(chave, System.currentTimeMillis(), capacidade); }
+    public long consumir(String chave, int capacidade) { return consumir(chave, System.currentTimeMillis(), capacidade); }
 
     private long consumir(String chave, long agora, int capacidade) {
         if (limite <= 0 || capacidade <= 0) return 0;
@@ -92,7 +95,7 @@ class Limites {
         }
     }
 
-    String ip(HttpServletRequest req) {
+    public String ip(HttpServletRequest req) {
         if (confiarProxy) {
             var cabecalho = req.getHeader("X-Forwarded-For");
             if (cabecalho != null && !cabecalho.isBlank()) {
@@ -137,7 +140,7 @@ class Limites {
     }
 
     /** Entra na cadeia do Spring Security depois da leitura do token, para limitar por usuário autenticado. */
-    OncePerRequestFilter porUsuario() {
+    public OncePerRequestFilter porUsuario() {
         return new Filtro() {
             @Override String chave(HttpServletRequest req) {
                 Authentication a = SecurityContextHolder.getContext().getAuthentication();

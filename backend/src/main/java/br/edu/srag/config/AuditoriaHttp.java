@@ -1,4 +1,4 @@
-package br.edu.srag;
+package br.edu.srag.config;
 
 import jakarta.servlet.http.*;
 import org.slf4j.LoggerFactory;
@@ -7,7 +7,7 @@ import org.springframework.web.servlet.*;
 import org.springframework.web.servlet.config.annotation.*;
 
 @Configuration
-class AuditoriaHttp implements WebMvcConfigurer {
+public class AuditoriaHttp implements WebMvcConfigurer {
     @Override public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new HandlerInterceptor() {
             @Override public void afterCompletion(HttpServletRequest req, HttpServletResponse res, Object handler, Exception ex) {

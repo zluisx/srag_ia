@@ -1,5 +1,8 @@
 package br.edu.srag;
 
+import br.edu.srag.config.Caches;
+import br.edu.srag.util.Paginacao;
+
 import java.net.URI;
 import java.net.http.*;
 import java.nio.charset.StandardCharsets;

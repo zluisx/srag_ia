@@ -1,4 +1,4 @@
-package br.edu.srag;
+package br.edu.srag.util;
 
 import java.util.Map;
 
@@ -7,17 +7,17 @@ import java.util.Map;
  * z = intercepto + soma do peso de cada atributo na categoria informada.
  * O peso de uma categoria ausente é 0, como o OneHotEncoder(handle_unknown="ignore") do treino.
  */
-final class Regressao {
+public final class Regressao {
     private final double intercepto;
     private final Map<String, Map<String, Double>> pesos;
 
-    Regressao(double intercepto, Map<String, Map<String, Double>> pesos) {
+    public Regressao(double intercepto, Map<String, Map<String, Double>> pesos) {
         this.intercepto = intercepto;
         this.pesos = pesos;
     }
 
     /** @param valores categoria escolhida para cada atributo (idade, sinais e comorbidades) */
-    double probabilidade(Map<String, String> valores) {
+    public double probabilidade(Map<String, String> valores) {
         double z = intercepto;
         for (var campo : valores.entrySet()) z += peso(campo.getKey(), campo.getValue());
         return 1.0 / (1.0 + Math.exp(-z));

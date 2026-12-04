@@ -1,5 +1,7 @@
 package br.edu.srag;
 
+import br.edu.srag.service.TokenService;
+
 import java.net.URI;
 import java.net.http.*;
 import java.nio.charset.StandardCharsets;
@@ -57,7 +59,7 @@ class RefreshTest {
 
         // só o hash vai ao banco, nunca o valor entregue ao cliente
         assertEquals(0, banco.sql("SELECT COUNT(*) FROM refresh_tokens WHERE hash=?").param(r1).query(Long.class).single());
-        assertEquals(1, banco.sql("SELECT COUNT(*) FROM refresh_tokens WHERE hash=?").param(Renovacoes.hash(r1)).query(Long.class).single());
+        assertEquals(1, banco.sql("SELECT COUNT(*) FROM refresh_tokens WHERE hash=?").param(TokenService.hash(r1)).query(Long.class).single());
 
         long antes = operacoes("TOKEN_RENOVAR");
         // um Authorization expirado ou inválido não pode impedir a renovação
@@ -69,7 +71,7 @@ class RefreshTest {
         ok(enviar("GET", "/api/casos", null, novo.get("token").asString()), 200);
 
         // o antigo foi revogado e aponta o substituto
-        assertNotNull(banco.sql("SELECT substituido_por FROM refresh_tokens WHERE hash=?").param(Renovacoes.hash(r1))
+        assertNotNull(banco.sql("SELECT substituido_por FROM refresh_tokens WHERE hash=?").param(TokenService.hash(r1))
             .query(Long.class).single());
         problema(renovar(r1), 401);
     }
@@ -85,10 +87,10 @@ class RefreshTest {
     @Test void tokenExpiradoNaoRenova() throws Exception {
         String r1 = operador().get("refreshToken").asString();
         banco.sql("UPDATE refresh_tokens SET expira_em=DATEADD('HOUR',-1,CURRENT_TIMESTAMP) WHERE hash=?")
-            .param(Renovacoes.hash(r1)).update();
+            .param(TokenService.hash(r1)).update();
         var r = renovar(r1);
         problema(r, 401);
-        assertEquals(Renovacoes.INVALIDO, json.readTree(r.body()).get("detail").asString());
+        assertEquals(TokenService.INVALIDO, json.readTree(r.body()).get("detail").asString());
     }
 
     @Test void reusoDeTokenJaUsadoRevogaACadeiaInteira() throws Exception {

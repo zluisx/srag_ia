@@ -1,5 +1,9 @@
 package br.edu.srag;
 
+import br.edu.srag.modelo.Entrada;
+
+import br.edu.srag.service.ModeloService;
+
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -16,7 +20,7 @@ import tools.jackson.databind.ObjectMapper;
 class EquivalenciaPythonTest {
     static final double TOLERANCIA = 1e-9;
     final ObjectMapper json = new ObjectMapper();
-    final Modelo modelo = ModeloTest.criar();
+    final ModeloService modelo = ModeloTest.criar();
 
     JsonNode referencia() throws Exception {
         try (var entrada = new ClassPathResource("equivalencia.json").getInputStream()) { return json.readTree(entrada); }
@@ -35,7 +39,7 @@ class EquivalenciaPythonTest {
         assertTrue(fichas.size() >= 500, "esperado ao menos 500 fichas, veio " + fichas.size());
         double maior = 0;
         for (JsonNode f : fichas) {
-            var entrada = new Modelo.Entrada(f.get("idade").asInt(), mapa(f.get("sinais")), mapa(f.get("comorbidades")));
+            var entrada = new Entrada(f.get("idade").asInt(), mapa(f.get("sinais")), mapa(f.get("comorbidades")));
             double esperado = f.get("probabilidade").asDouble();
             double obtido = modelo.avaliar(entrada).probabilidade();
             maior = Math.max(maior, Math.abs(esperado - obtido));

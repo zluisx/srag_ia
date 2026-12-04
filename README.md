@@ -29,7 +29,17 @@ No Linux ou macOS, configure `SRAG_OPERADOR_SENHA` e `SRAG_GESTOR_SENHA` no ambi
 
 ## Arquitetura e segurança
 
-A interface HTML, CSS e JavaScript é servida pelo Spring Boot. Os controllers HTTP recebem o JWT e encaminham a requisição ao serviço de análises. O repositório JDBC persiste usuários, casos e predições em H2. Cada predição grava um retrato da ficha, versão, resultado, principais fatores, autor e instante. Uma transação impede que a edição concorrente de um caso altere a entrada usada na execução.
+A interface HTML, CSS e JavaScript é servida pelo Spring Boot. O back-end é uma API REST em camadas, cada uma em seu pacote de `br.edu.srag`:
+
+| Pacote | Responsabilidade |
+|---|---|
+| `controller` | Rotas HTTP, validação da entrada, códigos de status e documentação Swagger. Não tem regra de negócio nem acesso a banco. |
+| `service` | Regras de negócio e transações: análise e predição, autenticação e bloqueio de tentativas, gestão de usuários, emissão de tokens. |
+| `repository` | Acesso a dados com SQL parametrizado (JDBC, sem JPA), para o SQL ficar visível e auditável. |
+| `modelo` | Records de domínio compartilhados (caso, predição, ficha, resultado, filtros). |
+| `config`, `excecao`, `util` | Segurança e Swagger; erros de domínio traduzidos para HTTP no formato RFC 7807; paginação e regressão. |
+
+Um teste de arquitetura (`ArquiteturaTest`) impede que o controller chame o repository e que as camadas de baixo dependam das de cima. Os controllers recebem o JWT e encaminham a requisição ao serviço. O repositório JDBC persiste usuários, casos e predições em H2. Cada predição grava um retrato da ficha, versão, resultado, principais fatores, autor e instante. Uma transação impede que a edição concorrente de um caso altere a entrada usada na execução.
 
 O scikit-learn faz o treino offline. O script salva o Pipeline completo e exporta para Java o intercepto e os pesos da regressão logística (`coeficientes.json`). A aplicação lê esse artefato ao iniciar e calcula a probabilidade localmente. Assim, a demonstração roda em um único processo Java e também funciona sem o CSV. A explicação local compara a saída com a obtida ao substituir um atributo de cada vez por sua referência no treino.
 
