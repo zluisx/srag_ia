@@ -2,7 +2,7 @@
 
 **Finalidade.** Apoio à priorização de pacientes pela central de regulação de leitos, nunca decisão automática: toda predição aceita pedido de revisão humana (LGPD, art. 20). Uso acadêmico, com fichas fictícias.
 
-**Versão avaliada** `uti-dcbf6670de2e`. Regressão logística treinada em 27/11/2026 com o extrato oficial de 2026 (SHA-256 nos metadados). Usuário previsto para a demonstração: profissional da central de regulação. A pergunta é se um paciente internado por SRAG precisará de UTI em algum momento da internação (`UTI = 1`).
+**Versão avaliada** `uti-dcbf6670de2e`. Regressão logística treinada em 01/12/2026 com o extrato oficial de 2026 (SHA-256 nos metadados). Usuário previsto para a demonstração: profissional da central de regulação. A pergunta é se um paciente internado por SRAG precisará de UTI em algum momento da internação (`UTI = 1`).
 
 ## Problema, usuário e erro mais custoso
 
