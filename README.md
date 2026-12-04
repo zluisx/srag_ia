@@ -140,3 +140,9 @@ Antes de enviar alterações, execute:
 - `git diff` para revisar as alterações;
 - `git add` para preparar os arquivos;
 - `git commit` para registrar a contribuição.
+
+## Tecnologias Utilizadas
+
+- **Linguagem:** Python
+- **Análise de Dados & IA:** Pandas, NumPy, Scikit-learn
+- **Versionamento:** Git & GitHub
