@@ -5,7 +5,7 @@ Este documento detalha os 28 campos da base SIVEP-Gripe que o pipeline lê (`CON
 ## Como ler
 
 - **Origem.** Todos os campos vêm do extrato nacional SIVEP-Gripe (arquivo `INFLUD26-23-11-2026.csv`, identificado por SHA-256 em `metadados.json`) e mantêm o nome da ficha. O significado oficial está no dicionário de dados do Ministério da Saúde (SIVEP-Gripe, 25/05/2023).
-- **Responsável.** Os responsáveis são **proposta, a confirmar pela equipe**. A definição dos campos é da vigilância epidemiológica; o tratamento no pipeline é da equipe de dados (papéis em [governanca.md](governanca.md)).
+- **Responsável.** Data Steward: João Victor Vilarinho; Data Owner: José Luis Meneses (atribuição da equipe em 03/12/2026). A definição dos campos é da vigilância epidemiológica; o tratamento no pipeline é da equipe de dados (papéis em [governanca.md](governanca.md)).
 - **Percentuais.** Vêm exclusivamente de [qualidade.json](qualidade.json). "Antes" é o percentual em branco nas 42.453 notificações do Nordeste. "Depois" é o percentual em branco nas 14.035 fichas que sobram após todas as regras.
 - **Leitura.** O pipeline lê tudo como texto (`dtype=str`). Vazio nos sinais vira 9 (ignorado); nas doenças prévias, 9 e vazio contam como ausência.
 

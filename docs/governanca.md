@@ -21,16 +21,16 @@ A equipe usa o extrato público SIVEP-Gripe para a finalidade acadêmica de estu
 
 ## Papéis e responsabilidades
 
-Na simulação institucional, os papéis abaixo são atribuídos a funções de um hospital. **Quem exerce cada papel é proposta, a confirmar pela equipe.** O nome das pessoas e o canal de contato ficam "a definir pela equipe".
+Na simulação institucional, os papéis abaixo são atribuídos a funções de um hospital. Na simulação, cada papel foi atribuído a um integrante da equipe, por decisão do grupo em 03/12/2026.
 
-| Papel | Responsabilidades | Quem seria (proposta) | Canal de contato |
+| Papel | Responsabilidades | Função no hospital | Integrante responsável |
 |---|---|---|---|
-| Data Owner | Define a finalidade do uso, autoriza quem acessa e aprova a classificação dos dados | Direção hospitalar | A definir pela equipe |
-| Data Steward | Mantém o dicionário, as regras de qualidade e a linhagem. Analisa os pedidos de revisão de predição | Vigilância epidemiológica | A definir pela equipe |
-| Data Custodian | Mantém ambiente, backups, recuperação, controle de acesso ao servidor e eliminação ao fim da retenção | TI | A definir pela equipe |
-| Controlador | Decide as finalidades e os meios do tratamento e responde perante o titular e a autoridade | Instituição que define o tratamento | A definir pela equipe |
-| Operador (LGPD) | Trata dados em nome do controlador, conforme contrato | Eventual prestador de hospedagem | A definir pela equipe |
-| Encarregado | Recebe solicitações de titulares e comunicações da autoridade, orienta a equipe e acompanha pedidos de revisão | Pessoa a ser indicada pelo controlador | A definir pela equipe |
+| Data Owner | Define a finalidade do uso, autoriza quem acessa e aprova a classificação dos dados | | Função no hospital | Integrante responsDireção hospitalar | José Luis Meneses (joseluisbr011@gmail.com) |
+| Data Steward | Mantém o dicionário, as regras de qualidade e a linhagem. Analisa os pedidos de revisão de predição | Vigilância epidemiológica | João Victor Vilarinho (jvvilarinho09@gmail.com) |
+| Data Custodian | Mantém ambiente, backups, recuperação, controle de acesso ao servidor e eliminação ao fim da retenção | TI | Enzo Morais (enzomorais367@gmail.com) |
+| Controlador | Decide as finalidades e os meios do tratamento e responde perante o titular e a autoridade | Instituição que define o tratamento | José Luis Meneses (joseluisbr011@gmail.com) |
+| Operador (LGPD) | Trata dados em nome do controlador, conforme contrato | Eventual prestador de hospedagem | Yasmin Moreira (moreirayasmin267@gmail.com) |
+| Encarregado | Recebe solicitações de titulares e comunicações da autoridade, orienta a equipe e acompanha pedidos de revisão | Pessoa a ser indicada pelo controlador | Thayanne Oliveira (oliveirathayanne438@gmail.com) |
 
 O perfil de aplicativo "operador" identifica quem cadastra casos. Esse nome de perfil é distinto da função jurídica de operador. Na aplicação existem só dois perfis, OPERADOR e GESTOR. Os demais papéis atuam fora da aplicação.
 
@@ -158,7 +158,7 @@ Prazos abaixo foram **adotados pela equipe** em 03/12/2026. A lei prevê respost
 
 | Direito do titular | Como o sistema atende hoje | Canal (proposta) | Responsável (proposta) | Prazo (adotado) |
 |---|---|---|---|---|
-| Confirmação e acesso | O operador consulta as próprias predições e fichas. Não há rota para o titular | Encarregado, contato a definir pela equipe | Encarregado, com apoio da vigilância | 15 dias |
+| Confirmação e acesso | O operador consulta as próprias predições e fichas. Não há rota para o titular | Encarregado (Thayanne Oliveira, oliveirathayanne438@gmail.com) | Encarregado, com apoio da vigilância | 15 dias |
 | Correção | O operador edita a ficha (`PUT /api/casos/{id}`) e executa nova predição. As predições antigas ficam preservadas | Encarregado | Operador do caso | 15 dias |
 | Eliminação, anonimização ou bloqueio | O operador arquiva a ficha (exclusão lógica). Não há rota de eliminação física. O custodiante elimina o banco ao fim da retenção | Encarregado | Custodiante | 15 dias |
 | Portabilidade | Não implementada. Não há exportação | Encarregado | Data Steward | 15 dias, formato a definir |

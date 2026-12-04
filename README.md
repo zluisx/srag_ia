@@ -75,7 +75,7 @@ Resumo. O detalhamento está em [docs/governanca.md](docs/governanca.md).
 - **Base legal.** Adotada pela equipe: execução de estudo acadêmico por instituição de ensino, com a base pública do Ministério da Saúde. Num uso real, a base legal formal seria definida pelo controlador.
 - **Medidas.** Senhas com BCrypt, JWT com expiração de 30 minutos, escopo por usuário na consulta SQL, limite de tentativas de login e logs de acesso. Para hospedagem, TLS, criptografia de disco, backups e gestão de segredos são controles propostos para outro ambiente.
 - **Retenção.** Até 30 dias após a avaliação final, com eliminação manual da cópia local e dos backups, registrada pelo custodiante.
-- **Direitos do titular e revisão humana.** O botão **Solicitar revisão humana** marca a predição, e o gestor a identifica na auditoria. O parecer em até dois dias úteis é procedimento adotado pela equipe, e o encarregado seria o canal para dúvidas e solicitações (nome e contato a preencher pela equipe).
+- **Direitos do titular e revisão humana.** O botão **Solicitar revisão humana** marca a predição, e o gestor a identifica na auditoria. O parecer em até dois dias úteis é procedimento adotado pela equipe, e o encarregado seria o canal para dúvidas e solicitações (Thayanne Oliveira, oliveirathayanne438@gmail.com).
 
 **Compromisso de não reidentificação.** O grupo declara que não tenta nem tentará reidentificar pessoas na base e usa os dados exclusivamente para este trabalho. O `NU_NOTIFIC` é lido só para conferir presença e unicidade das notificações e descartado em seguida, sem entrar nas variáveis do modelo (`scripts/treinar.py`).
 
