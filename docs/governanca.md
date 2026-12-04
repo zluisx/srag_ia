@@ -21,11 +21,11 @@ A equipe usa o extrato público SIVEP-Gripe para a finalidade acadêmica de estu
 
 ## Papéis e responsabilidades
 
-Na simulação institucional, os papéis abaixo são atribuídos a funções de um hospital. Na simulação, cada papel foi atribuído a um integrante da equipe, por decisão do grupo em 03/12/2026.
+Na simulação institucional, os papéis abaixo são atribuídos a funções de um hospital, e cada papel foi atribuído a um integrante da equipe por decisão do grupo em 03/12/2026.
 
 | Papel | Responsabilidades | Função no hospital | Integrante responsável |
 |---|---|---|---|
-| Data Owner | Define a finalidade do uso, autoriza quem acessa e aprova a classificação dos dados | | Função no hospital | Integrante responsDireção hospitalar | José Luis Meneses (joseluisbr011@gmail.com) |
+| Data Owner | Define a finalidade do uso, autoriza quem acessa e aprova a classificação dos dados | Direção hospitalar | José Luis Meneses (joseluisbr011@gmail.com) |
 | Data Steward | Mantém o dicionário, as regras de qualidade e a linhagem. Analisa os pedidos de revisão de predição | Vigilância epidemiológica | João Victor Vilarinho (jvvilarinho09@gmail.com) |
 | Data Custodian | Mantém ambiente, backups, recuperação, controle de acesso ao servidor e eliminação ao fim da retenção | TI | Enzo Morais (enzomorais367@gmail.com) |
 | Controlador | Decide as finalidades e os meios do tratamento e responde perante o titular e a autoridade | Instituição que define o tratamento | José Luis Meneses (joseluisbr011@gmail.com) |
