@@ -37,7 +37,7 @@ flowchart LR
     M --> S[Modelo no Spring Boot]
     UI[Navegador] -->|HTTP com JWT| A[API Java]
     A --> S
-    A --> R[Repositórios JDBC]
+    A --> R[Repositórios JPA]
     R --> BD[(H2)]
 ```
 

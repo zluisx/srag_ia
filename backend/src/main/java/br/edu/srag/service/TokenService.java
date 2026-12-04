@@ -1,9 +1,12 @@
 package br.edu.srag.service;
 
+import br.edu.srag.entidade.RefreshTokenEntity;
 import br.edu.srag.modelo.Usuario;
 
 import br.edu.srag.excecao.Erros;
 import br.edu.srag.repository.OperacaoRepository;
+import br.edu.srag.repository.RefreshTokenJpaRepository;
+import br.edu.srag.repository.UsuarioJpaRepository;
 import br.edu.srag.repository.UsuarioRepository;
 
 import java.nio.charset.StandardCharsets;
@@ -26,8 +29,6 @@ import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -46,7 +47,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class TokenService {
     /** Par emitido ao cliente. expiraEm é a validade do token de acesso, em segundos. */
     public record Par(String token, String refreshToken, long expiraEm, Usuario usuario) {}
-    private record Linha(long id, long usuarioId, OffsetDateTime expiraEm, OffsetDateTime revogadoEm, Long substituidoPor) {}
     private record Saida(String erro, Usuario usuario, String refresh) {}
     private record Criado(long id, String valor) {}
 
@@ -54,7 +54,8 @@ public class TokenService {
     private static final SecureRandom ALEATORIO = new SecureRandom();
     private static final int RETENCAO_DIAS = 30;
 
-    private final JdbcClient db;
+    private final RefreshTokenJpaRepository tokens;
+    private final UsuarioJpaRepository donos;
     private final UsuarioRepository usuarios;
     private final OperacaoRepository operacoes;
     private final SecretKey chave;
@@ -62,10 +63,10 @@ public class TokenService {
     private final long acessoSegundos;
     private final Duration validadeRefresh;
 
-    public TokenService(JdbcClient db, UsuarioRepository usuarios, OperacaoRepository operacoes, SecretKey chave, TransactionTemplate transacao,
+    public TokenService(RefreshTokenJpaRepository tokens, UsuarioJpaRepository donos, UsuarioRepository usuarios, OperacaoRepository operacoes, SecretKey chave, TransactionTemplate transacao,
                @Value("${srag.jwt.validade-segundos:1800}") long acessoSegundos,
                @Value("${srag.refresh.validade-dias:7}") long refreshDias) {
-        this.db = db; this.usuarios = usuarios; this.operacoes = operacoes; this.chave = chave; this.transacao = transacao;
+        this.tokens = tokens; this.donos = donos; this.usuarios = usuarios; this.operacoes = operacoes; this.chave = chave; this.transacao = transacao;
         this.acessoSegundos = Math.max(60, acessoSegundos);
         this.validadeRefresh = Duration.ofDays(Math.max(1, refreshDias));
     }
@@ -87,9 +88,10 @@ public class TokenService {
     public void encerrar(String bruto) {
         transacao.executeWithoutResult(s -> {
             var achado = buscarTravado(bruto);
-            if (achado.isEmpty() || achado.get().revogadoEm() != null) return;
-            db.sql("UPDATE refresh_tokens SET revogado_em=CURRENT_TIMESTAMP WHERE id=?").param(achado.get().id()).update();
-            operacoes.registrar("LOGOUT", "SESSAO", achado.get().usuarioId(), achado.get().usuarioId(), null);
+            if (achado.isEmpty() || achado.get().getRevogadoEm() != null) return;
+            achado.get().revogar();
+            long dono = achado.get().getUsuario().getId();
+            operacoes.registrar("LOGOUT", "SESSAO", dono, dono, null);
         });
     }
 
@@ -97,25 +99,25 @@ public class TokenService {
         var achado = buscarTravado(bruto);
         if (achado.isEmpty()) return new Saida(INVALIDO, null, null);
         var t = achado.get();
-        if (t.revogadoEm() != null) {
-            if (t.substituidoPor() != null) {
+        long dono = t.getUsuario().getId();
+        if (t.getRevogadoEm() != null) {
+            if (t.getSubstituidoPor() != null) {
                 // Token já rotacionado reapareceu: possível roubo. Revoga a cadeia inteira do usuário.
-                revogarTodos(t.usuarioId());
-                operacoes.registrar("TOKEN_REUSO_DETECTADO", "SESSAO", t.usuarioId(), t.usuarioId(),
+                revogarTodos(dono);
+                operacoes.registrar("TOKEN_REUSO_DETECTADO", "SESSAO", dono, dono,
                     "refresh token reutilizado; sessões do usuário revogadas");
             }
             return new Saida(INVALIDO, null, null);
         }
-        if (t.expiraEm().isBefore(OffsetDateTime.now())) return new Saida(INVALIDO, null, null);
-        Optional<Usuario> u = usuarios.porId(t.usuarioId());
+        if (t.getExpiraEm().isBefore(OffsetDateTime.now())) return new Saida(INVALIDO, null, null);
+        Optional<Usuario> u = usuarios.porId(dono);
         if (u.isEmpty() || !u.get().ativo()) {
-            revogarTodos(t.usuarioId());
+            revogarTodos(dono);
             return new Saida(INVALIDO, null, null);
         }
-        var novo = criarRefresh(t.usuarioId());
-        db.sql("UPDATE refresh_tokens SET revogado_em=CURRENT_TIMESTAMP, substituido_por=? WHERE id=?")
-          .params(novo.id(), t.id()).update();
-        operacoes.registrar("TOKEN_RENOVAR", "SESSAO", t.usuarioId(), t.usuarioId(), null);
+        var novo = criarRefresh(dono);
+        t.substituirPor(novo.id());
+        operacoes.registrar("TOKEN_RENOVAR", "SESSAO", dono, dono, null);
         return new Saida(null, u.get(), novo.valor());
     }
 
@@ -124,26 +126,21 @@ public class TokenService {
         ALEATORIO.nextBytes(bytes);
         String valor = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         var agora = OffsetDateTime.now(ZoneOffset.UTC);
-        var chaves = new GeneratedKeyHolder();
-        db.sql("INSERT INTO refresh_tokens(usuario_id,hash,expira_em) VALUES(?,?,?)")
-          .params(usuarioId, hash(valor), agora.plus(validadeRefresh)).update(chaves, "ID");
+        var salvo = tokens.saveAndFlush(new RefreshTokenEntity(donos.getReferenceById(usuarioId),
+            hash(valor), agora.plus(validadeRefresh)));
         // Limpeza oportunista: linhas vencidas há mais de 30 dias não servem nem para detectar reuso.
-        db.sql("DELETE FROM refresh_tokens WHERE expira_em<?").param(agora.minusDays(RETENCAO_DIAS)).update();
-        return new Criado(Objects.requireNonNull(chaves.getKey()).longValue(), valor);
+        tokens.apagarVencidosAntesDe(agora.minusDays(RETENCAO_DIAS));
+        return new Criado(salvo.getId(), valor);
     }
 
-    private Optional<Linha> buscarTravado(String bruto) {
+    private Optional<RefreshTokenEntity> buscarTravado(String bruto) {
         if (bruto == null || bruto.isBlank() || bruto.length() > 200) return Optional.empty();
-        return db.sql("SELECT id,usuario_id,expira_em,revogado_em,substituido_por FROM refresh_tokens WHERE hash=? FOR UPDATE")
-            .param(hash(bruto)).query((rs, i) -> new Linha(rs.getLong("id"), rs.getLong("usuario_id"),
-                rs.getObject("expira_em", OffsetDateTime.class), rs.getObject("revogado_em", OffsetDateTime.class),
-                rs.getObject("substituido_por", Long.class))).optional();
+        return tokens.buscarComBloqueio(hash(bruto));
     }
 
     /** Revoga todos os refresh tokens ativos do usuário (reuso detectado ou conta desativada). */
     public void revogarTodos(long usuarioId) {
-        db.sql("UPDATE refresh_tokens SET revogado_em=CURRENT_TIMESTAMP WHERE usuario_id=? AND revogado_em IS NULL")
-          .param(usuarioId).update();
+        tokens.revogarAtivosDoUsuario(usuarioId, OffsetDateTime.now());
     }
 
     private String jwt(Usuario u) throws JOSEException {

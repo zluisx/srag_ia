@@ -1,17 +1,17 @@
 package br.edu.srag.service;
 
 import br.edu.srag.config.Caches;
+import br.edu.srag.repository.PainelRepository;
 import br.edu.srag.util.Paginacao;
 
 import java.time.LocalDate;
 import java.util.*;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 
 /**
- * ConsultaService frequentes que podem ser guardadas em cache. Veja {@link Caches} para o motivo de cada
+ * Consultas frequentes que podem ser guardadas em cache. Veja {@link Caches} para o motivo de cada
  * item ser cacheável e para a lista do que nunca é cacheado (dados individuais).
  */
 @Service
@@ -25,11 +25,10 @@ public class ConsultaService {
 
     private static final List<String> FAIXAS = List.of("Baixo", "Médio", "Alto");
     private static final long MAX_DIAS_PREENCHIDOS = 366;
-    private static final String DIA = "CAST(p.instante AT TIME ZONE 'America/Sao_Paulo' AS DATE)";
 
-    private final JdbcClient db;
+    private final PainelRepository painelRepo;
     private final ModeloService modelo;
-    public ConsultaService(JdbcClient db, ModeloService modelo) { this.db = db; this.modelo = modelo; }
+    public ConsultaService(PainelRepository painelRepo, ModeloService modelo) { this.painelRepo = painelRepo; this.modelo = modelo; }
 
     /** Metadados públicos do modelo. A chave é fixa porque o conteúdo só muda com novo deploy. */
     @Cacheable(Caches.MODELO)
@@ -42,36 +41,18 @@ public class ConsultaService {
     @Cacheable(value = Caches.PAINEL, key = "#inicio + '|' + #fim")
     public Painel painel(LocalDate inicio, LocalDate fim) {
         Paginacao.conferirPeriodo(inicio, fim);
-        var onde = new StringBuilder();
-        var args = new ArrayList<Object>();
-        if (inicio != null) { onde.append(" AND p.instante>=?"); args.add(Paginacao.inicioDoDia(inicio)); }
-        if (fim != null) { onde.append(" AND p.instante<?"); args.add(Paginacao.fimExclusivo(fim)); }
-        String filtro = onde.toString();
-
-        var totais = db.sql("SELECT COUNT(*) AS total, COUNT(DISTINCT p.caso_id) AS casos, "
-                + "COALESCE(SUM(CASE WHEN p.revisao THEN 1 ELSE 0 END),0) AS revisoes FROM predicoes p WHERE 1=1" + filtro)
-            .params(args).query((rs, i) -> new long[]{rs.getLong("total"), rs.getLong("casos"), rs.getLong("revisoes")}).single();
-        long totalPredicoes = totais[0];
-
-        var contagem = new HashMap<String, Long>();
-        db.sql("SELECT p.faixa AS faixa, COUNT(*) AS total FROM predicoes p WHERE 1=1" + filtro + " GROUP BY p.faixa")
-            .params(args).query((rs, i) -> contagem.put(rs.getString("faixa"), rs.getLong("total"))).list();
+        var totais = painelRepo.totais(inicio, fim);
+        long totalPredicoes = totais.predicoes();
+        var contagem = painelRepo.contagemPorFaixa(inicio, fim);
         var faixas = FAIXAS.stream().map(f -> {
             long n = contagem.getOrDefault(f, 0L);
             double pct = totalPredicoes == 0 ? 0 : Math.round(n * 10000.0 / totalPredicoes) / 100.0;
             return new PorFaixa(f, n, pct);
         }).toList();
-
-        var usuarios = db.sql("SELECT u.email AS email, COUNT(*) AS total FROM predicoes p JOIN usuarios u ON u.id=p.usuario_id "
-                + "WHERE 1=1" + filtro + " GROUP BY u.email ORDER BY COUNT(*) DESC, u.email")
-            .params(args).query((rs, i) -> new PorUsuario(rs.getString("email"), rs.getLong("total"))).list();
-
-        var porDia = new TreeMap<LocalDate, Long>();
-        db.sql("SELECT " + DIA + " AS dia, COUNT(*) AS total FROM predicoes p WHERE 1=1" + filtro
-                + " GROUP BY " + DIA + " ORDER BY " + DIA)
-            .params(args).query((rs, i) -> porDia.put(rs.getObject("dia", LocalDate.class), rs.getLong("total"))).list();
-        return new Painel(new Periodo(inicio, fim), totais[1], totalPredicoes, totais[2], faixas, usuarios,
-            serie(porDia, inicio, fim));
+        var usuarios = painelRepo.analisesPorUsuario(inicio, fim).stream()
+            .map(u -> new PorUsuario(u.email(), u.total())).toList();
+        return new Painel(new Periodo(inicio, fim), totais.casos(), totalPredicoes, totais.revisoes(), faixas, usuarios,
+            serie(painelRepo.contagemPorDia(inicio, fim), inicio, fim));
     }
 
     /** Série diária. Dias sem predição entram com zero quando o intervalo tem até 366 dias. */

@@ -1,52 +1,48 @@
 package br.edu.srag.repository;
 
+import br.edu.srag.entidade.UsuarioEntity;
+import br.edu.srag.excecao.Erros;
 import br.edu.srag.modelo.Usuario;
 import br.edu.srag.modelo.UsuarioResumo;
-
-import br.edu.srag.excecao.Erros;
-
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
-import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
+/** Acesso aos usuários pelo JPA. Devolve records de domínio, nunca a entidade, para a senha não vazar. */
 @Repository
 public class UsuarioRepository {
-    private final JdbcClient db;
-    public UsuarioRepository(JdbcClient db) { this.db = db; }
+    private final UsuarioJpaRepository jpa;
+    public UsuarioRepository(UsuarioJpaRepository jpa) { this.jpa = jpa; }
 
-    public Optional<Usuario> buscar(String email) {
-        return db.sql("SELECT id,email,senha,perfil,ativo FROM usuarios WHERE email=?")
-            .param(email).query(Usuario.class).optional();
+    private static Usuario completo(UsuarioEntity u) {
+        return new Usuario(u.getId(), u.getEmail(), u.getSenha(), u.getPerfil(), u.isAtivo());
     }
-    public Optional<Usuario> porId(long id) {
-        return db.sql("SELECT id,email,senha,perfil,ativo FROM usuarios WHERE id=?")
-            .param(id).query(Usuario.class).optional();
-    }
-    public List<UsuarioResumo> listar() {
-        return db.sql("SELECT id,email,perfil,ativo FROM usuarios ORDER BY id").query(UsuarioResumo.class).list();
-    }
-    public Optional<UsuarioResumo> resumo(long id) {
-        return db.sql("SELECT id,email,perfil,ativo FROM usuarios WHERE id=?").param(id).query(UsuarioResumo.class).optional();
+    private static UsuarioResumo resumo(UsuarioEntity u) {
+        return new UsuarioResumo(u.getId(), u.getEmail(), u.getPerfil(), u.isAtivo());
     }
 
-    public long adicionar(String email,String senha,String perfil) {
-        var chaves = new GeneratedKeyHolder();
-        db.sql("INSERT INTO usuarios(email,senha,perfil) VALUES(?,?,?)").params(email,senha,perfil).update(chaves,"ID");
-        return Objects.requireNonNull(chaves.getKey()).longValue();
+    @Transactional(readOnly = true)
+    public Optional<Usuario> buscar(String email) { return jpa.findByEmail(email).map(UsuarioRepository::completo); }
+    @Transactional(readOnly = true)
+    public Optional<Usuario> porId(long id) { return jpa.findById(id).map(UsuarioRepository::completo); }
+    @Transactional(readOnly = true)
+    public List<UsuarioResumo> listar() { return jpa.findAllByOrderByIdAsc().stream().map(UsuarioRepository::resumo).toList(); }
+    @Transactional(readOnly = true)
+    public Optional<UsuarioResumo> resumo(long id) { return jpa.findById(id).map(UsuarioRepository::resumo); }
+
+    @Transactional
+    public long adicionar(String email, String senha, String perfil) {
+        return jpa.saveAndFlush(new UsuarioEntity(email, senha, perfil)).getId();
     }
-    public void alterarPerfil(long id,String perfil) {
-        db.sql("UPDATE usuarios SET perfil=? WHERE id=?").params(perfil,id).update();
-    }
-    public void definirAtivo(long id,boolean ativo) {
-        db.sql("UPDATE usuarios SET ativo=? WHERE id=?").params(ativo,id).update();
-    }
+    @Transactional
+    public void alterarPerfil(long id, String perfil) { jpa.findById(id).ifPresent(u -> u.setPerfil(perfil)); }
+    @Transactional
+    public void definirAtivo(long id, boolean ativo) { jpa.findById(id).ifPresent(u -> u.setAtivo(ativo)); }
+
     /** Conta gestores ativos travando as linhas, para que dois pedidos simultâneos não removam o último. */
-    public long gestoresAtivosTravados() {
-        return db.sql("SELECT id FROM usuarios WHERE perfil='GESTOR' AND ativo FOR UPDATE").query(Long.class).list().size();
-    }
+    @Transactional
+    public long gestoresAtivosTravados() { return jpa.gestoresAtivosComBloqueio().size(); }
 
     /** Regra de senha para contas criadas pela gestão: 12 caracteres ou mais e até 72 bytes (limite do BCrypt). */
     public static void exigirSenhaValida(String senha) {

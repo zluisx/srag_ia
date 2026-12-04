@@ -1,16 +1,18 @@
 package br.edu.srag.repository;
 
+import br.edu.srag.entidade.OperacaoEntity;
+import br.edu.srag.entidade.UsuarioEntity;
 import br.edu.srag.modelo.FiltroOperacoes;
 import br.edu.srag.modelo.Operacao;
-
 import br.edu.srag.util.Paginacao;
-
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.time.*;
-import java.util.*;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.TypedQuery;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Trilha de auditoria das operações (criar, editar, arquivar, prever, revisar, gerir usuários,
@@ -22,40 +24,47 @@ public class OperacaoRepository {
         "acao", "o.acao", "entidade", "o.entidade");
     private static final int MAX_DETALHE = 300;
 
-    private final JdbcClient db;
-    public OperacaoRepository(JdbcClient db) { this.db = db; }
+    @PersistenceContext
+    private EntityManager em;
+    private final OperacaoJpaRepository jpa;
+    public OperacaoRepository(OperacaoJpaRepository jpa) { this.jpa = jpa; }
 
     /** Grava uma linha. O detalhe é cortado em 300 caracteres e quebras de linha viram espaço. */
+    @Transactional
     public void registrar(String acao, String entidade, Long entidadeId, Long usuarioId, String detalhe) {
         String d = detalhe == null ? null : detalhe.replaceAll("[\\r\\n\\t]+", " ").trim();
         if (d != null && d.length() > MAX_DETALHE) d = d.substring(0, MAX_DETALHE);
-        db.sql("INSERT INTO operacoes_auditoria(acao,entidade,entidade_id,usuario_id,detalhe) VALUES(?,?,?,?,?)")
-          .params(acao, entidade, entidadeId, usuarioId, d).update();
+        var usuario = usuarioId == null ? null : em.getReference(UsuarioEntity.class, usuarioId);
+        jpa.saveAndFlush(new OperacaoEntity(acao, entidade, entidadeId, usuario, d));
     }
 
-    private static final String BASE = """
-        FROM operacoes_auditoria o LEFT JOIN usuarios u ON u.id=o.usuario_id WHERE 1=1
-        """;
-    private Operacao ler(ResultSet rs, int i) throws SQLException {
-        return new Operacao(rs.getLong("id"), rs.getString("acao"), rs.getString("entidade"),
-            rs.getObject("entidade_id", Long.class), rs.getString("email"),
-            rs.getObject("instante", OffsetDateTime.class), rs.getString("detalhe"));
+    private static Operacao paraOperacao(OperacaoEntity o) {
+        return new Operacao(o.getId(), o.getAcao(), o.getEntidade(), o.getEntidadeId(),
+            o.getUsuario() == null ? null : o.getUsuario().getEmail(), o.getInstante(), o.getDetalhe());
     }
+
+    @Transactional(readOnly = true)
     public Paginacao.Pagina<Operacao> listar(FiltroOperacoes f, Paginacao.Pedido pedido) {
         var onde = new StringBuilder();
-        var args = new ArrayList<Object>();
-        if (f.acao() != null) { onde.append(" AND o.acao=?"); args.add(f.acao()); }
-        if (f.entidade() != null) { onde.append(" AND o.entidade=?"); args.add(f.entidade()); }
-        if (f.email() != null) { onde.append(" AND u.email=?"); args.add(f.email().trim().toLowerCase(Locale.ROOT)); }
-        if (f.inicio() != null) { onde.append(" AND o.instante>=?"); args.add(Paginacao.inicioDoDia(f.inicio())); }
-        if (f.fim() != null) { onde.append(" AND o.instante<?"); args.add(Paginacao.fimExclusivo(f.fim())); }
-        var consulta = new ArrayList<>(args);
-        consulta.add(pedido.limite());
-        consulta.add(pedido.deslocamento());
-        var itens = db.sql("SELECT o.id,o.acao,o.entidade,o.entidade_id,u.email,o.instante,o.detalhe " + BASE + onde
-                + pedido.ordem("o.id") + " LIMIT ? OFFSET ?").params(consulta).query(this::ler).list();
+        var params = new HashMap<String, Object>();
+        if (f.acao() != null) { onde.append(" and o.acao = :acao"); params.put("acao", f.acao()); }
+        if (f.entidade() != null) { onde.append(" and o.entidade = :entidade"); params.put("entidade", f.entidade()); }
+        if (f.email() != null) { onde.append(" and u.email = :email"); params.put("email", f.email().trim().toLowerCase(Locale.ROOT)); }
+        if (f.inicio() != null) { onde.append(" and o.instante >= :inicio"); params.put("inicio", Paginacao.inicioDoDia(f.inicio())); }
+        if (f.fim() != null) { onde.append(" and o.instante < :fim"); params.put("fim", Paginacao.fimExclusivo(f.fim())); }
+        var itens = com(em.createQuery("select o from OperacaoEntity o left join fetch o.usuario u where 1=1" + onde
+                + pedido.ordem("o.id"), OperacaoEntity.class), params)
+            .setFirstResult((int) pedido.deslocamento()).setMaxResults((int) pedido.limite())
+            .getResultList().stream().map(OperacaoRepository::paraOperacao).toList();
         long total = pedido.paginado()
-            ? db.sql("SELECT COUNT(*) " + BASE + onde).params(args).query(Long.class).single() : itens.size();
+            ? com(em.createQuery("select count(o) from OperacaoEntity o left join o.usuario u where 1=1" + onde, Long.class), params)
+                .getSingleResult()
+            : itens.size();
         return new Paginacao.Pagina<>(itens, total, pedido);
+    }
+
+    private static <T> TypedQuery<T> com(TypedQuery<T> q, Map<String, Object> params) {
+        params.forEach(q::setParameter);
+        return q;
     }
 }
