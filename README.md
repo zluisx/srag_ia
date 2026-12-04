@@ -128,3 +128,15 @@ No momento desta revisão, o histórico mostra dois integrantes (Enzo Morais e J
 | a preencher pela equipe | a preencher pela equipe |
 | a preencher pela equipe | a preencher pela equipe |
 | a preencher pela equipe | a preencher pela equipe |
+
+## Fluxo de contribuição
+
+As alterações do projeto devem ser registradas em commits
+com mensagens que descrevam cada contribuição.
+
+Antes de enviar alterações, execute:
+
+- `git status` para verificar os arquivos modificados;
+- `git diff` para revisar as alterações;
+- `git add` para preparar os arquivos;
+- `git commit` para registrar a contribuição.
