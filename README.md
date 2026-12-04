@@ -125,8 +125,8 @@ No momento desta revisão, o histórico mostra dois integrantes (Enzo Morais e J
 | Enzo Morais | a preencher pela equipe |
 | José Luis Meneses | Tratou a base SIVEP-Gripe (252.989 → 14.035 fichas) e excluiu colunas com vazamento. Treinou e comparou 5 modelos e escolheu a regressão logística por ser explicável. Definiu o limiar (sensibilidade de 90,5% no teste) e as faixas de risco. Exportou os pesos usados pelo back-end (Regressao.java) e criou o teste de equivalência Python-Java. Mediu erros, incerteza, k-anonimato e viés da coorte. |
 | João Victor Vilarinho | Teste automático das regras de qualidade da coorte (tests/test_coorte.py); correção da data de treino no model card; governança de dados |
-| a preencher pela equipe | a preencher pela equipe |
-| a preencher pela equipe | a preencher pela equipe |
+| Thayanne Oliveira | Desenvolvimento da interface Front-end do sistema, implementação das telas e integração visual com as funcionalidades do projeto. |
+| Yasmin Moreira | Desenvolvimento do Front-end, estruturação das telas e ajustes visuais da aplicação. |
 | a preencher pela equipe | a preencher pela equipe |
 
 ## Fluxo de contribuição
