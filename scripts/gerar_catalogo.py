@@ -104,7 +104,7 @@ def dicionario(meta, q):
         "[destino-colunas.tsv](destino-colunas.tsv). O texto é **gerado** por `python -m scripts.gerar_catalogo` a partir de `qualidade.json` e `metadados.json`.", "",
         "## Como ler", "",
         f"- **Origem.** Todos os campos vêm do extrato nacional SIVEP-Gripe (arquivo `{meta['arquivo']}`, identificado por SHA-256 em `metadados.json`) e mantêm o nome da ficha. O significado oficial está no dicionário de dados do Ministério da Saúde (SIVEP-Gripe, 25/05/2023).",
-        "- **Responsável.** Os responsáveis são **proposta, a confirmar pela equipe**. A definição dos campos é da vigilância epidemiológica; o tratamento no pipeline é da equipe de dados (papéis em [governanca.md](governanca.md)).",
+        "- **Responsável.** Os responsáveis são **proposta da equipe para uso real**. A definição dos campos é da vigilância epidemiológica; o tratamento no pipeline é da equipe de dados (papéis em [governanca.md](governanca.md)).",
         f"- **Percentuais.** Vêm exclusivamente de [qualidade.json](qualidade.json). \"Antes\" é o percentual em branco nas {milhar(n_antes)} notificações do Nordeste. \"Depois\" é o percentual em branco nas {milhar(n_depois)} fichas que sobram após todas as regras.",
         "- **Leitura.** O pipeline lê tudo como texto (`dtype=str`). Vazio nos sinais vira 9 (ignorado); nas doenças prévias, 9 e vazio contam como ausência.", "",
         "## Campos usados no pipeline", "",

@@ -1,6 +1,6 @@
 # Governança dos dados
 
-Este documento descreve como o projeto trata os dados do extrato SIVEP-Gripe e da aplicação. O que está implementado no código aparece como **implementado**. O que é sugestão da equipe aparece como **proposta, a confirmar pela equipe**. Nada marcado como proposta funciona hoje.
+Este documento descreve como o projeto trata os dados do extrato SIVEP-Gripe e da aplicação. O que está implementado no código aparece como **implementado**. O que é sugestão da equipe aparece como **proposta da equipe para uso real**. Nada marcado como proposta funciona hoje.
 
 ## Índice
 
@@ -101,7 +101,7 @@ As regras abaixo estão no código. O relatório antes e depois está em [qualid
 | Sintomas até a notificação e notificação até a admissão | Consistência e tempestividade | Script de treino |
 | UTI 2 sem data de entrada; UTI 1 com data de entrada, quando informada, não anterior à admissão | Consistência | Script de treino |
 | Idade inteira dentro do limite da unidade (30 dias, 11 meses, 150 anos) | Acurácia | Script de treino (`atributos.categorizar` também lança erro) |
-| Sinais com código 1, 2 ou 9 e ao menos um conhecido | Acurácia e completude | Script de treino e API (`Modelo.validar`) |
+| Sinais com código 1, 2 ou 9 e ao menos um conhecido | Acurácia e completude | Script de treino e API (`ModeloService.validar`) |
 | Faixa de idade entre 0 e 6 | Acurácia | API |
 
 - **Acurácia de domínio.** Verificar unidade e valor de idade, códigos de sinais e alvo. Os limites verificam plausibilidade. A confirmação clínica dependeria de fonte independente.
@@ -148,7 +148,7 @@ A demonstração escuta no endereço local. Para hospedagem, a instituição pre
 
 A retenção escolhida para a demonstração vai até 30 dias após a avaliação final do trabalho. A justificativa é que os dados são fictícios e a finalidade é acadêmica, então não há motivo para guardar além da avaliação. Nesse prazo o custodiante elimina a cópia local do banco e os backups e registra a conclusão. A eliminação é manual, não há rotina automática, e arquivar uma ficha não apaga as predições.
 
-Para uso real, o prazo é **proposta, a confirmar pela equipe**: o Data Owner define, conforme a tabela de temporalidade da instituição, por quanto tempo as predições servem à auditoria e à revisão. Depois disso elas seriam eliminadas ou anonimizadas.
+Para uso real, o prazo é **proposta da equipe para uso real**: o Data Owner define, conforme a tabela de temporalidade da instituição, por quanto tempo as predições servem à auditoria e à revisão. Depois disso elas seriam eliminadas ou anonimizadas.
 
 ## Direitos do titular e revisão de decisão automatizada
 
