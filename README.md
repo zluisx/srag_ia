@@ -125,7 +125,7 @@ No momento desta revisão, o histórico mostra dois integrantes (Enzo Morais e J
 |---|---|
 | Enzo Morais | a preencher pela equipe |
 | José Luis Meneses | a preencher pela equipe |
-| a preencher pela equipe | a preencher pela equipe |
+| João Victor Vilarinho | Teste automático das regras de qualidade da coorte (tests/test_coorte.py); correção da data de treino no model card; governança de dados |
 | a preencher pela equipe | a preencher pela equipe |
 | a preencher pela equipe | a preencher pela equipe |
 | a preencher pela equipe | a preencher pela equipe |
