@@ -30,7 +30,7 @@ Material de estudo para a entrevista de 04/12/2026. **Todos os integrantes devem
 - **Arquitetura.** Spring Boot 4, Java 25, em camadas e em pacotes separados (`br.edu.srag.*`): `controller` (`CasosController`, `AuditoriaController`, `UsuariosController`, `SessaoController`) só cuida de HTTP, validação e Swagger; `service` (`AnaliseService`, `ConsultaService`, `ModeloService`, `SessaoService`, `UsuarioService`, `TokenService`) concentra as regras de negócio e as transações; `repository` (`CasoRepository`, `UsuarioRepository`, `OperacaoRepository`) faz o acesso a dados, sobre as entidades do pacote `entidade` (`UsuarioEntity`, `CasoEntity`, `PredicaoEntity`, `OperacaoEntity`, `RefreshTokenEntity`, ligadas por `@ManyToOne`); `modelo` (records de domínio, como `Caso`, `Predicao`, `Entrada`, `Resultado`, usados por todas as camadas), `config` (segurança, Swagger, cache, limites), `excecao` (erros de domínio e tradução para HTTP) e `util`. H2 em arquivo. Três entidades principais com PK e FK: `usuarios`, `casos`, `predicoes` (mais `operacoes_auditoria` e `refresh_tokens`).
 - **Segurança.** Login por e-mail e senha, BCrypt (custo 12), JWT HS256 de 30 minutos, refresh token de uso único com detecção de reuso, conta desativada perde acesso na hora, 5 falhas por e-mail e IP → 429, limite geral de requisições, política de conteúdo (CSP), autorização verificada no back-end por perfil e por dono do registro.
 - **Histórico.** Cada execução do modelo gera uma linha nova em `predicoes` (entrada, resultado com probabilidade, faixa e fatores, versão, usuário, instante). Nada é sobrescrito; o único campo que muda é `revisao` (pedido de revisão humana).
-- **Extras presentes.** Paginação e filtros, refresh token, auditoria de operações, exclusão lógica, painel gerencial, exportação CSV, limite de requisições, cache (com justificativa do que entra), gestão de usuários e **61 testes automatizados**. Não há exportação em PDF.
+- **Extras presentes.** Paginação e filtros, refresh token, auditoria de operações, exclusão lógica, painel gerencial, exportação CSV, limite de requisições, cache (com justificativa do que entra), gestão de usuários e **81 testes automatizados**. Não há exportação em PDF.
 - **Erros.** Formato único (RFC 7807), sem rastro de pilha. Swagger/OpenAPI com exemplos e indicação de autenticação.
 
 ### 1.4 Front-end
@@ -86,12 +86,12 @@ Material de estudo para a entrevista de 04/12/2026. **Todos os integrantes devem
 
 | # | Ponto | Pergunta provável | Resposta honesta |
 |---|---|---|---|
-| 1 | **Só duas pessoas têm commits** | "Quem fez o quê?" | O histórico mostra Enzo e José Luis. Os demais devem ter commits próprios antes de 03/12 (README, revisão de documentos, testes, este roteiro) e saber explicar tudo. É o risco mais grave para a nota individual. |
+| 1 | **Contribuição de cada integrante** | "Quem fez o quê?" | A tabela do README descreve a contribuição de cada um e o histórico mostra commits de Enzo, João Victor, José Luis, Thayanne e Yasmin. Todos devem saber explicar o projeto inteiro, não só a própria parte. |
 | 2 | **Doenças prévias: ganho pequeno, dado sensível** | "Por que coletar 12 dados de saúde para +0,005 de AUROC?" | Foi decisão de manter por relevância clínica, mas o ganho medido é pequeno e a retirada é a alternativa de minimização. Os números estão em `ganho-comorbidades.json`. |
 | 3 | **Filtro de cronologia retira 59% dos registros** | "Seu modelo vale para quem?" | Para fichas notificadas até a admissão. Quem foi notificado depois tem mais UTI (37% × 28%) e o modelo pode subestimar o risco. |
 | 4 | **Discriminação modesta** | "O modelo é útil?" | AUROC 0,70, precisão 33% e 76% dos pacientes alertados: ajuda a ordenar a prioridade, não a decidir. Sempre com revisão humana. |
 | 5 | **K-anonimato baixo** | "Dá para reidentificar?" | 11,2% das fichas são únicas e 22,3% estão em grupos < 5. A base é pública e o repositório não republica linhas, mas o risco de cruzamento existe. |
-| 6 | **Base INFLUD26 em vez da INFLUD25** | "É o extrato que a professora entregou?" | O modelo oficial foi treinado na edição de 2026 (SHA-256 conferido). Confirmar com a professora antes da entrevista que a edição é aceita. **NÃO VERIFICADO.** |
+| 6 | **Base INFLUD26 em vez da INFLUD25** | "É o extrato que a professora entregou?" | O modelo oficial foi treinado na edição de 2026 (SHA-256 conferido) e o uso dessa edição foi confirmado com a professora. |
 | 7 | **Ano parcial (extrato de 23/11)** | "Desfechos recentes estão completos?" | A taxa de UTI não cai nos últimos meses, mas 2 registros têm admissão em dezembro (depois da data do extrato): erro de preenchimento que mantivemos. |
 | 8 | **Versão do modelo muda entre máquinas** | "Por que o `versao` é diferente no meu computador?" | É um hash dos valores completos: coeficientes diferem na 11ª casa decimal conforme a biblioteca. O teste de equivalência mostra que o Java reproduz o joblib com diferença de 1e-16. O joblib só carrega com o scikit-learn fixado (1.7.2). |
 | 9 | **Sinais sem horário** | "Os sinais foram registrados antes da decisão de UTI?" | A base não informa. No mesmo dia da admissão isso é indeterminado. Está nas limitações. |
@@ -156,13 +156,12 @@ Estimativa interna segundo as tabelas da Seção 10 do enunciado; quem dá a not
 | Demais entregáveis | 4,0 | 3,5 a 4,0 | Depende do README completo (integrantes), do vídeo e do repositório com todos |
 | Entrevista | 6,0 | depende | Individual |
 
-## 6. Antes de 03/12 (ações humanas)
+## 6. Antes da apresentação
 
-1. Cada integrante fazer commits reais e preencher sua linha na tabela do README.
-2. Confirmar com a professora que a edição INFLUD26 é aceita.
-3. Regravar o vídeo de até 10 minutos com o sistema final (a demonstração de 2 minutos abaixo serve de roteiro) e conferir a duração.
-4. Se alguém usou outra ferramenta de IA generativa, declarar no README.
-5. Decidir se mantêm as 12 doenças prévias (ponto 2).
+1. Subir o sistema, testar os dois logins e deixar o vídeo curto (`docs/demonstracao-sistema.mp4`) como plano B.
+2. A edição INFLUD26 foi confirmada como aceita pela professora (registrado no README).
+3. Se alguém usou outra ferramenta de IA generativa, declarar no README.
+4. Lembrar que o grupo decidiu manter as 12 doenças prévias (ponto 2 dos pontos vulneráveis).
 
 ## 7. Demonstração em 2 minutos
 1. Login como operador. **Nova análise**: faixa 5 (60 a 79 anos), saturação "Sim", tosse "Sim", marcar diabetes.
