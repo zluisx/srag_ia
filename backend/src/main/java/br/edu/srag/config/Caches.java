@@ -1,4 +1,6 @@
-package br.edu.srag;
+package br.edu.srag.config;
+
+import br.edu.srag.service.AnaliseService;
 
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
@@ -16,7 +18,7 @@ import org.springframework.context.annotation.Configuration;
  *       lidos do classpath e imutáveis até um novo deploy, que reinicia o processo.</li>
  *   <li>{@value #PAINEL}: agregados do painel gerencial (contagens por faixa, por usuário e por dia).
  *       Não identificam nenhuma pessoa atendida. Mudam só quando surge uma predição ou um pedido de
- *       revisão, e nesses momentos o cache é esvaziado depois do commit ({@link Analises}).</li>
+ *       revisão, e nesses momentos o cache é esvaziado depois do commit ({@link AnaliseService}).</li>
  *   <li>Nunca é cacheado: casos, predições individuais, usuários, auditoria e exportação. São dados
  *       individuais, filtrados por perfil, e uma resposta guardada poderia vazar entre usuários.</li>
  * </ul>
@@ -25,13 +27,13 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 @EnableCaching
-class Caches {
-    static final String MODELO = "modelo";
-    static final String PAINEL = "painel";
-    static final int LIMITE = 100;
+public class Caches {
+    public static final String MODELO = "modelo";
+    public static final String PAINEL = "painel";
+    public static final int LIMITE = 100;
 
     /** Mapa com teto de tamanho: ao encher, esvazia antes de gravar. */
-    static final class Limitado extends ConcurrentHashMap<Object, Object> {
+    public static final class Limitado extends ConcurrentHashMap<Object, Object> {
         private void abrirEspaco() { if (size() >= LIMITE) clear(); }
         @Override public Object put(Object chave, Object valor) { abrirEspaco(); return super.put(chave, valor); }
         @Override public Object putIfAbsent(Object chave, Object valor) { abrirEspaco(); return super.putIfAbsent(chave, valor); }

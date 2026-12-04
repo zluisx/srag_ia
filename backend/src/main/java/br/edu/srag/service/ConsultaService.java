@@ -1,4 +1,7 @@
-package br.edu.srag;
+package br.edu.srag.service;
+
+import br.edu.srag.config.Caches;
+import br.edu.srag.util.Paginacao;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -8,16 +11,16 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Consultas frequentes que podem ser guardadas em cache. Veja {@link Caches} para o motivo de cada
+ * ConsultaService frequentes que podem ser guardadas em cache. Veja {@link Caches} para o motivo de cada
  * item ser cacheável e para a lista do que nunca é cacheado (dados individuais).
  */
 @Service
-class Consultas {
-    record Periodo(LocalDate inicio, LocalDate fim) {}
-    record PorFaixa(String faixa, long total, double percentual) {}
-    record PorUsuario(String usuario, long total) {}
-    record PorDia(LocalDate data, long total) {}
-    record Painel(Periodo periodo, long totalRegistrosAnalisados, long totalPredicoes, long pedidosRevisao,
+public class ConsultaService {
+    public record Periodo(LocalDate inicio, LocalDate fim) {}
+    public record PorFaixa(String faixa, long total, double percentual) {}
+    public record PorUsuario(String usuario, long total) {}
+    public record PorDia(LocalDate data, long total) {}
+    public record Painel(Periodo periodo, long totalRegistrosAnalisados, long totalPredicoes, long pedidosRevisao,
                   List<PorFaixa> predicoesPorFaixa, List<PorUsuario> analisesPorUsuario, List<PorDia> evolucaoPorDia) {}
 
     private static final List<String> FAIXAS = List.of("Baixo", "Médio", "Alto");
@@ -25,8 +28,8 @@ class Consultas {
     private static final String DIA = "CAST(p.instante AT TIME ZONE 'America/Sao_Paulo' AS DATE)";
 
     private final JdbcClient db;
-    private final Modelo modelo;
-    Consultas(JdbcClient db, Modelo modelo) { this.db = db; this.modelo = modelo; }
+    private final ModeloService modelo;
+    public ConsultaService(JdbcClient db, ModeloService modelo) { this.db = db; this.modelo = modelo; }
 
     /** Metadados públicos do modelo. A chave é fixa porque o conteúdo só muda com novo deploy. */
     @Cacheable(Caches.MODELO)

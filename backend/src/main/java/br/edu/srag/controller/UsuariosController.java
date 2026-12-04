@@ -1,4 +1,9 @@
-package br.edu.srag;
+package br.edu.srag.controller;
+
+import br.edu.srag.config.Docs;
+import br.edu.srag.config.Seguranca;
+import br.edu.srag.repository.UsuarioRepository;
+import br.edu.srag.service.UsuarioService;
 
 import java.util.List;
 import java.util.Locale;
@@ -29,39 +34,39 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/usuarios")
 @SecurityRequirement(name="jwt")
 @Tag(name="Usuários", description="Gestão de contas: listar, criar, alterar perfil, ativar e desativar. Exclusivo do perfil GESTOR.")
-class GestaoUsuarios {
+public class UsuariosController {
     private static final String JSON = "application/json";
     private static final String PERFIS = "OPERADOR|GESTOR";
     private static final String ID_USUARIO = "Identificador do usuário.";
 
-    record Novo(@NotBlank(message="Informe o e-mail.") @Email(message="Informe um e-mail válido.")
+    public record Novo(@NotBlank(message="Informe o e-mail.") @Email(message="Informe um e-mail válido.")
                 @Size(max=255,message="O e-mail deve ter no máximo 255 caracteres.") String email,
                 @NotBlank(message="Informe a senha.")
                 @Size(min=12,max=72,message="A senha deve ter entre 12 e 72 caracteres.") String senha,
                 @NotBlank(message="Informe o perfil.")
                 @Pattern(regexp=PERFIS,message="O perfil deve ser OPERADOR ou GESTOR.") String perfil) {}
-    record NovoPerfil(@NotBlank(message="Informe o perfil.")
+    public record NovoPerfil(@NotBlank(message="Informe o perfil.")
                       @Pattern(regexp=PERFIS,message="O perfil deve ser OPERADOR ou GESTOR.") String perfil) {}
 
     private final UsuarioService service;
-    GestaoUsuarios(UsuarioService service) { this.service = service; }
+    public UsuariosController(UsuarioService service) { this.service = service; }
     private static long autor(Jwt jwt) { return Long.parseLong(jwt.getSubject()); }
 
     @GetMapping
     @Operation(summary="Listar usuários", description="Lista todas as contas, da mais antiga à mais recente, sem hash de senha.")
     @ApiResponse(responseCode="200", description="Usuários cadastrados.",
-        content=@Content(mediaType=JSON, array=@ArraySchema(schema=@Schema(implementation=Usuarios.Resumo.class)),
+        content=@Content(mediaType=JSON, array=@ArraySchema(schema=@Schema(implementation=UsuarioRepository.Resumo.class)),
             examples=@ExampleObject(name="Usuários", value=Docs.USUARIOS)))
     @Docs.Erro401 @Docs.Erro403 @Docs.Erro429
-    public List<Usuarios.Resumo> listar() { return service.listar(); }
+    public List<UsuarioRepository.Resumo> listar() { return service.listar(); }
 
     @GetMapping("/{id}")
     @Operation(summary="Consultar um usuário", description="Devolve os dados públicos de uma conta.")
     @ApiResponse(responseCode="200", description="Usuário encontrado.",
-        content=@Content(mediaType=JSON, schema=@Schema(implementation=Usuarios.Resumo.class),
+        content=@Content(mediaType=JSON, schema=@Schema(implementation=UsuarioRepository.Resumo.class),
             examples=@ExampleObject(name="Usuário", value=Docs.USUARIO)))
     @Docs.Erro401 @Docs.Erro403 @Docs.Erro404 @Docs.Erro429
-    public Usuarios.Resumo consultar(@PathVariable @Parameter(description=ID_USUARIO, example="2") long id) { return service.consultar(id); }
+    public UsuarioRepository.Resumo consultar(@PathVariable @Parameter(description=ID_USUARIO, example="2") long id) { return service.consultar(id); }
 
     @PostMapping @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary="Criar usuário",
@@ -70,10 +75,10 @@ class GestaoUsuarios {
             content=@Content(mediaType=JSON, schema=@Schema(implementation=Novo.class),
                 examples=@ExampleObject(name="Novo usuário", value=Docs.USUARIO_REQ))))
     @ApiResponse(responseCode="201", description="Usuário criado.",
-        content=@Content(mediaType=JSON, schema=@Schema(implementation=Usuarios.Resumo.class),
+        content=@Content(mediaType=JSON, schema=@Schema(implementation=UsuarioRepository.Resumo.class),
             examples=@ExampleObject(name="Usuário", value=Docs.USUARIO)))
     @Docs.Erro400 @Docs.Erro401 @Docs.Erro403 @Docs.Erro409 @Docs.Erro429
-    public Usuarios.Resumo criar(@Valid @RequestBody Novo corpo, @AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt) {
+    public UsuarioRepository.Resumo criar(@Valid @RequestBody Novo corpo, @AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt) {
         return service.criar(corpo.email(), corpo.senha(), corpo.perfil(), autor(jwt));
     }
 
@@ -84,10 +89,10 @@ class GestaoUsuarios {
             content=@Content(mediaType=JSON, schema=@Schema(implementation=NovoPerfil.class),
                 examples=@ExampleObject(name="Perfil", value=Docs.PERFIL_REQ))))
     @ApiResponse(responseCode="200", description="Usuário atualizado.",
-        content=@Content(mediaType=JSON, schema=@Schema(implementation=Usuarios.Resumo.class),
+        content=@Content(mediaType=JSON, schema=@Schema(implementation=UsuarioRepository.Resumo.class),
             examples=@ExampleObject(name="Usuário", value=Docs.USUARIO)))
     @Docs.Erro400 @Docs.Erro401 @Docs.Erro403 @Docs.Erro404 @Docs.Erro409 @Docs.Erro429
-    public Usuarios.Resumo alterarPerfil(@PathVariable @Parameter(description=ID_USUARIO, example="2") long id,
+    public UsuarioRepository.Resumo alterarPerfil(@PathVariable @Parameter(description=ID_USUARIO, example="2") long id,
             @Valid @RequestBody NovoPerfil corpo, @AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt) {
         return service.alterarPerfil(id, corpo.perfil(), autor(jwt));
     }
@@ -95,10 +100,10 @@ class GestaoUsuarios {
     @PutMapping("/{id}/ativar")
     @Operation(summary="Ativar um usuário", description="Reativa uma conta desativada. Se já estiver ativa, não muda nada.")
     @ApiResponse(responseCode="200", description="Usuário ativo.",
-        content=@Content(mediaType=JSON, schema=@Schema(implementation=Usuarios.Resumo.class),
+        content=@Content(mediaType=JSON, schema=@Schema(implementation=UsuarioRepository.Resumo.class),
             examples=@ExampleObject(name="Usuário", value=Docs.USUARIO)))
     @Docs.Erro401 @Docs.Erro403 @Docs.Erro404 @Docs.Erro429
-    public Usuarios.Resumo ativar(@PathVariable @Parameter(description=ID_USUARIO, example="2") long id,
+    public UsuarioRepository.Resumo ativar(@PathVariable @Parameter(description=ID_USUARIO, example="2") long id,
             @AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt) {
         return service.ativar(id, autor(jwt));
     }
@@ -107,10 +112,10 @@ class GestaoUsuarios {
     @Operation(summary="Desativar um usuário",
         description="Bloqueia o login e invalida os tokens já emitidos. Não é possível desativar a si mesmo nem o último gestor ativo (409). Se já estiver desativada, não muda nada.")
     @ApiResponse(responseCode="200", description="Usuário desativado.",
-        content=@Content(mediaType=JSON, schema=@Schema(implementation=Usuarios.Resumo.class),
+        content=@Content(mediaType=JSON, schema=@Schema(implementation=UsuarioRepository.Resumo.class),
             examples=@ExampleObject(name="Usuário", value=Docs.USUARIO)))
     @Docs.Erro401 @Docs.Erro403 @Docs.Erro404 @Docs.Erro409 @Docs.Erro429
-    public Usuarios.Resumo desativar(@PathVariable @Parameter(description=ID_USUARIO, example="2") long id,
+    public UsuarioRepository.Resumo desativar(@PathVariable @Parameter(description=ID_USUARIO, example="2") long id,
             @AuthenticationPrincipal @Parameter(hidden=true) Jwt jwt) {
         return service.desativar(id, autor(jwt));
     }

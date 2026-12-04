@@ -1,4 +1,6 @@
-package br.edu.srag;
+package br.edu.srag.config;
+
+
 
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
@@ -15,7 +17,7 @@ import tools.jackson.databind.type.LogicalType;
  * Assim "idade": "4", "FEBRE": 1 e "senha": 123456 não passam pelas regras de qualidade por engano.
  */
 @Configuration
-class TiposEstritos {
+public class TiposEstritos {
     @Bean JsonMapperBuilderCustomizer tiposEstritosNaEntrada() {
         return construtor -> construtor.withCoercionConfig(LogicalType.Textual, regra -> {
             regra.setCoercion(CoercionInputShape.Integer, CoercionAction.Fail);

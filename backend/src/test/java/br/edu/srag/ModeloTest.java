@@ -1,5 +1,8 @@
 package br.edu.srag;
 
+import br.edu.srag.excecao.Erros;
+import br.edu.srag.service.ModeloService;
+
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,10 +14,10 @@ class ModeloTest {
     static final List<String> SINAIS = List.of("DISPNEIA", "DESC_RESP", "SATURACAO", "FEBRE", "TOSSE", "FADIGA");
     static final List<String> COMORBIDADES = List.of("PUERPERA", "CARDIOPATI", "HEMATOLOGI", "SIND_DOWN", "HEPATICA",
         "ASMA", "DIABETES", "NEUROLOGIC", "PNEUMOPATI", "IMUNODEPRE", "RENAL", "OBESIDADE");
-    final Modelo modelo = criar();
+    final ModeloService modelo = criar();
 
-    static Modelo criar() {
-        try { return new Modelo(new ObjectMapper()); } catch (Exception e) { throw new IllegalStateException(e); }
+    static ModeloService criar() {
+        try { return new ModeloService(new ObjectMapper()); } catch (Exception e) { throw new IllegalStateException(e); }
     }
     /** Monta um mapa a partir de uma sequência de códigos, na ordem dos campos. */
     static Map<String, String> mapa(List<String> campos, String codigos) {
@@ -22,8 +25,8 @@ class ModeloTest {
         for (int i = 0; i < campos.size(); i++) m.put(campos.get(i), String.valueOf(codigos.charAt(i)));
         return m;
     }
-    static Modelo.Entrada ficha(Integer idade, String sinais, String comorbidades) {
-        return new Modelo.Entrada(idade, mapa(SINAIS, sinais), mapa(COMORBIDADES, comorbidades));
+    static ModeloService.Entrada ficha(Integer idade, String sinais, String comorbidades) {
+        return new ModeloService.Entrada(idade, mapa(SINAIS, sinais), mapa(COMORBIDADES, comorbidades));
     }
 
     /** Probabilidades calculadas pelo Pipeline do scikit-learn (modelo/pipeline.joblib) para as mesmas fichas. */
@@ -69,8 +72,8 @@ class ModeloTest {
         assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(4, "312129", tudoNao)));
         assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(4, ok, "322222222222")));
         assertThrows(Erros.Invalido.class, () -> modelo.validar(ficha(4, "999999", tudoNao)));
-        assertThrows(Erros.Invalido.class, () -> modelo.validar(new Modelo.Entrada(4, mapa(SINAIS, ok), null)));
-        assertThrows(Erros.Invalido.class, () -> modelo.validar(new Modelo.Entrada(4, Map.of("DISPNEIA", "1"), mapa(COMORBIDADES, tudoNao))));
-        assertThrows(Erros.Invalido.class, () -> modelo.validar(new Modelo.Entrada(4, mapa(SINAIS, ok), Map.of("ASMA", "1"))));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(new ModeloService.Entrada(4, mapa(SINAIS, ok), null)));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(new ModeloService.Entrada(4, Map.of("DISPNEIA", "1"), mapa(COMORBIDADES, tudoNao))));
+        assertThrows(Erros.Invalido.class, () -> modelo.validar(new ModeloService.Entrada(4, mapa(SINAIS, ok), Map.of("ASMA", "1"))));
     }
 }

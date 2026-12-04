@@ -1,4 +1,8 @@
-package br.edu.srag;
+package br.edu.srag.service;
+
+import br.edu.srag.excecao.Erros;
+import br.edu.srag.repository.OperacaoRepository;
+import br.edu.srag.repository.UsuarioRepository;
 
 import java.util.List;
 import java.util.Locale;
@@ -12,24 +16,24 @@ import org.springframework.transaction.annotation.Transactional;
  * trilha de auditoria na mesma transação.
  */
 @Service
-class UsuarioService {
-    private final Usuarios usuarios;
-    private final Operacoes operacoes;
+public class UsuarioService {
+    private final UsuarioRepository usuarios;
+    private final OperacaoRepository operacoes;
     private final BCryptPasswordEncoder bcrypt;
 
-    UsuarioService(Usuarios usuarios, Operacoes operacoes, BCryptPasswordEncoder bcrypt) {
+    public UsuarioService(UsuarioRepository usuarios, OperacaoRepository operacoes, BCryptPasswordEncoder bcrypt) {
         this.usuarios = usuarios; this.operacoes = operacoes; this.bcrypt = bcrypt;
     }
 
-    public List<Usuarios.Resumo> listar() { return usuarios.listar(); }
+    public List<UsuarioRepository.Resumo> listar() { return usuarios.listar(); }
 
-    public Usuarios.Resumo consultar(long id) {
+    public UsuarioRepository.Resumo consultar(long id) {
         return usuarios.resumo(id).orElseThrow(() -> new Erros.NaoEncontrado("Usuário não encontrado."));
     }
 
     @Transactional
-    public Usuarios.Resumo criar(String emailInformado, String senha, String perfil, long autor) {
-        Usuarios.exigirSenhaValida(senha);
+    public UsuarioRepository.Resumo criar(String emailInformado, String senha, String perfil, long autor) {
+        UsuarioRepository.exigirSenhaValida(senha);
         String email = emailInformado.trim().toLowerCase(Locale.ROOT);
         if (usuarios.buscar(email).isPresent()) throw new Erros.Conflito("Já existe um usuário com este e-mail.");
         long id = usuarios.adicionar(email, bcrypt.encode(senha), perfil);
@@ -38,7 +42,7 @@ class UsuarioService {
     }
 
     @Transactional
-    public Usuarios.Resumo alterarPerfil(long id, String perfil, long autor) {
+    public UsuarioRepository.Resumo alterarPerfil(long id, String perfil, long autor) {
         var atual = consultar(id);
         if (atual.perfil().equals(perfil)) return atual;
         if (atual.perfil().equals("GESTOR") && atual.ativo() && usuarios.gestoresAtivosTravados() <= 1)
@@ -49,7 +53,7 @@ class UsuarioService {
     }
 
     @Transactional
-    public Usuarios.Resumo ativar(long id, long autor) {
+    public UsuarioRepository.Resumo ativar(long id, long autor) {
         var atual = consultar(id);
         if (atual.ativo()) return atual;
         usuarios.definirAtivo(id, true);
@@ -58,7 +62,7 @@ class UsuarioService {
     }
 
     @Transactional
-    public Usuarios.Resumo desativar(long id, long autor) {
+    public UsuarioRepository.Resumo desativar(long id, long autor) {
         var atual = consultar(id);
         if (id == autor) throw new Erros.Conflito("Você não pode desativar a própria conta.");
         if (!atual.ativo()) return atual;

@@ -1,4 +1,10 @@
-package br.edu.srag;
+package br.edu.srag.service;
+
+import br.edu.srag.config.Caches;
+import br.edu.srag.excecao.Erros;
+import br.edu.srag.repository.CasoRepository;
+import br.edu.srag.repository.OperacaoRepository;
+import br.edu.srag.util.Paginacao;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,28 +21,28 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  * invalidam o cache do painel só depois do commit.
  */
 @Service
-class Analises {
-    private final Registros registros;
-    private final Modelo modelo;
-    private final Operacoes operacoes;
+public class AnaliseService {
+    private final CasoRepository registros;
+    private final ModeloService modelo;
+    private final OperacaoRepository operacoes;
     private final CacheManager caches;
-    Analises(Registros registros, Modelo modelo, Operacoes operacoes, CacheManager caches) {
+    public AnaliseService(CasoRepository registros, ModeloService modelo, OperacaoRepository operacoes, CacheManager caches) {
         this.registros=registros; this.modelo=modelo; this.operacoes=operacoes; this.caches=caches;
     }
 
     @Transactional
-    public Registros.Caso criar(long autor,Modelo.Entrada entrada) {
+    public CasoRepository.Caso criar(long autor,ModeloService.Entrada entrada) {
         modelo.validar(entrada);
         var caso = registros.criar(autor,entrada);
         operacoes.registrar("CASO_CRIAR","CASO",caso.id(),autor,null);
         return caso;
     }
     @Transactional
-    public Registros.Caso editar(long id,long autor,Modelo.Entrada entrada) {
+    public CasoRepository.Caso editar(long id,long autor,ModeloService.Entrada entrada) {
         modelo.validar(entrada);
         registros.editar(id,autor,entrada);
         operacoes.registrar("CASO_EDITAR","CASO",id,autor,null);
-        return new Registros.Caso(id,entrada);
+        return new CasoRepository.Caso(id,entrada);
     }
     @Transactional
     public void arquivar(long id,long autor) {
@@ -44,7 +50,7 @@ class Analises {
         operacoes.registrar("CASO_ARQUIVAR","CASO",id,autor,"exclusão lógica");
     }
     @Transactional
-    public Registros.Predicao executar(long id,long autor) {
+    public CasoRepository.Predicao executar(long id,long autor) {
         if (registros.arquivado(id,autor))
             throw new Erros.Conflito("O registro está arquivado e não pode gerar nova predição.");
         var caso = registros.caso(id,autor,true);
@@ -62,15 +68,15 @@ class Analises {
         invalidarPainel();
     }
 
-    public Registros.Caso caso(long id, long autor) { return registros.caso(id, autor, false); }
-    public Paginacao.Pagina<Registros.Caso> casos(long autor, Paginacao.Pedido pedido) { return registros.casos(autor, pedido); }
-    public Paginacao.Pagina<Registros.Predicao> historico(Registros.Filtro filtro, Paginacao.Pedido pedido) {
+    public CasoRepository.Caso caso(long id, long autor) { return registros.caso(id, autor, false); }
+    public Paginacao.Pagina<CasoRepository.Caso> casos(long autor, Paginacao.Pedido pedido) { return registros.casos(autor, pedido); }
+    public Paginacao.Pagina<CasoRepository.Predicao> historico(CasoRepository.Filtro filtro, Paginacao.Pedido pedido) {
         return registros.historico(filtro, pedido);
     }
 
     /** Exporta a auditoria e registra a exportação na trilha, sem guardar dados clínicos. */
     @Transactional
-    public List<Registros.Predicao> exportarAuditoria(Registros.Filtro filtro, long autor) {
+    public List<CasoRepository.Predicao> exportarAuditoria(CasoRepository.Filtro filtro, long autor) {
         var linhas = registros.exportar(filtro);
         var usados = new ArrayList<String>();
         if (filtro.email() != null) usados.add("usuário");
@@ -82,7 +88,7 @@ class Analises {
         return linhas;
     }
 
-    public Paginacao.Pagina<Operacoes.Operacao> trilha(Operacoes.Filtro filtro, Paginacao.Pedido pedido) {
+    public Paginacao.Pagina<OperacaoRepository.Operacao> trilha(OperacaoRepository.Filtro filtro, Paginacao.Pedido pedido) {
         return operacoes.listar(filtro, pedido);
     }
 

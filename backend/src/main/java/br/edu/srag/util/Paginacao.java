@@ -1,4 +1,6 @@
-package br.edu.srag;
+package br.edu.srag.util;
+
+import br.edu.srag.excecao.Erros;
 
 import java.time.*;
 import java.util.*;
@@ -11,24 +13,24 @@ import org.springframework.http.ResponseEntity;
  * uma lista fixa de campos, nunca do texto recebido. A API não configura CORS (o front é servido
  * pela mesma origem), então não há lista de cabeçalhos expostos a ajustar.
  */
-final class Paginacao {
+public final class Paginacao {
     private Paginacao() {}
-    static final int TETO_SEM_PAGINA = 500;
-    static final int TAMANHO_PADRAO = 20;
-    static final int TAMANHO_MAXIMO = 200;
-    static final ZoneId ZONA = ZoneId.of("America/Sao_Paulo");
+    public static final int TETO_SEM_PAGINA = 500;
+    public static final int TAMANHO_PADRAO = 20;
+    public static final int TAMANHO_MAXIMO = 200;
+    public static final ZoneId ZONA = ZoneId.of("America/Sao_Paulo");
 
-    record Pedido(boolean paginado, int page, int size, String coluna, boolean desc) {
-        long limite() { return paginado ? size : TETO_SEM_PAGINA; }
-        long deslocamento() { return paginado ? (long) page * size : 0; }
+    public record Pedido(boolean paginado, int page, int size, String coluna, boolean desc) {
+        public long limite() { return paginado ? size : TETO_SEM_PAGINA; }
+        public long deslocamento() { return paginado ? (long) page * size : 0; }
         /** Cláusula ORDER BY montada só com colunas da lista fixa, com desempate estável pelo identificador. */
-        String ordem(String desempate) {
+        public String ordem(String desempate) {
             var sql = " ORDER BY " + coluna + (desc ? " DESC" : " ASC");
             return coluna.equals(desempate) ? sql : sql + ", " + desempate + " DESC";
         }
     }
-    record Pagina<T>(List<T> itens, long total, Pedido pedido) {
-        ResponseEntity<List<T>> resposta() {
+    public record Pagina<T>(List<T> itens, long total, Pedido pedido) {
+        public ResponseEntity<List<T>> resposta() {
             var ok = ResponseEntity.ok();
             if (pedido.paginado())
                 ok.header("X-Total-Count", Long.toString(total)).header("X-Page", Integer.toString(pedido.page()))
@@ -41,7 +43,7 @@ final class Paginacao {
      * @param campos campos públicos de ordenação e a coluna SQL de cada um
      * @param padrao campo usado quando sort não é enviado (em ordem decrescente)
      */
-    static Pedido pedido(Integer page, Integer size, String sort, Map<String, String> campos, String padrao) {
+    public static Pedido pedido(Integer page, Integer size, String sort, Map<String, String> campos, String padrao) {
         boolean paginado = page != null || size != null;
         int p = page == null ? 0 : page;
         int s = size == null ? TAMANHO_PADRAO : size;
@@ -70,10 +72,10 @@ final class Paginacao {
             + String.join(", ", new TreeSet<>(campos.keySet())) + ".");
     }
 
-    static void conferirPeriodo(LocalDate inicio, LocalDate fim) {
+    public static void conferirPeriodo(LocalDate inicio, LocalDate fim) {
         if (inicio != null && fim != null && inicio.isAfter(fim))
             throw new Erros.Invalido("A data final deve ser igual ou posterior à inicial.");
     }
-    static OffsetDateTime inicioDoDia(LocalDate dia) { return dia.atStartOfDay(ZONA).toOffsetDateTime(); }
-    static OffsetDateTime fimExclusivo(LocalDate dia) { return dia.plusDays(1).atStartOfDay(ZONA).toOffsetDateTime(); }
+    public static OffsetDateTime inicioDoDia(LocalDate dia) { return dia.atStartOfDay(ZONA).toOffsetDateTime(); }
+    public static OffsetDateTime fimExclusivo(LocalDate dia) { return dia.plusDays(1).atStartOfDay(ZONA).toOffsetDateTime(); }
 }

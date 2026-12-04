@@ -1,4 +1,7 @@
-package br.edu.srag;
+package br.edu.srag.repository;
+
+import br.edu.srag.excecao.Erros;
+import br.edu.srag.util.Paginacao;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -12,31 +15,31 @@ import org.springframework.stereotype.Repository;
  * entrar e exportar). Só insere e consulta. O detalhe é curto e livre de segredos e de dados clínicos.
  */
 @Repository
-class Operacoes {
-    record Operacao(long id, String acao, String entidade, Long entidadeId, String usuario,
+public class OperacaoRepository {
+    public record Operacao(long id, String acao, String entidade, Long entidadeId, String usuario,
                     OffsetDateTime instante, String detalhe) {}
-    record Filtro(String acao, String entidade, String email, LocalDate inicio, LocalDate fim) {
-        Filtro {
+    public record Filtro(String acao, String entidade, String email, LocalDate inicio, LocalDate fim) {
+        public Filtro {
             Paginacao.conferirPeriodo(inicio, fim);
             if (acao != null && !ACOES.contains(acao)) throw new Erros.Invalido("Ação inválida. Use uma de: " + ACOES + ".");
             if (entidade != null && !ENTIDADES.contains(entidade))
                 throw new Erros.Invalido("Entidade inválida. Use uma de: " + ENTIDADES + ".");
         }
     }
-    static final Set<String> ACOES = new TreeSet<>(List.of("LOGIN_OK", "LOGIN_FALHA", "CASO_CRIAR", "CASO_EDITAR",
+    public static final Set<String> ACOES = new TreeSet<>(List.of("LOGIN_OK", "LOGIN_FALHA", "CASO_CRIAR", "CASO_EDITAR",
         "CASO_ARQUIVAR", "PREDICAO_CRIAR", "REVISAO_SOLICITAR", "USUARIO_CRIAR", "USUARIO_PERFIL",
         "USUARIO_ATIVAR", "USUARIO_DESATIVAR", "AUDITORIA_EXPORTAR", "TOKEN_RENOVAR",
         "TOKEN_REUSO_DETECTADO", "LOGOUT"));
-    static final Set<String> ENTIDADES = new TreeSet<>(List.of("SESSAO", "CASO", "PREDICAO", "USUARIO", "AUDITORIA"));
-    static final Map<String, String> CAMPOS = Map.of("id", "o.id", "instante", "o.instante",
+    public static final Set<String> ENTIDADES = new TreeSet<>(List.of("SESSAO", "CASO", "PREDICAO", "USUARIO", "AUDITORIA"));
+    public static final Map<String, String> CAMPOS = Map.of("id", "o.id", "instante", "o.instante",
         "acao", "o.acao", "entidade", "o.entidade");
     private static final int MAX_DETALHE = 300;
 
     private final JdbcClient db;
-    Operacoes(JdbcClient db) { this.db = db; }
+    public OperacaoRepository(JdbcClient db) { this.db = db; }
 
     /** Grava uma linha. O detalhe é cortado em 300 caracteres e quebras de linha viram espaço. */
-    void registrar(String acao, String entidade, Long entidadeId, Long usuarioId, String detalhe) {
+    public void registrar(String acao, String entidade, Long entidadeId, Long usuarioId, String detalhe) {
         String d = detalhe == null ? null : detalhe.replaceAll("[\\r\\n\\t]+", " ").trim();
         if (d != null && d.length() > MAX_DETALHE) d = d.substring(0, MAX_DETALHE);
         db.sql("INSERT INTO operacoes_auditoria(acao,entidade,entidade_id,usuario_id,detalhe) VALUES(?,?,?,?,?)")
@@ -51,7 +54,7 @@ class Operacoes {
             rs.getObject("entidade_id", Long.class), rs.getString("email"),
             rs.getObject("instante", OffsetDateTime.class), rs.getString("detalhe"));
     }
-    Paginacao.Pagina<Operacao> listar(Filtro f, Paginacao.Pedido pedido) {
+    public Paginacao.Pagina<Operacao> listar(Filtro f, Paginacao.Pedido pedido) {
         var onde = new StringBuilder();
         var args = new ArrayList<Object>();
         if (f.acao() != null) { onde.append(" AND o.acao=?"); args.add(f.acao()); }

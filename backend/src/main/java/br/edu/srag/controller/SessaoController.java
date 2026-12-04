@@ -1,4 +1,9 @@
-package br.edu.srag;
+package br.edu.srag.controller;
+
+import br.edu.srag.config.Docs;
+import br.edu.srag.config.Limites;
+import br.edu.srag.excecao.Erros;
+import br.edu.srag.service.SessaoService;
 
 import java.util.Locale;
 import com.nimbusds.jose.JOSEException;
@@ -19,22 +24,22 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api")
-class Sessao {
-    record Login(@NotBlank(message="Informe o e-mail.") @Email(message="Informe um e-mail válido.") String email,
+public class SessaoController {
+    public record Login(@NotBlank(message="Informe o e-mail.") @Email(message="Informe um e-mail válido.") String email,
                  @NotBlank(message="Informe a senha.") @Size(max=72,message="A senha deve ter no máximo 72 caracteres.") String senha) {}
-    record Acesso(String token, String perfil, String email, String refreshToken, long expiraEm) {}
+    public record Acesso(String token, String perfil, String email, String refreshToken, long expiraEm) {}
     private final SessaoService service;
     private final Limites limites;
     private final int limiteRefresh;
 
-    Sessao(SessaoService service, Limites limites,
+    public SessaoController(SessaoService service, Limites limites,
            @org.springframework.beans.factory.annotation.Value("${srag.refresh.limite:30}") int limiteRefresh) {
         this.service = service;
         this.limites = limites;
         this.limiteRefresh = limiteRefresh;
     }
 
-    record Renovar(@NotBlank(message="Informe o refreshToken.") @Size(max=200,message="refreshToken inválido.") String refreshToken) {}
+    public record Renovar(@NotBlank(message="Informe o refreshToken.") @Size(max=200,message="refreshToken inválido.") String refreshToken) {}
 
     @PostMapping("/refresh") @Tag(name="Sessão") @SecurityRequirements
     @Operation(summary="Renovar a sessão com o refresh token e obter um novo par de tokens",
@@ -46,7 +51,7 @@ class Sessao {
         content=@Content(mediaType="application/json", schema=@Schema(implementation=Acesso.class),
             examples=@ExampleObject(name="Acesso", value=Docs.REFRESH_RES)))
     @Docs.Erro400 @Docs.Erro401 @Docs.Erro429
-    Acesso refresh(@Valid @RequestBody Renovar corpo, jakarta.servlet.http.HttpServletRequest req,
+    public Acesso refresh(@Valid @RequestBody Renovar corpo, jakarta.servlet.http.HttpServletRequest req,
                    jakarta.servlet.http.HttpServletResponse res) throws JOSEException {
         long espera = limites.consumir("refresh:" + limites.ip(req), limiteRefresh);
         if (espera > 0) {
@@ -66,7 +71,7 @@ class Sessao {
     @ApiResponse(responseCode="204", description="Sessão encerrada.")
     @Docs.Erro400 @Docs.Erro429
     @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
-    void logout(@Valid @RequestBody Renovar corpo) {
+    public void logout(@Valid @RequestBody Renovar corpo) {
         service.encerrar(corpo.refreshToken());
     }
 
@@ -80,7 +85,7 @@ class Sessao {
         content=@Content(mediaType="application/json", schema=@Schema(implementation=Acesso.class),
             examples=@ExampleObject(name="Acesso", value=Docs.LOGIN_RES)))
     @Docs.Erro400 @Docs.Erro401 @Docs.Erro429
-    Acesso login(@Valid @RequestBody Login login, jakarta.servlet.http.HttpServletRequest req) throws JOSEException {
+    public Acesso login(@Valid @RequestBody Login login, jakarta.servlet.http.HttpServletRequest req) throws JOSEException {
         var par = service.entrar(login.email(), login.senha(), limites.ip(req));
         return new Acesso(par.token(),par.usuario().perfil(),par.usuario().email(),par.refreshToken(),par.expiraEm());
     }

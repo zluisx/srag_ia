@@ -1,4 +1,6 @@
-package br.edu.srag;
+package br.edu.srag.config;
+
+import br.edu.srag.repository.CasoRepository;
 
 import java.lang.annotation.*;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
@@ -40,77 +42,77 @@ import org.springframework.http.ProblemDetail;
     tags={
         @Tag(name="Sessão", description="Autenticação por e-mail e senha, renovação por refresh token com rotação e encerramento de sessão."),
         @Tag(name="Modelo", description="Metadados públicos do modelo: versão, limiares, esquema e métricas."),
-        @Tag(name="Casos", description="Registros de admissão do solicitante, com exclusão lógica (arquivamento)."),
+        @Tag(name="Casos", description="CasoRepository de admissão do solicitante, com exclusão lógica (arquivamento)."),
         @Tag(name="Predições", description="Execuções do modelo sobre um caso. Cada execução gera um novo registro no histórico."),
         @Tag(name="Auditoria", description="Consulta geral de predições, trilha de auditoria das operações e exportação CSV. Exclusiva do perfil GESTOR."),
         @Tag(name="Painel", description="Indicadores gerenciais agregados. Exclusivo do perfil GESTOR."),
         @Tag(name="Usuários", description="Gestão de contas. Exclusiva do perfil GESTOR.")})
-class Docs {
-    static final String PROBLEMA = "application/problem+json";
+public class Docs {
+    public static final String PROBLEMA = "application/problem+json";
 
-    static final String ENTRADA = """
+    public static final String ENTRADA = """
         {"idade":4,"sinais":{"DISPNEIA":"1","DESC_RESP":"1","SATURACAO":"2","FEBRE":"1","TOSSE":"1","FADIGA":"9"}}""";
-    static final String CASO = """
+    public static final String CASO = """
         {"id":12,"entrada":{"idade":4,"sinais":{"DISPNEIA":"1","DESC_RESP":"1","SATURACAO":"2","FEBRE":"1","TOSSE":"1","FADIGA":"9"}}}""";
-    static final String CASOS = "[" + CASO + "]";
-    static final String PREDICAO = """
+    public static final String CASOS = "[" + CASO + "]";
+    public static final String PREDICAO = """
         {"id":31,"caso":12,"usuario":"operador@demo.local","instante":"2026-11-27T10:15:30-03:00",
          "entrada":{"idade":4,"sinais":{"DISPNEIA":"1","DESC_RESP":"1","SATURACAO":"2","FEBRE":"1","TOSSE":"1","FADIGA":"9"}},
          "resultado":{"probabilidade":0.1234,"alerta":true,"faixa":"Alto","versao":"uti-exemplo",
            "fatores":[{"campo":"DISPNEIA","referencia":"1","diferenca":0.0412},{"campo":"idade","referencia":"0","diferenca":-0.0187}]},
          "revisao":false}""";
-    static final String PREDICOES = "[" + PREDICAO + "]";
-    static final String LOGIN_REQ = """
+    public static final String PREDICOES = "[" + PREDICAO + "]";
+    public static final String LOGIN_REQ = """
         {"email":"operador@demo.local","senha":"senha-com-12-ou-mais-caracteres"}""";
-    static final String LOGIN_RES = """
+    public static final String LOGIN_RES = """
         {"token":"eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJyZWd1bGFjYW8tc3JhZyJ9.assinatura","perfil":"OPERADOR","email":"operador@demo.local","refreshToken":"q3Zk0m1x9Tn5oR7yB2cH8uLw4dEaGfJp6VsXiNtYb-A","expiraEm":1800}""";
-    static final String REFRESH_REQ = """
+    public static final String REFRESH_REQ = """
         {"refreshToken":"q3Zk0m1x9Tn5oR7yB2cH8uLw4dEaGfJp6VsXiNtYb-A"}""";
-    static final String REFRESH_RES = """
+    public static final String REFRESH_RES = """
         {"token":"eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJyZWd1bGFjYW8tc3JhZyJ9.novaassinatura","perfil":"OPERADOR","email":"operador@demo.local","refreshToken":"Zp8Lr2Wq5Hn1Ku7Ej3Cx9Vt0BsAyMdGfO4iNbTa6RcY","expiraEm":1800}""";
-    static final String MODELO = """
+    public static final String MODELO = """
         {"versao":"uti-exemplo","modelo":"Regressão logística","limiar":0.0527,"alto":0.0918,
          "idades":["Menos de 1 ano","1 a 4 anos","5 a 17 anos","18 a 39 anos","40 a 59 anos","60 a 79 anos","80 anos ou mais"],
          "ordem":["DISPNEIA","DESC_RESP","SATURACAO","FEBRE","TOSSE","FADIGA"]}""";
 
-    static final String OPERACOES = """
+    public static final String OPERACOES = """
         [{"id":57,"acao":"CASO_CRIAR","entidade":"CASO","entidadeId":12,"usuario":"operador@demo.local",
           "instante":"2026-11-27T10:15:30-03:00","detalhe":null},
          {"id":58,"acao":"PREDICAO_CRIAR","entidade":"PREDICAO","entidadeId":31,"usuario":"operador@demo.local",
           "instante":"2026-11-27T10:15:41-03:00","detalhe":"caso=12; faixa=Alto; versao=uti-exemplo"}]""";
-    static final String PAINEL = """
+    public static final String PAINEL = """
         {"periodo":{"inicio":"2026-11-26","fim":"2026-11-27"},"totalRegistrosAnalisados":5,"totalPredicoes":8,"pedidosRevisao":1,
          "predicoesPorFaixa":[{"faixa":"Baixo","total":4,"percentual":50.0},{"faixa":"Médio","total":2,"percentual":25.0},
                               {"faixa":"Alto","total":2,"percentual":25.0}],
          "analisesPorUsuario":[{"usuario":"operador@demo.local","total":8}],
          "evolucaoPorDia":[{"data":"2026-11-26","total":3},{"data":"2026-11-27","total":5}]}""";
-    static final String USUARIO = """
+    public static final String USUARIO = """
         {"id":2,"email":"novo.operador@demo.local","perfil":"OPERADOR","ativo":true}""";
-    static final String USUARIOS = "[" + USUARIO + "]";
-    static final String USUARIO_REQ = """
+    public static final String USUARIOS = "[" + USUARIO + "]";
+    public static final String USUARIO_REQ = """
         {"email":"novo.operador@demo.local","senha":"senha-com-12-ou-mais-caracteres","perfil":"OPERADOR"}""";
-    static final String PERFIL_REQ = """
+    public static final String PERFIL_REQ = """
         {"perfil":"GESTOR"}""";
-    static final String CSV = "Id da predição;Id do caso;Usuário;Data e hora;Faixa de risco;Probabilidade;Versão do modelo;Revisão solicitada\r\n"
+    public static final String CSV = "Id da predição;Id do caso;Usuário;Data e hora;Faixa de risco;Probabilidade;Versão do modelo;Revisão solicitada\r\n"
         + "31;12;operador@demo.local;2026-11-27 10:15:30;Alto;0,1234;uti-exemplo;Não";
 
-    static final String E400 = """
+    public static final String E400 = """
         {"type":"about:blank","title":"Requisição inválida","status":400,
          "detail":"Dados inválidos. email: Informe um e-mail válido.","instance":"/api/login",
          "erros":[{"campo":"email","motivo":"Informe um e-mail válido."}]}""";
-    static final String E401 = """
+    public static final String E401 = """
         {"type":"about:blank","title":"Autenticação necessária","status":401,
          "detail":"Autenticação necessária ou sessão expirada.","instance":"/api/casos"}""";
-    static final String E403 = """
+    public static final String E403 = """
         {"type":"about:blank","title":"Acesso negado","status":403,
          "detail":"O perfil não tem acesso a este recurso.","instance":"/api/auditoria"}""";
-    static final String E404 = """
+    public static final String E404 = """
         {"type":"about:blank","title":"Recurso não encontrado","status":404,
          "detail":"Registro não encontrado.","instance":"/api/casos/999"}""";
-    static final String E409 = """
+    public static final String E409 = """
         {"type":"about:blank","title":"Conflito de estado","status":409,
          "detail":"O registro já está arquivado e não pode ser editado.","instance":"/api/casos/12"}""";
-    static final String E429 = """
+    public static final String E429 = """
         {"type":"about:blank","title":"Muitas tentativas","status":429,
          "detail":"Muitas tentativas. Aguarde alguns minutos.","instance":"/api/login"}""";
 
@@ -120,35 +122,35 @@ class Docs {
     @ApiResponse(responseCode="400", description="Dados inválidos. O corpo traz o detalhe e, na validação, a lista de campos e motivos.",
         content=@Content(mediaType=PROBLEMA, schema=@Schema(implementation=ProblemDetail.class),
             examples=@ExampleObject(name="Validação", value=E400)))
-    @interface Erro400 {}
+    public @interface Erro400 {}
 
     @Retention(RetentionPolicy.RUNTIME) @Target({ElementType.METHOD, ElementType.TYPE})
     @ApiResponse(responseCode="401", description="Token ausente, inválido ou expirado (ou, no login, e-mail ou senha incorretos).",
         content=@Content(mediaType=PROBLEMA, schema=@Schema(implementation=ProblemDetail.class),
             examples=@ExampleObject(name="Sem sessão", value=E401)))
-    @interface Erro401 {}
+    public @interface Erro401 {}
 
     @Retention(RetentionPolicy.RUNTIME) @Target({ElementType.METHOD, ElementType.TYPE})
     @ApiResponse(responseCode="403", description="O perfil autenticado não tem acesso ao recurso.",
         content=@Content(mediaType=PROBLEMA, schema=@Schema(implementation=ProblemDetail.class),
             examples=@ExampleObject(name="Perfil insuficiente", value=E403)))
-    @interface Erro403 {}
+    public @interface Erro403 {}
 
     @Retention(RetentionPolicy.RUNTIME) @Target({ElementType.METHOD, ElementType.TYPE})
     @ApiResponse(responseCode="404", description="Registro inexistente, excluído ou de outro solicitante.",
         content=@Content(mediaType=PROBLEMA, schema=@Schema(implementation=ProblemDetail.class),
             examples=@ExampleObject(name="Não encontrado", value=E404)))
-    @interface Erro404 {}
+    public @interface Erro404 {}
 
     @Retention(RetentionPolicy.RUNTIME) @Target({ElementType.METHOD, ElementType.TYPE})
     @ApiResponse(responseCode="409", description="A operação conflita com o estado atual: registro arquivado, e-mail já cadastrado ou regra de gestão de usuários (desativar a si mesmo, remover o último gestor ativo).",
         content=@Content(mediaType=PROBLEMA, schema=@Schema(implementation=ProblemDetail.class),
             examples=@ExampleObject(name="Registro arquivado", value=E409)))
-    @interface Erro409 {}
+    public @interface Erro409 {}
 
     @Retention(RetentionPolicy.RUNTIME) @Target({ElementType.METHOD, ElementType.TYPE})
     @ApiResponse(responseCode="429", description="Limite de tentativas de login ou de requisições excedido. Com o limite geral, o cabeçalho Retry-After informa os segundos de espera.",
         content=@Content(mediaType=PROBLEMA, schema=@Schema(implementation=ProblemDetail.class),
             examples=@ExampleObject(name="Bloqueio temporário", value=E429)))
-    @interface Erro429 {}
+    public @interface Erro429 {}
 }

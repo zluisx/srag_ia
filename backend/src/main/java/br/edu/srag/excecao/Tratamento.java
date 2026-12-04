@@ -1,4 +1,6 @@
-package br.edu.srag;
+package br.edu.srag.excecao;
+
+
 
 import java.util.*;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,10 +32,10 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
  * por meio de {@link #problema(HttpStatus, String, String)}.
  */
 @RestControllerAdvice
-class Tratamento extends ResponseEntityExceptionHandler {
+public class Tratamento extends ResponseEntityExceptionHandler {
     private static final Logger LOG = LoggerFactory.getLogger(Tratamento.class);
 
-    static String titulo(HttpStatusCode status) {
+    public static String titulo(HttpStatusCode status) {
         return switch (status.value()) {
             case 400 -> "Requisição inválida";
             case 401 -> "Autenticação necessária";
@@ -47,7 +49,7 @@ class Tratamento extends ResponseEntityExceptionHandler {
             default -> status.value() >= 500 ? "Erro interno" : "Não foi possível concluir a solicitação";
         };
     }
-    static String detalhePadrao(HttpStatusCode status) {
+    public static String detalhePadrao(HttpStatusCode status) {
         return switch (status.value()) {
             case 400 -> "A requisição contém dados inválidos.";
             case 401 -> "Autenticação necessária ou sessão expirada.";
@@ -63,7 +65,7 @@ class Tratamento extends ResponseEntityExceptionHandler {
         };
     }
     /** Monta o corpo padrão. Usado também pelos handlers do Spring Security. */
-    static ProblemDetail problema(HttpStatus status, String detalhe, String instancia) {
+    public static ProblemDetail problema(HttpStatus status, String detalhe, String instancia) {
         var pd = ProblemDetail.forStatusAndDetail(status, detalhe);
         pd.setTitle(titulo(status));
         if (instancia != null) pd.setInstance(java.net.URI.create(instancia.replaceAll("[^A-Za-z0-9/._~-]", "")));
@@ -89,40 +91,40 @@ class Tratamento extends ResponseEntityExceptionHandler {
     // Exceções de domínio
 
     @ExceptionHandler(Erros.Invalido.class)
-    ResponseEntity<ProblemDetail> invalido(Erros.Invalido e, HttpServletRequest req) {
+    public ResponseEntity<ProblemDetail> invalido(Erros.Invalido e, HttpServletRequest req) {
         return json(HttpStatus.BAD_REQUEST, e.getMessage(), req);
     }
     @ExceptionHandler(Erros.NaoAutenticado.class)
-    ResponseEntity<ProblemDetail> naoAutenticado(Erros.NaoAutenticado e, HttpServletRequest req) {
+    public ResponseEntity<ProblemDetail> naoAutenticado(Erros.NaoAutenticado e, HttpServletRequest req) {
         return json(HttpStatus.UNAUTHORIZED, e.getMessage(), req);
     }
     @ExceptionHandler(Erros.NaoEncontrado.class)
-    ResponseEntity<ProblemDetail> naoEncontrado(Erros.NaoEncontrado e, HttpServletRequest req) {
+    public ResponseEntity<ProblemDetail> naoEncontrado(Erros.NaoEncontrado e, HttpServletRequest req) {
         return json(HttpStatus.NOT_FOUND, e.getMessage(), req);
     }
     @ExceptionHandler(Erros.Conflito.class)
-    ResponseEntity<ProblemDetail> conflito(Erros.Conflito e, HttpServletRequest req) {
+    public ResponseEntity<ProblemDetail> conflito(Erros.Conflito e, HttpServletRequest req) {
         return json(HttpStatus.CONFLICT, e.getMessage(), req);
     }
     @ExceptionHandler(Erros.MuitasTentativas.class)
-    ResponseEntity<ProblemDetail> muitasTentativas(Erros.MuitasTentativas e, HttpServletRequest req) {
+    public ResponseEntity<ProblemDetail> muitasTentativas(Erros.MuitasTentativas e, HttpServletRequest req) {
         return json(HttpStatus.TOO_MANY_REQUESTS, e.getMessage(), req);
     }
     @ExceptionHandler(DataIntegrityViolationException.class)
-    ResponseEntity<ProblemDetail> integridade(DataIntegrityViolationException e, HttpServletRequest req) {
+    public ResponseEntity<ProblemDetail> integridade(DataIntegrityViolationException e, HttpServletRequest req) {
         LOG.warn("Violação de integridade em {}: {}", req.getRequestURI(), e.getMostSpecificCause().getMessage());
         return json(HttpStatus.CONFLICT, "A operação conflita com dados já existentes.", req);
     }
     @ExceptionHandler(AccessDeniedException.class)
-    ResponseEntity<ProblemDetail> negado(AccessDeniedException e, HttpServletRequest req) {
+    public ResponseEntity<ProblemDetail> negado(AccessDeniedException e, HttpServletRequest req) {
         return json(HttpStatus.FORBIDDEN, detalhePadrao(HttpStatus.FORBIDDEN), req);
     }
     @ExceptionHandler(AuthenticationException.class)
-    ResponseEntity<ProblemDetail> autenticacao(AuthenticationException e, HttpServletRequest req) {
+    public ResponseEntity<ProblemDetail> autenticacao(AuthenticationException e, HttpServletRequest req) {
         return json(HttpStatus.UNAUTHORIZED, detalhePadrao(HttpStatus.UNAUTHORIZED), req);
     }
     @ExceptionHandler(Exception.class)
-    ResponseEntity<ProblemDetail> inesperado(Exception e, HttpServletRequest req) {
+    public ResponseEntity<ProblemDetail> inesperado(Exception e, HttpServletRequest req) {
         LOG.error("Erro inesperado em {} {}", req.getMethod(), req.getRequestURI(), e);
         return json(HttpStatus.INTERNAL_SERVER_ERROR, detalhePadrao(HttpStatus.INTERNAL_SERVER_ERROR), req);
     }
